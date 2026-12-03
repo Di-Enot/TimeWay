@@ -998,9 +998,10 @@ html,body{position:fixed;inset:0;overscroll-behavior:none}
 #login{position:absolute;inset:0;z-index:70;background:#05040d;overflow:hidden;pointer-events:auto;font-family:inherit;color:#e9e6ff}
 #login.hidden{display:none}
 #lgBg{position:absolute;inset:0;width:100%;height:100%}
+#lgBgImg{position:absolute;inset:-20px;display:none;background:#05040d url(title_bg.jpg) center/cover no-repeat}#login.lg-img #lgBgImg{display:block}
 #lgView{position:absolute;inset:0;display:flex;flex-direction:column;padding:14px;overflow:auto}
 .lg-title{justify-content:center;align-items:center;cursor:pointer}
-.lg-title:not(.novid){justify-content:flex-end;padding-bottom:max(48px,8vh)}.lg-title:not(.novid) .lg-logo{display:none}
+#lgView.lg-title:not(.novid){justify-content:flex-end;padding-bottom:max(56px,9vh)}.lg-title:not(.novid) .lg-logo{display:none}
 .lg-vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;pointer-events:none;background:#05040d}
 .lg-shade{position:absolute;left:0;right:0;bottom:0;height:34%;z-index:0;pointer-events:none;background:linear-gradient(transparent,rgba(5,4,13,.88))}.lg-title.novid .lg-shade{display:none}
 .lg-title>*:not(.lg-vid):not(.lg-shade):not(.lg-foot){position:relative;z-index:1}.lg-title>.lg-foot{z-index:1;text-shadow:0 0 4px #000}
@@ -9294,8 +9295,21 @@ function lgHero(cls, g, sub, big) { const c = CLS[cls].color, w = (typeof WPN_IC
 
 // ---- фон: ночной город + дождь
 const lgCv = document.createElement('canvas'); let lgDrops = [], lgSky = [], lgRaf = 0;
+// фон меню входа (03.12): размытая картинка заставки + падающие лепестки сакуры. Нет картинки — старый город с дождём
+const lgBgImg = document.createElement('div'); lgBgImg.id = 'lgBgImg'; let lgImgOk = false, lgPet = [];
+{ const im = new Image(); im.onload = () => { lgImgOk = true; lgSetMode(); }; im.src = 'title_bg.jpg'; }
+const lgVidOn = () => !!document.getElementById('lgVid');
+const lgImgMode = () => lgImgOk || lgVidOn();
+function lgSetMode() { const L = $('login'); if (L) L.classList.toggle('lg-img', lgImgOk && !lgVidOn()); }
+function lgPetals(x, W, H) { x.clearRect(0, 0, W, H); if (lgVidOn()) return;
+  if (lgPet.length === 0 || lgPet.W !== W) { lgPet = Array.from({ length: Math.round(W * H / 9000) }, () => ({ x: Math.random() * W, y: Math.random() * H, s: 3 + Math.random() * 4.5, v: 0.5 + Math.random() * 0.9, ph: Math.random() * 7, r: Math.random() * 7, vr: (Math.random() - 0.5) * 0.06, c: Math.random() < 0.5 ? '#ff9ccf' : '#ffc2e0' })); lgPet.W = W; }
+  const t = performance.now() / 1000;
+  for (const p of lgPet) { p.y += p.v; p.x += Math.sin(t * 1.2 + p.ph) * 0.6 - 0.25; p.r += p.vr; if (p.y > H + 10) { p.y = -10; p.x = Math.random() * W; } if (p.x < -10) p.x = W + 10;
+    x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.scale(1, 0.55 + 0.45 * Math.sin(t * 2 + p.ph)); x.globalAlpha = 0.85; x.fillStyle = p.c; x.shadowColor = '#ff3ea5'; x.shadowBlur = 6;
+    x.beginPath(); x.moveTo(0, -p.s); x.quadraticCurveTo(p.s, -p.s * 0.2, 0, p.s); x.quadraticCurveTo(-p.s, -p.s * 0.2, 0, -p.s); x.fill(); x.restore(); } }
 function lgBg() { const box = $('login'); if (!box || box.classList.contains('hidden')) { lgRaf = 0; return; }
   const W = lgCv.width = box.clientWidth, H = lgCv.height = box.clientHeight, x = lgCv.getContext('2d');
+  if (lgImgMode()) { lgPetals(x, W, H); lgRaf = requestAnimationFrame(lgBg); return; }
   if (!lgSky.length || lgSky.W !== W) { lgSky = []; lgSky.W = W; let px = -10; while (px < W) { const w = 18 + Math.random() * 42, h = H * (0.18 + Math.random() * 0.32); lgSky.push({ x: px, w, h, far: Math.random() < 0.5, win: Math.random(), sign: Math.random() < 0.22 ? '时龙夜电城门'[Math.floor(Math.random() * 6)] : '' }); px += w + 2; }
     lgDrops = Array.from({ length: 90 }, () => ({ x: Math.random() * W, y: Math.random() * H, v: 6 + Math.random() * 7 })); }
   const gr = x.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#05040d'); gr.addColorStop(0.6, '#140a2a'); gr.addColorStop(1, '#2a0b2e'); x.fillStyle = gr; x.fillRect(0, 0, W, H);
@@ -9310,14 +9324,14 @@ function lgBg() { const box = $('login'); if (!box || box.classList.contains('hi
   lgRaf = requestAnimationFrame(lgBg); }
 
 // ---- экраны
-function lgShow(view) { LG.view = view; const v = $('lgView'); v.onclick = null; v.className = 'lg-v lg-' + view; v.innerHTML = LG_VIEWS[view](); (LG_BIND[view] || (() => {}))(); if (!lgRaf) lgBg(); }
+function lgShow(view) { LG.view = view; const v = $('lgView'); v.onclick = null; v.className = 'lg-v lg-' + view; v.innerHTML = LG_VIEWS[view](); (LG_BIND[view] || (() => {}))(); lgSetMode(); if (!lgRaf) lgBg(); }
 const lgSrv = () => LG_SERVERS.find(s => s.id === LG.srv);
 const lgStDot = s => `<span class="lg-dot" style="--sc:${LG_ST[s.st][1]}"></span>${LG_ST[s.st][0]}`;
 const lgLogo = small => `<div class="lg-logo ${small ? 'sm' : ''}"><div class="lg-ring"><span>时</span></div><h1>Time<em>Way</em></h1><div class="lg-tag">охотники за временем</div></div>`;
 // заставка-видео (title.mp4 рядом с index.html; 03.12). Нет файла — обычный логотип на анимированном фоне
 function lgVidPlay() { const v = $('lgVid'); if (v && v.paused) { v.muted = true; const p = v.play(); if (p && p.catch) p.catch(() => {}); } }
 function lgVidBind() { const v = $('lgVid'); if (!v) return; v.muted = true; v.defaultMuted = true;
-  const off = () => { const w = $('lgView'); if (w) w.classList.add('novid'); v.remove(); }; v.addEventListener('error', off); if (v.error) off(); lgVidPlay(); }
+  const off = () => { const w = $('lgView'); if (w) w.classList.add('novid'); v.remove(); lgSetMode(); }; v.addEventListener('error', off); if (v.error) off(); lgVidPlay(); }
 const LG_VIEWS = {
   title: () => `<video class="lg-vid" id="lgVid" src="title.mp4" poster="title.jpg" autoplay muted loop playsinline webkit-playsinline preload="auto" disablepictureinpicture></video><div class="lg-shade"></div>${lgLogo()}<div class="lg-tap">Коснись экрана, чтобы начать</div><div class="lg-load hidden"><div class="lg-bar"><i></i></div><small></small></div>
     <div class="lg-foot"><span>прототип v3.7</span><span>16+</span></div>`,
@@ -9389,7 +9403,7 @@ function lgEnter() { const d = lgChar(LG.srv, LG.slot); if (!d) return; SAVE_KEY
 function lgHide() { $('login').classList.add('hidden'); $('start').classList.add('hidden'); }
 
 // разметка
-(function lgMount() { const L = document.createElement('div'); L.id = 'login'; L.appendChild(lgCv); lgCv.id = 'lgBg';
+(function lgMount() { const L = document.createElement('div'); L.id = 'login'; L.appendChild(lgBgImg); L.appendChild(lgCv); lgCv.id = 'lgBg';
   const v = document.createElement('div'); v.id = 'lgView'; L.appendChild(v); $('app').appendChild(L); $('start').classList.add('hidden');
   let to = null; try { to = sessionStorage.getItem('chrono_to'); sessionStorage.removeItem('chrono_to'); } catch (e) {}
   lgShow(to === 'chars' ? 'chars' : 'title'); })();
