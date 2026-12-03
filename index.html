@@ -994,6 +994,27 @@ html,body{position:fixed;inset:0;overscroll-behavior:none}
 .rb-c .btnN{padding:5px 4px;font-size:11px}.rb-subs{display:flex;flex-direction:column;gap:4px}
 .rb-gs{display:flex;gap:10px}.rb-g{flex:1;padding:14px 6px;border:1px solid #3a3760;background:rgba(18,15,42,.6);color:#e9e6ff;font:inherit;display:flex;flex-direction:column;align-items:center;gap:4px}
 .rb-g span{font-size:30px}.rb-g.on{border-color:#ff3ea5;box-shadow:0 0 10px rgba(255,62,165,.5)}.rb-g small{color:#9aa0b8;font-size:10px}
+
+/* ===== Ежедневные дела (03.12) ===== */
+#btnEvents.dl-dot{position:relative}#btnEvents.dl-dot::after{content:'';position:absolute;top:-4px;right:-4px;width:9px;height:9px;border-radius:50%;background:#ff3ea5;box-shadow:0 0 6px #ff3ea5}
+.dl-tabs .dl-r{display:inline-block;width:7px;height:7px;border-radius:50%;background:#ff3ea5;vertical-align:middle}
+.dl-jar{display:flex;align-items:center;gap:6px;font-size:11.5px;color:#ffcf5a;background:rgba(255,181,71,.08);border:1px solid rgba(255,181,71,.35);padding:6px 8px;margin-bottom:8px}.dl-jar .dl-sp{flex:1}.dl-jar .btnN{padding:4px 8px;font-size:11px}
+.dl-bar{display:flex;align-items:center;gap:12px;margin:4px 0 2px;padding:8px 4px 18px}
+.dl-pts{text-align:center;min-width:44px}.dl-pts b{display:block;font-size:22px;color:#ffcf5a;line-height:1}.dl-pts small{font-size:9px;color:#9aa0b8}
+.dl-line{position:relative;flex:1;height:6px;background:#1a1c34;border:1px solid #2a2e52;margin-right:14px}.dl-line>i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#2de2e6,#ffcf5a)}
+.dl-ch{position:absolute;top:50%;transform:translate(-50%,-50%);width:30px;height:30px;border-radius:50%;background:#12142a;border:1px solid #3a3f5c;display:flex;align-items:center;justify-content:center;font-size:14px}
+.dl-ch small{position:absolute;top:31px;font-size:9px;color:#9aa0b8}.dl-ch.ok{border-color:#ffcf5a;box-shadow:0 0 10px rgba(255,207,90,.6);animation:pulse 1.2s infinite}.dl-ch.got{animation:none;box-shadow:none;border-color:#3ddc84;color:#3ddc84;opacity:.7}
+.dl-t{display:flex;align-items:center;gap:8px;padding:7px 6px;border-bottom:1px solid rgba(45,226,230,.12)}.dl-t.ok{opacity:.55}
+.dl-tp{min-width:30px;font-size:12px;color:#ffcf5a;font-weight:700}.dl-tx{flex:1;min-width:0}.dl-tx b{display:block;font-size:12px;font-weight:600}.dl-tx small{color:#9aa0b8;font-size:10.5px}
+.dl-pb{height:3px;background:#1a1c34;margin-top:3px}.dl-pb i{display:block;height:100%;background:#2de2e6}.dl-t .btnN{padding:5px 9px;font-size:11px}.dl-ok{color:#3ddc84;font-size:16px;padding:0 6px}
+.dl-cal{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.dl-day{position:relative;border:1px solid #2a2e52;background:#0f1126;padding:7px 5px;text-align:center;font-size:11px;min-height:70px}
+.dl-day small{display:block;color:#9aa0b8;font-size:10px;margin-bottom:3px}.dl-day.big{grid-column:span 3;border-color:#ffcf5a}.dl-day.got{opacity:.45}.dl-day.got em{position:absolute;top:3px;right:6px;color:#3ddc84;font-style:normal}
+.dl-day.now{border-color:#ff3ea5;box-shadow:0 0 12px rgba(255,62,165,.5)}
+.dl-lock{text-align:center;padding:24px 10px;color:#ffcf5a;font-size:30px}.dl-lock b{display:block;font-size:15px;margin:6px 0}.dl-lock small{display:block;font-size:12px;color:#c8cce0;line-height:1.5}
+.dl-chh b{color:#ffcf5a;font-size:14px}.dl-chh small{display:block;color:#9aa0b8;font-size:11px;margin-bottom:6px}
+.dl-steps{display:flex;flex-direction:column;gap:3px}.dl-s{display:flex;gap:8px;align-items:center;font-size:12px;padding:5px 6px;background:#0f1126;border:1px solid #1e2140}.dl-s i{font-style:normal;width:20px;height:20px;border-radius:50%;border:1px solid #3a3f5c;display:flex;align-items:center;justify-content:center;font-size:10px;flex:none}
+.dl-s.ok{opacity:.5}.dl-s.ok i{border-color:#3ddc84;color:#3ddc84}.dl-s.cur{border-color:#ffcf5a}.dl-s.cur i{border-color:#ffcf5a;color:#ffcf5a}
+.dl-fin{margin:8px 0;padding:8px;border:1px dashed rgba(255,207,90,.5);font-size:12px;color:#ffcf5a}.dl-fin small{display:block;color:#9aa0b8;font-size:10.5px;margin-top:3px}
 /* ===== Вход: главный экран / старт / сервер / персонажи / создание ===== */
 #login{position:absolute;inset:0;z-index:70;background:#05040d;overflow:hidden;pointer-events:auto;font-family:inherit;color:#e9e6ff}
 #login.hidden{display:none}
@@ -1486,6 +1507,11 @@ const Q = [
     end: [['Мира', 'Неплохо для первого раза. Хэйхэ это запомнят. Возвращайся, когда понадобится снаряжение лучше — там ещё девять боссов.'], ['', 'В полной игре эта цепочка будет в конце района «Склады» (~33 ур.), когда квестового Р3 перестанет хватать.']] },
 ];
 let qi = 0; const qs = Q.map(() => ({ c: 0, stage: 0, started: false }));
+// 03.12: на телефоне подсказки без клавиатуры и мыши
+const IS_TOUCH = (() => { try { return matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window; } catch (e) { return false; } })();
+function hintMobile(t) { if (!IS_TOUCH || typeof t !== 'string') return t;
+  return t.replace('Кликни по земле, чтобы идти. Перетаскивание или Q/E вращают камеру, колесо — зум.', 'Тапни по земле, чтобы идти. Двумя пальцами — приблизить или отдалить.')
+    .replace(/\s*\((?:или )?(?:клавиша |клавиши )?(?:Пробел|Shift|[A-ZА-Я0-9]|[0-9])\)/g, '').replace(/\s*\(или клавиша \d\)/g, '').replace(/Кликни/g, 'Тапни').replace(/кликни/g, 'тапни'); }
 const curQ = () => Q[qi];
 
 /* ---------------- УТИЛИТЫ ИГРЫ ---------------- */
@@ -1758,7 +1784,7 @@ function completeQuest() {
   log('Задание выполнено: ' + q.t);
   if (q.type === 'ui') pulseTab('Снаряжение', false);
   qi++;
-  if (qi >= Q.length) { S.dlgQueue.push(['', 'Прототип пройден: Ю-7 и Ржавый ряд! Следующий район — Доки Сиоми.']); S.autoQuest = false; }
+  if (qi >= Q.length) { S.dlgQueue.push(['Мира', 'Ю-7 и Ржавый ряд за нами. Пока ищу следующий сигнал — не сиди без дела.'], ['Мира', 'Кнопка «События» слева вверху: ежедневные дела, сундуки и награда за вход. А с 60 уровня у меня будут для тебя поручения.'], ['', 'Сюжет главы 2 пройден. Следующий район — Доки Сиоми, в новой версии.']); S.autoQuest = false; }
   else startQuest();
   renderQuest(); recalc();
 }
@@ -2589,6 +2615,7 @@ window.CHRONO = { DG, enterDungeon, exitDungeon, S, P, renderSiki, renderHunter,
 // подсказки — одна строка вверху, тап — раскрыть
 let hintT = null;
 function showHint(t) {
+  if (typeof hintMobile === 'function') t = hintMobile(t);
   let b = $('hintBar'); if (!b) { b = document.createElement('div'); b.id = 'hintBar'; b.onclick = () => b.classList.toggle('open'); $('app').appendChild(b); }
   b.innerHTML = '<b>💡</b> ' + t; b.classList.remove('open'); b.classList.add('on'); clearTimeout(hintT); hintT = setTimeout(() => b.classList.remove('on', 'open'), 9000);
 }
@@ -7359,7 +7386,9 @@ const _addGRUX = addGearReal; addGearReal = function (g) { const r = _addGRUX(g)
 function eqSide(slot, flash) { let el = $('eqSide'); if (!el) { el = document.createElement('div'); el.id = 'eqSide'; document.getElementById('ui').appendChild(el); }
   el.innerHTML = `<div class="es-ava">${CLS[P.cls].name[0]}</div><div class="es-grid">${SLOTS.map(s => { const g = P.gear[s]; return `<div class="es-s ${s === slot ? 'tg' + (flash ? ' fl' : '') : ''}" style="--rc:${g ? (RAR[g.rar] || {}).c || '#3a3f5c' : '#2a2f52'}">${g ? gG(g) : '<i>' + gG({ slot: s.startsWith('ring') ? 'ring' : s }) + '</i>'}${g ? `<small>Р${g.rank}</small>` : ''}</div>`; }).join('')}</div>`;
   el.classList.remove('hidden'); }
-function eqShow() { while (EQ_Q.length && !eqBetter(EQ_Q[0])) EQ_Q.shift(); const el0 = $('eqPop'); if (!EQ_Q.length) { if (el0) el0.classList.add('hidden'); const s = $('eqSide'); if (s) setTimeout(() => s.classList.add('hidden'), 1800); eqT = null; return; }
+let eqWait = null; // 03.12: окно вещи ждёт, пока идёт диалог — не наслаивается
+function eqShow() { if (S.dialog && EQ_Q.length) { if (!eqWait) eqWait = setTimeout(() => { eqWait = null; if (!eqT) eqShow(); }, 700); return; }
+  while (EQ_Q.length && !eqBetter(EQ_Q[0])) EQ_Q.shift(); const el0 = $('eqPop'); if (!EQ_Q.length) { if (el0) el0.classList.add('hidden'); const s = $('eqSide'); if (s) setTimeout(() => s.classList.add('hidden'), 1800); eqT = null; return; }
   const g = EQ_Q[0], slot = eqTarget(g), cur = P.gear[slot], col = (RAR[g.rar] || {}).c || '#ffb547'; let el = el0; if (!el) { el = document.createElement('div'); el.id = 'eqPop'; document.getElementById('ui').appendChild(el); }
   let left = 5; const paint = () => { el.innerHTML = `<button class="ep-x" id="eqX">✕</button><div class="eq-h">Рекомендуемое снаряжение</div><div class="eq-it" style="--rc:${col}"><b>${gG(g)}</b><small>Р${g.rank}</small><em>▲</em></div><div class="eq-n" style="color:${col}">${g.name}</div><div class="eq-d">${cur ? 'лучше надетого' : 'слот пуст'} · ⚔ +${guFmt(Math.max(1, Math.round(gearScore(g) - (cur ? gearScore(cur) : 0))))}</div><button class="eq-go" id="eqGo">Надеть</button><div class="eq-t">Наденется автоматически через ${left} сек.</div>`;
     $('eqX').onclick = () => { EQ_Q.shift(); clearInterval(eqT); eqT = null; eqShow(); }; $('eqGo').onclick = () => eqDo(); };
@@ -9426,7 +9455,7 @@ const TUT_FEATS = [
   { id: 'sk0', n: 'Умение', g: '武', when: () => qi >= 3 || P.lvl >= 5, sel: ['#sk0'], steps: [{ el: '#sk0', t: 'Умение — сильный удар с откатом. Нажми фиолетовую кнопку рядом с ударом.', ev: 'skill' }] },
   { id: 'gear', n: 'Снаряжение', g: '箱', when: () => qi >= 4 || P.lvl >= 6, tab: 'Снаряжение', steps: [{ el: TUT_TAB('Снаряжение'), t: 'Мира дала броню. Открой «Снаряжение» внизу.', ev: 'panel:Снаряжение' }, { el: '#hkBest', t: 'Нажми «Надеть лучшее» — герой наденет самые сильные вещи. Или тапни вещь в сумке → «Надеть».', ev: 'equip' }] },
   { id: 'dash', n: 'Рывок', g: '➜', when: () => qi >= 5 || P.lvl >= 7, sel: ['#btnDash', '#dashN'], steps: [{ el: '#btnDash', t: 'Рывок — уход от атак и ловушек. Тапни — рывок вперёд, потяни — выбери направление.', ev: 'dash' }] },
-  { id: 'auto', n: 'Автобой', g: '自', when: () => qi >= 6 || P.lvl >= 8, sel: ['#btnAuto', '#btnTarget'], steps: [{ el: '#btnAuto', t: 'АВТО — герой сам дерётся и жмёт умения. Включи.', ev: 'auto' }, { el: '#btnTarget', t: 'Прицел — переключает цель на ближайшего врага.', ok: 1 }] },
+  { id: 'auto', n: 'Автобой', g: '自', when: () => qi >= 6 || P.lvl >= 8, sel: ['#btnAuto', '#btnTarget'], steps: [{ el: '#btnAuto', t: 'АВТО — герой сам дерётся и жмёт умения. Включи.', ev: 'auto' }] },
   { id: 'siki', n: 'Духи', g: '灵', when: () => qi >= 8 || P.lvl >= 10, nav: ['Духи'], steps: TUT_MENU('Духи', 'Открой «Духи» — здесь твой дрон-напарник. Он бьёт врагов сам и растёт вместе с тобой.') },
   { id: 'ult', n: 'Демон', g: '妖', when: () => !!P.yokai, sel: ['#btnUlt'], steps: [{ el: '#btnUlt', t: 'Пробудился Демон! Розовая кнопка 妖 — ульта. Заряд копится от умений. Нажми, когда заряжена.', ev: 'ult' }] },
   { id: 'map', n: 'Карта', g: '图', when: () => qi >= 10 || P.lvl >= 12, steps: [{ el: '#btnWorld', t: 'Карта района: маршруты, NPC и задания. Нажми «Мир» под мини-картой.', ev: 'map' }] },
@@ -9437,7 +9466,7 @@ const TUT_FEATS = [
   { id: 'friends', n: 'Друзья и отряд', g: '友', when: () => P.lvl >= 12, tab: 'Друзья', sel: ['#qtabSquad'], steps: [{ el: TUT_TAB('Друзья'), t: 'Друзья: добавляй игроков и зови в отряд. Открой.', ev: 'click' }, { el: '#qtabSquad', t: 'Вкладка «Отряд» у заданий — состав группы и «＋ Добавить».', ok: 1 }] },
   { id: 'takara', n: 'Сокровища', g: '宝', when: () => P.lvl >= 14, sel: ['#btnTakara'], steps: [{ el: '#btnTakara', t: 'Сокровища: охота за кладами по карте. Нажми.', ev: 'click' }] },
   { id: 'yami', n: 'Рынок', g: '市', when: () => P.lvl >= 15, sel: ['#btnYami'], steps: [{ el: '#btnYami', t: 'Чёрный рынок: покупай и продавай вещи другим игрокам. Нажми.', ev: 'click' }] },
-  { id: 'events', n: 'События', g: '祭', when: () => P.lvl >= 17, sel: ['#btnEvents'], steps: [{ el: '#btnEvents', t: 'События сервера: расписание и награды. Нажми.', ev: 'click' }] },
+  { id: 'events', n: 'События', g: '祭', when: () => P.lvl >= 17, sel: ['#btnEvents'], steps: [{ el: '#btnEvents', t: 'Ежедневные дела: очки активности, сундуки и награды за вход. Загляни сюда каждый день. Нажми.', ev: 'click' }] },
   { id: 'implants', n: 'Импланты', g: '芯', when: () => P.lvl >= 18, nav: ['Импланты'], steps: TUT_MENU('Импланты', 'Открой «Импланты» — чипы в зоны тела дают статы и эффекты.') },
   { id: 'luck', n: 'Удача', g: '签', when: () => P.lvl >= 20, nav: ['Гадание', 'Призыв'], steps: TUT_MENU('Гадание', 'Открой «Гадание» — ежедневные бесплатные попытки за награды.') },
   { id: 'ranks', n: 'Рейтинги', g: '榜', when: () => P.lvl >= 25, nav: ['Рейтинги'], steps: TUT_MENU('Рейтинги', 'Открой «Рейтинги» — сравни себя с сервером и межсервером.') },
@@ -9467,17 +9496,23 @@ function tutApply() { if (!P.tut) return;
   m.querySelectorAll('.nv-g').forEach(g => g.classList.toggle('tut-hide', !g.querySelector('[data-nav]:not(.tut-hide)'))); }; }
 
 // ---- открытие фишек
+// 03.12: базовые фишки (чат, друзья/отряд, рейтинги, рынок…) открываются молча, без обучения
+const TUT_QUIET = ['chat', 'friends', 'ranks', 'yami', 'luck', 'rifts'];
 function tutCheck() { if (!P.tut) tutInit(false); let ch = false;
+  for (const f of TUT_FEATS) if (!P.tut.open[f.id] && f.when() && TUT_QUIET.includes(f.id)) { P.tut.open[f.id] = 1; P.tut.done[f.id] = 1; ch = true; }
   for (const f of TUT_FEATS) if (!P.tut.open[f.id] && f.when()) { P.tut.open[f.id] = 1; ch = true; tutBanner(f);
     if (!P.tut.done[f.id]) { if (P.tut.skipAll) P.tut.done[f.id] = 1; else tutQ.push(f.id); } }
   if (ch) { tutApply(); renderTabs(); }
-  if (!tutCur && tutQ.length && !S.dialog && S.time > tutHold) tutStart(tutQ.shift()); }
+  if (!tutCur && tutQ.length && !S.dialog && S.time > tutHold && tutFree(tutQ[0])) tutStart(tutQ.shift()); }
+// свободен: нет окна, карты, чата, окна вещи; во время боя с боссом — только боевые обучения
+function tutFree(id) { const pop = $('eqPop'), bb = $('bossbar'); if (S.panel || S.map || (typeof chOpen !== 'undefined' && chOpen) || (pop && !pop.classList.contains('hidden'))) return false;
+  return ['atk', 'sk0', 'dash', 'auto', 'ult'].includes(id) || !bb || bb.classList.contains('hidden'); }
 function tutBanner(f) { const b = document.createElement('div'); b.className = 'tut-ban'; b.innerHTML = `<span>${f.g}</span><div><small>НОВОЕ</small><b>${f.n}</b></div>`; $('ui').appendChild(b); setTimeout(() => b.remove(), 2600); tutHold = S.time + 1.2; }
 
 // ---- обучение
 function tutStart(id) { if (P.tut.done[id]) return; tutCur = id; tutStep = 0; tutRender(); renderQuest(); }
 function tutNext() { const f = tutF(tutCur); tutStep++; if (!f || tutStep >= f.steps.length) return tutEnd(true); tutRender(); renderQuest(); }
-function tutEnd(ok) { if (tutCur) P.tut.done[tutCur] = 1; if (ok && tutCur) { addCoins(500); toast('Обучение пройдено · +500 кредитов', 2); } tutCur = null; tutStep = 0; tutRender(); renderQuest(); try { saveGame(true); } catch (e) {} }
+function tutEnd(ok) { if (typeof ptTab !== 'undefined') ptTab = false; if (tutCur) P.tut.done[tutCur] = 1; if (ok && tutCur) { addCoins(500); toast('Обучение пройдено · +500 кредитов', 2); } tutCur = null; tutStep = 0; tutRender(); renderQuest(); try { saveGame(true); } catch (e) {} }
 function tutSkip(all) { if (all) { P.tut.skipAll = true; for (const id of tutQ) P.tut.done[id] = 1; tutQ = []; } tutEnd(false); toast(all ? 'Обучение отключено — новые фишки просто откроются' : 'Обучение пропущено', 2); }
 function tutEl(st) { const e = typeof st.el === 'function' ? st.el() : document.querySelector(st.el); if (!e || e.classList.contains('tut-hide') || e.closest('.hidden')) return null; const r = e.getBoundingClientRect(); return r.width ? e : null; }
 function tutRender() { let L = $('tutLayer'); if (!L) { L = document.createElement('div'); L.id = 'tutLayer'; L.innerHTML = '<div id="tutSpot"></div><div id="tutBubW"></div>'; $('app').appendChild(L); }
@@ -9595,6 +9630,143 @@ setInterval(() => { if (!S.started || Math.random() > 0.35) return; const who = 
     rows.forEach((row, i) => { const r = row.closest('.rk-mine') ? L[mi] : L[i]; if (!r) return; row.classList.add('rk-tap');
       row.onclick = () => { if (rkCat === 'clan') return toast(`Клан «${r.name}» · ${r.srv}${r.lvl ? ' · ур. ' + r.lvl : ''}`, 2); if (r.me) return openTab('Охотник'); inspectOpen(r.name, { cls: r.cls, lvl: r.lvl, clan: r.clan, bm: rkCat === 'bm' ? r.val : null }); }; }); }; }
 Object.assign(window.CHRONO, { shareLocation, shareProfile, shShowPick, shOpen });
+</script>
+<script>/* ============ ЕЖЕДНЕВНЫЕ ДЕЛА (03.12) — кнопка «События» ============
+   Активность дня (очки → 5 сундуков) · Вход 7 дней · Поручения Миры (с 60 ур., 10 шагов в день, финал — опыт и сундук).
+   Сброс в 00:00 МСК. Данные — P.dl (старые сохранения просто получают пустую запись). */
+const DL_DAY = () => new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
+const DL_CHAIN_LV = 60;
+const DL_TASKS = [
+  { id: 'mob', n: 'Убей 100 монстров', need: 100, pts: 10, ok: () => true },
+  { id: 'online', n: 'Проведи в игре 15 минут', need: 15, pts: 10, ok: () => true, unit: 'мин' },
+  { id: 'chat', n: 'Напиши в чат «Мир»', need: 1, pts: 5, ok: () => P.lvl >= 4, go: () => openChat('Мир') },
+  { id: 'elite', n: 'Убей 3 элитных врагов или босса в мире', need: 3, pts: 10, ok: () => P.lvl >= 8 },
+  { id: 'forge', n: 'Улучши снаряжение в Кузне 3 раза', need: 3, pts: 10, ok: () => P.lvl >= 8, go: () => openTab('Кузня') },
+  { id: 'rose', n: 'Подари розу другу', need: 1, pts: 5, ok: () => P.lvl >= 12, go: () => { frTab = 'list'; renderFriends(); } },
+  { id: 'sklad', n: 'Победи 2 босса Склада Хэйхэ', need: 2, pts: 15, ok: () => !!S.dgOpen, go: () => enterDungeon() },
+  { id: 'duel', n: 'Проведи дуэль', need: 1, pts: 10, ok: () => P.lvl >= 15 && typeof renderKetto === 'function', go: () => renderKetto() },
+  { id: 'office', n: 'Победи босса Офиса MorningStar', need: 1, pts: 15, ok: () => !!P.officeOpen, go: () => enterDungeon() },
+  { id: 'torii', n: 'Сразись в Небесных вратах', need: 1, pts: 15, ok: () => P.lvl >= 35 && typeof renderTorii === 'function', go: () => renderTorii() },
+  { id: 'obs', n: 'Обсерватория: убей 30 мобов', need: 30, pts: 15, ok: () => P.lvl >= 110 && typeof renderObs === 'function', go: () => renderObs() },
+];
+const DL_CHEST = [20, 40, 60, 80, 100];
+// награды: k — что выдать (см. dlGive)
+const DL_CHEST_R = [[['cr', 3000], ['cells', 15]], [['gem', 10], ['scrap', 50]], [['cr', 6000], ['rose', 2]], [['gem', 20], ['x15', 1]], [['box', 1], ['gem', 30]]];
+const DL_LOGIN = [[['cr', 5000]], [['rose', 3]], [['gem', 30]], [['x15', 1]], [['cells', 30], ['cr', 10000]], [['buq', 1]], [['gem', 100], ['x2', 1], ['rose', 5]]];
+// случайный сундук: [вес, награда]
+const DL_BOX = [[25, ['rose', 5]], [12, ['buq', 1]], [25, ['x15', 1]], [8, ['x2', 1]], [10, ['gem', 50]], [10, ['cells', 30]], [8, ['scrap', 200]], [2, ['bigbuq', 1]]];
+const DL_NAME = { cr: ['💰', 'кредитов'], gem: ['💎', ''], cells: ['⚡', 'энергоячеек'], scrap: ['🔩', 'стали'], rose: ['🌹', 'Неоновая роза'], buq: ['💐', 'Букет неоновых роз'], bigbuq: ['🎀', 'Большой букет'],
+  x15: ['🧪', 'Банка опыта ×1,5 (30 мин)'], x2: ['⚗️', 'Банка опыта ×2 (30 мин)'], box: ['🎁', 'Сундук с сюрпризом'] };
+const dlCr = n => Math.round(n * (1 + P.lvl / 50));
+const dlTxt = ([k, n]) => { const d = DL_NAME[k]; return k === 'cr' ? `${d[0]} ${dlCr(n).toLocaleString('ru-RU')}` : k === 'gem' ? `💎 ${n}` : `${d[0]} ${d[1]}${n > 1 ? ' ×' + n : ''}`; };
+
+function DL() { const d = P.dl || (P.dl = { d: '', pr: {}, got: [], sec: 0, f0: null, login: { last: '', n: 0 }, jars: { x15: 0, x2: 0 }, jar: null, ch: null });
+  if (d.d !== DL_DAY()) { d.d = DL_DAY(); d.pr = {}; d.got = []; d.sec = 0; d.f0 = dlForge(); }
+  if (d.f0 == null) d.f0 = dlForge(); return d; }
+function dlForge() { let s = 0; for (const k of SLOTS) { s += (P.temper && P.temper[k]) || 0; const g = P.gear[k]; if (g) s += g.ench || 0; } return s; }
+function dlGive(r, silent) { const [k, n] = r, R = P.roses || (P.roses = { rose: 0, buq: 0, bigbuq: 0 }), J = DL().jars;
+  if (k === 'cr') P.coins += dlCr(n); else if (k === 'gem') P.gems = (P.gems || 0) + n; else if (k === 'cells') P.cells += n; else if (k === 'scrap') P.scrap = (P.scrap || 0) + n;
+  else if (k in R) R[k] += n; else if (k === 'x15' || k === 'x2') J[k] += n; else if (k === 'box') return dlBox(silent);
+  return dlTxt(r); }
+function dlBox() { let t = DL_BOX.reduce((a, b) => a + b[0], 0), r = Math.random() * t; for (const [w, it] of DL_BOX) { r -= w; if (r <= 0) return '🎁 → ' + dlGive(it); } return dlGive(DL_BOX[0][1]); }
+function dlPts() { const d = DL(); return DL_TASKS.reduce((a, t) => a + (t.ok() && (d.pr[t.id] || 0) >= t.need ? t.pts : 0), 0); }
+function dlProg(id, n = 1) { if (!S.started) return; const d = DL(), t = DL_TASKS.find(x => x.id === id); if (t && t.ok()) { const was = d.pr[id] || 0; d.pr[id] = Math.min(t.need, was + n); if (was < t.need && d.pr[id] >= t.need) { toast(`✔ Активность: «${t.n}» +${t.pts}`, 2); dlDot(); } }
+  dlChainEv(id, n); if (S.panel === '祭 События') dlRender(); }
+// ---- вход 7 дней (пропуск дня не сбрасывает — просто ждёт следующую награду)
+const dlLoginReady = () => { const L = DL().login; return L.last !== DL_DAY(); };
+function dlLoginClaim() { const L = DL().login; if (!dlLoginReady()) return; const day = L.n % 7, got = DL_LOGIN[day].map(r => dlGive(r)); L.n++; L.last = DL_DAY(); toast(`📅 День ${day + 1}: ${got.join(' · ')}`, 3.5); dlDot(); dlRender(); }
+// ---- банки опыта
+function dlJarUse(k) { const D = DL(); if (!(D.jars[k] > 0)) return; const mul = k === 'x2' ? 2 : 1.5, now = Date.now();
+  if (D.jar && D.jar.until > now && D.jar.k !== mul) return toast(`Сейчас действует банка ×${String(D.jar.k).replace('.', ',')} — дождись окончания`, 2.5);
+  D.jars[k]--; D.jar = { k: mul, until: Math.max(now, D.jar && D.jar.k === mul ? D.jar.until : 0) + 30 * 60e3 }; toast(`🧪 Опыт ×${String(mul).replace('.', ',')} на 30 мин`, 2.5); dlRender(); }
+const dlJarLeft = () => { const j = P.dl && P.dl.jar; return j ? Math.max(0, j.until - Date.now()) : 0; };
+{ const _ae = addExp; addExp = function (n) { const j = P.dl && P.dl.jar; if (j && j.until > Date.now() && n > 0) n = Math.round(n * j.k); return _ae.call(this, n); }; }
+
+// ---- Поручения Миры: с 60 ур., 10 шагов, обновляются каждый день
+const DL_STEPS = {
+  mob: c => ({ n: `Зачисти улицы: убей ${c} монстров`, need: c, hunt: true }), elite: c => ({ n: `Убей ${c} элитных врагов или босса в мире`, need: c, hunt: true }),
+  forge: c => ({ n: `Улучши снаряжение в Кузне ${c} раза`, need: c, go: 'forge' }), sklad: () => ({ n: 'Победи босса Склада Хэйхэ', need: 1, go: 'sklad' }),
+  office: () => ({ n: 'Победи босса Офиса MorningStar', need: 1, go: 'office' }), duel: () => ({ n: 'Проведи дуэль', need: 1, go: 'duel' }),
+  torii: () => ({ n: 'Сразись в Небесных вратах', need: 1, go: 'torii' }), rose: () => ({ n: 'Подари розу другу', need: 1, go: 'rose' }), obs: c => ({ n: `Обсерватория: убей ${c} мобов`, need: c, go: 'obs' }) };
+function dlChainPlan() { const p = [['mob', 40], ['forge', 2], ['sklad'], ['elite', 3], ['duel'], ['mob', 60], ['torii'], ['rose'], [P.officeOpen ? 'office' : 'sklad'], ['elite', 5]];
+  if (P.lvl >= 110) p[5] = ['obs', 20]; return p; }
+function dlCH() { if (P.lvl < DL_CHAIN_LV && !P.admin) return null; const D = DL(); if (!D.ch || D.ch.d !== DL_DAY()) D.ch = { d: DL_DAY(), st: 0, c: 0, plan: dlChainPlan(), done: false }; return D.ch; }
+const dlStep = ch => { const s = ch.plan[ch.st]; return s ? DL_STEPS[s[0]](s[1]) : null; };
+const dlStepExp = () => Math.round(expNeed(P.lvl) * 0.06);
+function dlChainEv(id, n) { const ch = (P.lvl >= DL_CHAIN_LV || P.admin) && P.dl && P.dl.ch && P.dl.ch.d === DL_DAY() ? P.dl.ch : null; if (!ch || ch.done) return; const s = ch.plan[ch.st]; if (!s || s[0] !== id) return;
+  const st = dlStep(ch); ch.c = Math.min(st.need, ch.c + n); if (ch.c >= st.need) dlChainNext(); else renderQuest(); }
+function dlChainNext(skip) { const ch = dlCH(); if (!ch || ch.done) return; addExp(dlStepExp()); ch.st++; ch.c = 0; dlHunt = false;
+  if (ch.st >= 10) { ch.done = true; addExp(Math.round(expNeed(P.lvl) * 0.6)); const got = dlBox();
+    S.dlgQueue.push(['Мира', `Все десять поручений за день. Держи опыт и сундук — заслужил. Завтра будут новые.`]); if (typeof pumpDialog === 'function' && !S.dialog) pumpDialog();
+    toast(`🏁 Поручения Миры выполнены! Сундук: ${got}`, 5); }
+  else toast(`${skip ? '⏭' : '✔'} Поручение ${ch.st}/10 · опыт +${dlStepExp()}. Дальше: ${dlStep(ch).n}`, 3);
+  renderQuest(); if (S.panel === '祭 События') dlRender(); }
+function dlChainSkip() { const ch = dlCH(); if (!ch || ch.done) return; if ((P.gems || 0) < 20) return toast('Нужно 💎 20', 2); P.gems -= 20; dlChainNext(true); }
+function dlChainGo() { const ch = dlCH(); if (!ch || ch.done) return; const st = dlStep(ch); if (st.hunt) return dlHuntStart();
+  const G = { forge: () => openTab('Кузня'), sklad: () => enterDungeon(), office: () => enterDungeon(), duel: () => renderKetto(), torii: () => renderTorii(), rose: () => { frTab = 'list'; renderFriends(); }, obs: () => renderObs() };
+  (G[st.go] || (() => {}))(); }
+// охота: автобой + подбег к ближайшим мобам открытого мира
+var dlHunt = false;
+function dlHuntStart() { if (inDungeon()) return toast('Сначала выйди из подземелья', 2); closePanel(); S.autoQuest = false; S.auto = true; S.manualUntil = 0; dlHunt = true; if (typeof subHunt !== 'undefined') subHunt = false; renderAuto(); toast('Охота: бей любых врагов рядом', 2); }
+setInterval(() => { if (!dlHunt || !S.started) return; const ch = dlCH(); if (!S.auto || inDungeon() || !ch || ch.done || !dlStep(ch).hunt) { dlHunt = false; return; }
+  if (P.dead || P.target && !P.target.dead) return; if (nearestMob(12, subMobOk)) return;
+  let best = null, bd = 1e9; for (const m of S.mobs) if (subMobOk(m)) { const d = dist(m.x, m.y, P.x, P.y); if (d < bd) { bd = d; best = m; } }
+  if (best && (!P.path || !subGo || dist(subGo[0], subGo[1], best.x, best.y) > 6)) { subGo = [best.x, best.y]; subWalk(); } }, 800);
+// строка в панели заданий
+{ const _rq = renderQuest; renderQuest = function () { _rq.apply(this, arguments); const l = $('qlist'); if (!l || !S.started || inDungeon() || (typeof ptTab !== 'undefined' && ptTab) || (typeof OL !== 'undefined' && OL)) return;
+  const ch = dlCH(); if (!ch || ch.done) return; const st = dlStep(ch), b = document.createElement('button'); b.className = 'qitem'; b.style.borderColor = '#ffb547';
+  b.innerHTML = `<span class="t" style="color:#ffcf5a">[Поручение ${ch.st + 1}/10] Мира</span><br><span class="d">${st.n} ${ch.c}/${st.need}</span>${dlHunt ? '<br><span style="color:#3ddc84;font-size:10px">▶ охота</span>' : ''}`;
+  b.onclick = dlChainGo; l.appendChild(b); }; }
+
+// ---- учёт событий
+{ const _km = killMob; killMob = function (m) { const was = m && !m.dead; const r = _km.apply(this, arguments);
+    if (was && m.dead && S.started && !m.obu && !m.epu && !m.ep && !m.fw && !m.fx) {
+      if (m.dboss) dlProg((m.dun || 'sklad') === 'office' ? 'office' : 'sklad');
+      else { dlProg('mob'); if (m.d && (m.d.elite || m.d.boss)) dlProg('elite'); } }
+    return r; }; }
+{ const _pa = pchatAdd; pchatAdd = function (ch, who, text, me) { const r = _pa.apply(this, arguments); if (me && ch === 'Мир') dlProg('chat'); return r; }; }
+{ const _ia = intimAdd; intimAdd = function (name, n) { const r = _ia.apply(this, arguments); if (n > 0 && frGet(name)) dlProg('rose'); return r; }; }
+if (typeof toriiStart === 'function') { const _ts = toriiStart; toriiStart = function () { const a = typeof TF !== 'undefined' ? TF : null; const r = _ts.apply(this, arguments); if (typeof TF !== 'undefined' && TF && TF !== a) dlProg('torii'); return r; }; }
+if (typeof ktFight === 'function') { const _kf = ktFight; ktFight = function () { const u = KT().used; const r = _kf.apply(this, arguments); if (KT().used > u) dlProg('duel'); return r; }; }
+if (typeof obMobDead === 'function') { const _om = obMobDead; obMobDead = function () { const r = _om.apply(this, arguments); dlProg('obs'); return r; }; }
+setInterval(() => { if (!S.started) return; const d = DL(), f = dlForge(); if (f > d.f0) { dlProg('forge', f - d.f0); } d.f0 = f;
+  if (!document.hidden) { d.sec += 5; if (d.sec % 60 < 5) { const m = Math.floor(d.sec / 60); const t = DL_TASKS[1]; if ((d.pr.online || 0) < m) { d.pr.online = Math.min(t.need, m); if (m === t.need) { toast(`✔ Активность: «${t.n}» +${t.pts}`, 2); } } } }
+  dlDot(); }, 5000);
+
+// ---- окно «События»
+let dlTab = 'act';
+function dlDot() { const b = $('btnEvents'); if (!b || !S.started) return; const d = DL(), pts = dlPts(); const chest = DL_CHEST.some((v, i) => pts >= v && !d.got.includes(i));
+  b.classList.toggle('dl-dot', chest || dlLoginReady()); }
+function dlRender() { const d = DL(), pts = dlPts(), ch = dlCH(), jl = dlJarLeft();
+  let h = `<div class="ktabs dl-tabs"><button data-dlt="act" class="${dlTab === 'act' ? 'on' : ''}">Активность</button><button data-dlt="login" class="${dlTab === 'login' ? 'on' : ''}">Вход${dlLoginReady() ? ' <i class="dl-r"></i>' : ''}</button><button data-dlt="ch" class="${dlTab === 'ch' ? 'on' : ''}">Поручения</button></div>`;
+  if (jl || d.jars.x15 || d.jars.x2) h += `<div class="dl-jar">${jl ? `<b>🧪 Опыт ×${String(d.jar.k).replace('.', ',')}</b> ещё ${Math.ceil(jl / 60e3)} мин` : '<span>Банки опыта</span>'}<span class="dl-sp"></span>${d.jars.x15 ? `<button class="btnN" data-jar="x15">×1,5 · ${d.jars.x15}</button>` : ''}${d.jars.x2 ? `<button class="btnN" data-jar="x2">×2 · ${d.jars.x2}</button>` : ''}</div>`;
+  if (dlTab === 'act') {
+    h += `<div class="dl-bar"><div class="dl-pts"><b>${pts}</b><small>очков</small></div><div class="dl-line"><i style="width:${Math.min(100, pts)}%"></i>${DL_CHEST.map((v, i) => `<button class="dl-ch ${pts >= v ? 'ok' : ''} ${d.got.includes(i) ? 'got' : ''}" data-dlc="${i}" style="left:${v}%"><span>${d.got.includes(i) ? '✓' : i === 4 ? '🎁' : '📦'}</span><small>${v}</small></button>`).join('')}</div></div>
+      <p class="hk-note" style="margin:4px 0 8px">Новые дела появляются по мере роста. Сброс в 00:00 МСК.</p>`;
+    h += DL_TASKS.filter(t => t.ok()).map(t => { const c = d.pr[t.id] || 0, ok = c >= t.need;
+      return `<div class="dl-t ${ok ? 'ok' : ''}"><div class="dl-tp">+${t.pts}</div><div class="dl-tx"><b>${t.n}</b><small>${c}/${t.need}${t.unit ? ' ' + t.unit : ''}</small><div class="dl-pb"><i style="width:${c / t.need * 100}%"></i></div></div>${ok ? '<span class="dl-ok">✓</span>' : t.go ? `<button class="btnN" data-dlg="${t.id}">Перейти</button>` : ''}</div>`; }).join('');
+  } else if (dlTab === 'login') { const L = d.login, cur = L.n % 7, rd = dlLoginReady();
+    h += `<p class="hk-note" style="margin-top:0">Заходи каждый день — награда растёт к 7-му дню. Пропустил день — не страшно, цикл не сбрасывается.</p><div class="dl-cal">` + DL_LOGIN.map((rw, i) => { const got = i < cur, today = i === cur;
+      return `<div class="dl-day ${got ? 'got' : ''} ${today && rd ? 'now' : ''} ${i === 6 ? 'big' : ''}"><small>День ${i + 1}</small><div>${rw.map(dlTxt).join('<br>')}</div>${got ? '<em>✓</em>' : ''}</div>`; }).join('') + '</div>';
+    h += `<div class="en-acts" style="margin-top:10px"><button class="btnN gold" id="dlLogin" ${rd ? '' : 'disabled'}>${rd ? `Забрать награду дня ${cur + 1}` : 'Сегодня уже получено — приходи завтра'}</button></div>`;
+  } else { if (!ch) h += `<div class="dl-lock">任<b>Поручения Миры</b><small>Откроются с ${DL_CHAIN_LV} уровня. Каждый день — 10 поручений, за каждое опыт, за все — большой опыт и сундук с сюрпризом: розы, банки опыта, 💎.</small></div>`;
+    else { h += `<div class="dl-chh"><b>Поручения Миры</b><small>${ch.done ? 'На сегодня всё — новые завтра' : `шаг ${ch.st + 1} из 10 · за шаг опыт +${dlStepExp()}`}</small></div><div class="dl-steps">` + ch.plan.map((s, i) => { const st = DL_STEPS[s[0]](s[1]);
+        return `<div class="dl-s ${i < ch.st || ch.done ? 'ok' : ''} ${i === ch.st && !ch.done ? 'cur' : ''}"><i>${i < ch.st || ch.done ? '✓' : i + 1}</i><span>${st.n}${i === ch.st && !ch.done ? ` · ${ch.c}/${st.need}` : ''}</span></div>`; }).join('') + '</div>';
+      h += `<div class="dl-fin"><span>🏁 Финал: опыт +${Math.round(expNeed(P.lvl) * 0.6).toLocaleString('ru-RU')} и 🎁 Сундук с сюрпризом</span><small>Внутри одно из: 🌹 розы, 💐 букет, 🧪 банка опыта ×1,5 или ×2, 💎 50, ⚡ энергоячейки, 🔩 сталь</small></div>`;
+      if (!ch.done) h += `<div class="en-acts"><button class="btnN gold" id="dlGo">Выполнять</button><button class="btnN" id="dlSkip">Пропустить шаг · 💎 20</button></div>`; } }
+  openPanel('祭 События', h); const B = $('panelBody');
+  B.querySelectorAll('[data-dlt]').forEach(b => b.onclick = () => { dlTab = b.dataset.dlt; dlRender(); });
+  B.querySelectorAll('[data-jar]').forEach(b => b.onclick = () => dlJarUse(b.dataset.jar));
+  B.querySelectorAll('[data-dlc]').forEach(b => b.onclick = () => { const i = +b.dataset.dlc, pts2 = dlPts(); if (d.got.includes(i)) return; if (pts2 < DL_CHEST[i]) return toast(`Нужно ${DL_CHEST[i]} очков активности · в сундуке: ${DL_CHEST_R[i].map(dlTxt).join(', ')}`, 2.5);
+    d.got.push(i); const got = DL_CHEST_R[i].map(r => dlGive(r)); toast(`📦 ${got.join(' · ')}`, 3.5); dlDot(); dlRender(); });
+  B.querySelectorAll('[data-dlg]').forEach(b => b.onclick = () => { const t = DL_TASKS.find(x => x.id === b.dataset.dlg); closePanel(); t.go(); });
+  const lg = $('dlLogin'); if (lg) lg.onclick = dlLoginClaim; const go = $('dlGo'); if (go) go.onclick = () => { closePanel(); dlChainGo(); }; const sk = $('dlSkip'); if (sk) sk.onclick = dlChainSkip; }
+$('btnEvents').onclick = () => dlRender();
+// первый вход за день: подсказка
+{ let dlHi = ''; setInterval(() => { if (!S.started || dlHi === DL_DAY() || P.lvl < 17) return; dlHi = DL_DAY(); dlDot(); if (dlLoginReady()) setTimeout(() => toast('📅 Награда за вход ждёт тебя в «События»', 3), 4000); }, 3000); }
+// 60 уровень: Мира предлагает поручения (один раз)
+setInterval(() => { if (!S.started || P.lvl < DL_CHAIN_LV || (P.dl && P.dl.hiCh)) return; DL().hiCh = 1; S.dlgQueue.push(['Мира', 'Ты вырос, охотник. У меня каждый день будут для тебя поручения — десять дел, а в конце сундук. Смотри в заданиях слева или в «События».']); if (!S.dialog) pumpDialog(); renderQuest(); }, 4000);
+Object.assign(window.CHRONO, { DL, dlRender, dlProg, dlCH, dlChainNext, dlLoginClaim, dlPts, dlJarUse });
 </script>
 </body>
 </html>
