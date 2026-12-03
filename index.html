@@ -471,6 +471,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cu
 /* ---- чат как в ДХ: окно снизу, вкладки слева, ввод над клавиатурой ---- */
 html,body{position:fixed;inset:0;overscroll-behavior:none}
 #chat .ch-pl,#chat .ch-sys{cursor:pointer}
+#chatShade{position:absolute;left:0;top:0;width:100%;height:100%;z-index:69;pointer-events:auto;background:rgba(0,0,0,.18)}
 #chatBox{position:absolute;left:0;right:0;bottom:0;height:52%;z-index:70;display:flex;background:rgba(6,7,15,.97);border-top:1px solid #2de2e6;box-shadow:0 -8px 24px rgba(0,0,0,.6);pointer-events:auto}
 .cb-side{width:82px;display:flex;flex-direction:column;gap:4px;padding:6px 4px;border-right:1px solid rgba(45,226,230,.25)}
 .cb-side button{padding:8px 2px;font-size:12px;font-weight:700;color:#c8cce0;border:1px solid rgba(138,92,255,.35);background:rgba(18,15,42,.7)}
@@ -3673,6 +3674,8 @@ renderChat = function () {
 };
 // окно чата: нижняя половина экрана, игра остаётся видна сверху
 let chTab = 'Мир', chOpen = false;
+// подложка: тап вне окна чата закрывает его и не уходит в игру (03.12)
+const chShade = document.createElement('div'); chShade.id = 'chatShade'; chShade.className = 'hidden'; $('ui').appendChild(chShade); chShade.addEventListener('click', e => { e.stopPropagation(); closeChat(); });
 const chBox = document.createElement('div'); chBox.id = 'chatBox'; chBox.className = 'hidden'; $('ui').appendChild(chBox);
 // строка ввода — вне масштаба интерфейса, всегда над клавиатурой
 const chBar = document.createElement('div'); chBar.id = 'chatBar'; chBar.className = 'hidden';
@@ -3690,8 +3693,8 @@ function renderChatBox() {
   $('cbClose').onclick = closeChat;
   const ib = $('cbIn'); if (ib) ib.onclick = openBar;
 }
-function openChat(tab) { if (!S.started) return; chTab = tab || 'Мир'; chOpen = true; chBox.classList.remove('hidden'); renderChatBox(); }
-function closeChat() { chOpen = false; chBox.classList.add('hidden'); closeBar(); }
+function openChat(tab) { if (!S.started) return; chTab = tab || 'Мир'; chOpen = true; chBox.classList.remove('hidden'); chShade.classList.remove('hidden'); renderChatBox(); }
+function closeChat() { chOpen = false; chBox.classList.add('hidden'); chShade.classList.add('hidden'); closeBar(); }
 // ввод: фиксируем страницу, чтобы клавиатура её не сдвигала, и держим строку над клавиатурой
 function placeBar() { const vv = window.visualViewport; const h = vv ? vv.height : innerHeight, top = vv ? vv.offsetTop : 0; chBar.style.top = (top + h - chBar.offsetHeight - 6) + 'px'; window.scrollTo(0, 0); document.documentElement.scrollTop = 0; }
 function openBar() { chBar.classList.remove('hidden'); const i = $('chText'); i.value = ''; i.placeholder = 'Сообщение в «' + chTab + '»…'; placeBar(); i.focus({ preventScroll: true }); setTimeout(placeBar, 50); setTimeout(placeBar, 350); }
