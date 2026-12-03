@@ -1242,7 +1242,7 @@ html,body{position:fixed;inset:0;overscroll-behavior:none}
 </div>
 <script>
 // показываем ошибку прямо на экране — чтобы можно было прислать скрин
-window.addEventListener('error', function (e) { var d = document.getElementById('errBox'); if (!d) { d = document.createElement('div'); d.id = 'errBox'; d.style.cssText = 'position:fixed;left:6px;right:6px;bottom:6px;z-index:9999;background:#2a0010;color:#ffb3c4;border:1px solid #ff3e5a;font:12px monospace;padding:8px;white-space:pre-wrap;max-height:40%;overflow:auto'; document.body.appendChild(d); }
+window.addEventListener('error', function (e) { /* чужие скрипты (Telegram) без деталей: игроку не показываем */ if (e.message === 'Script error.' && !e.filename) { console.warn('external script error'); return; } var d = document.getElementById('errBox'); if (!d) { d = document.createElement('div'); d.id = 'errBox'; d.style.cssText = 'position:fixed;left:6px;right:6px;bottom:6px;z-index:9999;background:#2a0010;color:#ffb3c4;border:1px solid #ff3e5a;font:12px monospace;padding:8px;white-space:pre-wrap;max-height:40%;overflow:auto'; document.body.appendChild(d); }
   d.textContent += 'Ошибка: ' + e.message + ' (' + (e.filename || '').split('/').pop() + ':' + e.lineno + ')\n'; });
 </script>
 <script>'use strict';
