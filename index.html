@@ -2180,7 +2180,7 @@ function pumpDialog() {
   const ava = $('dlgAva'); ava.textContent = who === 'Мира' ? 'М' : who === 'Ты' ? P.name[0] : '◆'; ava.style.borderColor = who === 'Ты' ? CLS[P.cls].color : '#ffb547'; ava.style.color = who === 'Ты' ? CLS[P.cls].color : '#ffb547';
 }
 function nextDialog() { S.dialog = null; $('dialog').classList.add('hidden'); pumpDialog(); }
-function openPanel(title, html) { for (const id of ['hkPop', 'hkFoot']) { const e = document.getElementById(id); if (e) e.remove(); } S.panel = title; $('panel').classList.remove('hidden'); $('panelTitle').textContent = title; $('panelBody').classList.remove('fr-chatv', 'hkm'); $('panelBody').innerHTML = html; }
+function openPanel(title, html) { for (const id of ['hkPop', 'hkFoot', 'rsPop']) { const e = document.getElementById(id); if (e) e.remove(); } S.panel = title; $('panel').classList.remove('hidden'); $('panelTitle').textContent = title; $('panelBody').classList.remove('fr-chatv', 'hkm'); $('panelBody').innerHTML = html; }
 function closePanel() { for (const id of ['hkPop', 'hkFoot']) { const e = document.getElementById(id); if (e) e.remove(); } S.panel = null; $('panel').classList.add('hidden'); }
 function openTab(name) {
   if (name === 'Охотник') { hunterTab = 'dossier'; renderHunter(); }
@@ -2806,13 +2806,14 @@ function faceCard(f, ctx) { const p = PATHS[f.path];
   <div class="hk-act">${ctx === 'store' ? '<button class="btnN gold" id="hkFromStore">В рюкзак</button>' : '<button class="btnN gold" id="hkFace">В Ауру</button><button class="btnN" id="hkToStore">На склад</button>'}</div></div>`; }
 function hkDetail(e, ctx) { return e.k === 'gear' ? gearCard(e.o, ctx) : faceCard(e.o, ctx); }
 function hkStoreHtml() {
-  let h = `<div class="hk-lbl">Склад · ${P.store.length}/${STORE_CAP} <span>тап — описание, двойной тап — в рюкзак</span></div><div class="hk-grid sc">`;
+  let h = `<div class="hk-lbl">Склад · ${P.store.length}/${STORE_CAP} <span>тап — карточка, двойной тап — в рюкзак</span></div><div class="hk-grid sc">`;
   h += P.store.map((e, i) => { const a = `data-st="${i}"${hkSel === 's' + i ? ' data-sel' : ''}`; return e.k === 'gear' ? cellGear(e.o, a) : cellFace(e.o, a); }).join('');
   for (let i = P.store.length; i < Math.min(STORE_CAP, P.store.length + 6); i++) h += '<div class="hk-cell empty"></div>';
   h += '</div>';
   if (typeof hkSel === 'string' && P.store[+hkSel.slice(1)]) hkCard = hkDetail(P.store[+hkSel.slice(1)], 'store');
-  h += `<div class="hk-lbl">Рюкзак · ${bagUsed()}/${bagCap()} <span>двойной тап — на склад</span></div><div class="hk-grid sc">`;
-  h += bagList().map((e, n) => (e.k === 'gear' ? cellGear(e.o, `data-hi="${n}"`) : cellFace(e.o, `data-hi="${n}"`))).join('') + '</div>';
+  h += `<div class="hk-lbl">Рюкзак · ${bagUsed()}/${bagCap()} <span>тап — карточка, двойной тап — на склад</span></div><div class="hk-grid sc">`;
+  h += bagList().map((e, n) => (e.k === 'gear' ? cellGear(e.o, `data-hi="${n}"${hkSel === n ? ' data-sel' : ''}`) : cellFace(e.o, `data-hi="${n}"${hkSel === n ? ' data-sel' : ''}`))).join('') + '</div>';
+  if (typeof hkSel === 'number' && hkSel >= 0 && bagList()[hkSel]) hkCard = hkDetail(bagList()[hkSel], 'bag');
   return h;
 }
 function hkZukanHtml() {
@@ -2865,7 +2866,7 @@ function hkBind() {
   const dbl = (k) => { const now = performance.now(), d = lastTap.k === k && now - lastTap.t < 350; lastTap = d ? { k: null, t: 0 } : { k, t: now }; return d; };
   const toStore = (e) => { if (P.store.length >= STORE_CAP) { toast('Склад полон', 2); return false; } P.store.push({ k: e.k, o: e.o }); if (e.k === 'gear') P.bag = P.bag.filter(x => x !== e.o); else P.faceBag = P.faceBag.filter(x => x !== e.o); return true; };
   const fromStore = (i) => { if (bagUsed() >= bagCap()) return toast('Рюкзак полон', 2); const e = P.store.splice(i, 1)[0]; if (e.k === 'gear') P.bag.push(e.o); else P.faceBag.push(e.o); };
-  q('[data-hi]').forEach(b => b.onclick = () => { const n = +b.dataset.hi; hkEqSel = null; clearTimeout(tapT); if (dbl('b' + n)) { toStore(bagList()[n]); hkSel = -1; renderHako(); } else tapT = setTimeout(() => { hkSel = n; hkSec === 'bag' || (hkSel = -1); renderHako(); }, 280); });
+  q('[data-hi]').forEach(b => b.onclick = () => { const n = +b.dataset.hi; hkEqSel = null; clearTimeout(tapT); if (dbl('b' + n)) { toStore(bagList()[n]); hkSel = -1; renderHako(); } else tapT = setTimeout(() => { hkSel = n; hkSec === 'zukan' && (hkSel = -1); renderHako(); }, 280); });
   q('[data-st]').forEach(b => b.onclick = () => { const i = +b.dataset.st; clearTimeout(tapT); if (dbl('s' + i)) { fromStore(i); hkSel = -1; renderHako(); } else tapT = setTimeout(() => { hkSel = 's' + i; renderHako(); }, 280); });
   q('[data-eqs]').forEach(b => b.onclick = () => { hkEqSel = hkEqSel === b.dataset.eqs ? null : b.dataset.eqs; renderHako(); });
   on('hkUnequip', () => { if (bagUsed() >= bagCap()) return toast('Рюкзак полон', 2); if (hkEqSel === 'weapon') return toast('Без оружия охотник не охотник', 2); P.bag.push(P.gear[hkEqSel]); delete P.gear[hkEqSel]; hkEqSel = null; recalc(); renderHako(); });
@@ -4867,7 +4868,7 @@ const _kzHeadS = kzHead;
 kzHead = function () {
   let h = _kzHeadS();
   h = h.replace(/<span style="color:#2de2e6">印[^<]*<\/span>/, '').replace(/<span style="color:#ffb547">炎/, '<span style="color:#ffb547">炎');
-  const r = SR(); h = h.replace('</div><div class="kz-tabs">', Object.keys(SRES).map(k => `<span style="color:${SRES[k].c}">${SRES[k].g}${r[k]}<sub>${r.f[k] ? '+' + r.f[k] + '/10' : ''}</sub></span>`).join('') + '</div><div class="kz-tabs">');
+  const r = SR(); h = h.replace('</div><div class="kz-tabs">', Object.keys(SRES).map(k => `<span data-sres="${k}" style="color:${SRES[k].c};cursor:pointer">${SRES[k].g}${r[k]}<sub>${r.f[k] ? '+' + r.f[k] + '/10' : ''}</sub></span>`).join('') + '</div><div class="kz-tabs">');
   const lastDiv = h.lastIndexOf('</div>');
   return h.slice(0, lastDiv) + `<button data-kz="synth" class="${kzTab === 'synth' ? 'on' : ''}"><b>合</b>Синтез</button>` + h.slice(lastDiv);
 };
@@ -4913,10 +4914,10 @@ function renderSynth() {
   if (syB === 'relic') {
     const q = pool.q[0], y = pool.y[0];
     h += `<div class="sy-in">${[[q, 'Квантовая', 'quant'], [y, 'Лунван', 'ryu']].map(([x, n, k]) => `<div class="sy-slot ${x ? 'ok' : ''}" style="--rc:${RAR[k].c}">${x ? `<span class="g" style="color:${RAR[k].c}">${gG(x.g)}</span><small>${x.eq ? 'надето' : 'в сумке'}</small>` : `<span class="g">+</span><small>${n} Р${syR}</small>`}</div>`).join('')}
-      <div class="sy-slot ${have >= need ? 'ok' : ''}" style="--rc:${SRES.obsid.c}"><span class="g" style="color:${SRES.obsid.c}">${SRES.obsid.g}</span><small style="color:${have >= need ? '#3ddc84' : '#ff5470'}">${have}/${need}</small></div></div>`;
+      <div class="sy-slot ${have >= need ? 'ok' : ''}" data-sres="obsid" style="--rc:${SRES.obsid.c}"><span class="g" style="color:${SRES.obsid.c}">${SRES.obsid.g}</span><small style="color:${have >= need ? '#3ddc84' : '#ff5470'}">${have}/${need}</small></div></div>`;
   } else {
     h += `<div class="sy-in">${[0, 1, 2].map(i => { const g = syIn[i]; return `<div class="sy-slot ${g ? 'ok' : ''}" data-syout="${i}" style="--rc:${RAR.legend.c}">${g ? `<span class="g" style="color:${RAR.legend.c}">${gG(g)}</span><small>${enTag(g) || 'Р' + g.rank}</small>` : '<span class="g">+</span><small>оранжевая</small>'}</div>`; }).join('')}
-      <div class="sy-slot ${have >= need ? 'ok' : ''}" style="--rc:${SRES[B.res].c}"><span class="g" style="color:${SRES[B.res].c}">${SRES[B.res].g}</span><small style="color:${have >= need ? '#3ddc84' : '#ff5470'}">${have}/${need}</small></div></div>
+      <div class="sy-slot ${have >= need ? 'ok' : ''}" data-sres="${B.res}" style="--rc:${SRES[B.res].c}"><span class="g" style="color:${SRES[B.res].c}">${SRES[B.res].g}</span><small style="color:${have >= need ? '#3ddc84' : '#ff5470'}">${have}/${need}</small></div></div>
       <div class="kt-h">Оранжевые ${GEAR[sySlot].name} Р${syR} в сумке (${pool.length}) — тап, чтобы положить</div>
       <div class="kz-pick">${pool.map(g => `<div class="kz-pi">${kzCell(g, `data-syadd="${P.bag.indexOf(g)}"`, syIn.includes(g))}</div>`).join('') || '<span class="hk-note">Нет подходящих вещей. Оранжевые этого ранга падают на Складе, в Офисе и Ториях.</span>'}</div>`;
   }
@@ -9892,6 +9893,29 @@ Object.assign(window.CHRONO, { renderFortune, FT, ftDraw, ftRoll });
 #panelBody.hkm .hk-scr.st2 .hk-grid.sc{flex:1 1 0;min-height:0;overflow-y:auto;align-content:start;margin:3px 0 6px;padding:2px;border:1px solid rgba(45,226,230,.2);scrollbar-width:thin}
 #panelBody.hkm .hk-scr.st2 .hk-lbl{flex:none}
 .hk-tgs{display:block;width:100%;margin:2px 0 6px;padding:5px;background:rgba(45,226,230,.06);border:1px solid rgba(45,226,230,.3);color:#9ff7f9;font:inherit;font-size:11px}
+
+#panelBody.hkm{padding:6px 10px 4px}
+#panelBody.hkm .hk-cur{margin-bottom:3px;font-size:11px;gap:9px}
+#panelBody.hkm .hk-tgs{margin:0 0 4px;padding:3px;font-size:10.5px}
+#panelBody.hkm .hk-top{margin-bottom:3px;gap:6px}
+#panelBody.hkm .hk-col{gap:3px;width:60px}
+#panelBody.hkm .hk-eq{height:31px;flex-direction:row;gap:4px;clip-path:polygon(5px 0,100% 0,100% calc(100% - 5px),calc(100% - 5px) 100%,0 100%,0 5px)}
+#panelBody.hkm .hk-eq .g{font-size:15px}#panelBody.hkm .hk-eq .r{font-size:9.5px}
+#panelBody.hkm .hk-eq .ico{width:18px;height:18px}
+#panelBody.hkm .hk-r{width:30px;height:30px;font-size:13px}#panelBody.hkm .hk-r small{display:none}
+#panelBody.hkm .hk-round{gap:26px}#panelBody.hkm .hk-fig{gap:2px}
+#panelBody.hkm .hk-hero{width:64px;height:78px;margin:0}
+#panelBody.hkm .hk-wbar{padding:2px 8px;margin-top:0!important;max-width:215px}
+#panelBody.hkm .hk-wbar .wg{font-size:18px;width:24px}#panelBody.hkm .hk-wbar .wg .ico{width:20px;height:20px}
+#panelBody.hkm .hk-wbar small{font-size:7.5px}#panelBody.hkm .hk-wbar b{font-size:10px}
+#panelBody.hkm .hk-nm{font-size:10px;line-height:1.2}#panelBody.hkm .hk-nm br{display:none}#panelBody.hkm .hk-nm span{margin:0 3px}
+#panelBody.hkm .hk-nav{margin-bottom:4px}#panelBody.hkm .hk-nav button{padding:5px 4px}
+#panelBody.hkm .hk-sub button{padding:3px 2px;font-size:11px}
+#panelBody.hkm .hk-scr{min-height:236px}
+#rsPop{position:absolute;inset:0;z-index:6;background:rgba(3,4,10,.72);display:flex;align-items:center;justify-content:center;padding:20px}
+#rsPop .rs-in{width:100%;max-width:300px;background:#0a0b18;border:1px solid var(--rc,#2de2e6);box-shadow:0 0 22px color-mix(in srgb,var(--rc,#2de2e6) 40%,transparent);padding:12px;text-align:center}
+#rsPop .rs-g{font-size:34px;color:var(--rc);text-shadow:0 0 12px var(--rc)}#rsPop b{display:block;font-size:14px;color:var(--rc);margin:2px 0 6px}
+#rsPop p{margin:4px 0;font-size:11.5px;color:#c8cce0;text-align:left}#rsPop p span{color:#9aa0b8}
 </style>
 <script>
 /* ===== КОЛЕСО УДАЧИ: гача колец (с 100 ур.) ===== */
@@ -10117,6 +10141,20 @@ wwBar = function () { const s = P.sm, o = s && s.ww ? Object.keys(s.ww).filter(k
   const c = b ? b.c : '#8a5cff';
   return `<div class="hk-wbar" data-wwpick="1" style="--wc:${c};margin-top:3px"><span class="wg" style="color:${c}">${W ? W.g : '零'}</span><span class="wt"><small>СЛОТ · ЧУДО-ОРУЖИЕ</small><b style="color:${b ? b.c : '#7a7f9a'}">${W ? W.n + ' ' + '★'.repeat(e.st) : (o.length ? 'Не надето — нажми' : 'Пусто — падает в Колесе удачи')}</b></span></div>`; };
 { const _wp = wwPick; wwPick = function () { const s = SM(), o = Object.keys(s.ww || {}).filter(k => s.ww[k] > 0); if (o.length) return _wp(); if (smOpen()) smRender(); else toast('Чудо-оружие падает в Колесе удачи (со ' + SM_LV + ' ур.)', 2.5); }; }
+</script>
+
+<script>
+/* мини-окошко ресурса Кузни */
+const SRES_SRC = { alloy: 'осколки (по 10 в один) с боссов подземелий от 5 этажа и с оранжевой экипировки Р10+ при разборе', quartz: 'осколки с боссов Офиса от 4 этажа, с оранжевой Р8+ при разборе, целый — за глубокие этажи', obsid: 'осколки с усиленных боссов от 7 этажа и из глубоких наград (по 3)', heart: 'осколки с боссов от 6 этажа и усиленных боссов' };
+function rsPop(k) { const R = SRES[k], r = SR(), pan = $('panel'); let e = $('rsPop'); if (e) e.remove(); e = document.createElement('div'); e.id = 'rsPop';
+  e.innerHTML = `<div class="rs-in" style="--rc:${R.c}"><div class="rs-g">${R.g}</div><b>${R.n}</b><p><span>Есть:</span> ${r[k]}${r.f[k] ? ' (+ ' + r.f[k] + '/10 осколков)' : ''}</p><p><span>Нужен для:</span> ${R.d}</p><p><span>Откуда:</span> ${SRES_SRC[k]}.</p><p class="hk-note" style="margin:6px 0 0;text-align:center">10 осколков собираются в один ресурс.</p></div>`;
+  pan.appendChild(e); e.onclick = () => e.remove(); }
+document.addEventListener('click', e => { const t = e.target.closest('[data-sres]'); if (t && SRES[t.dataset.sres]) { rsPop(t.dataset.sres); e.stopPropagation(); } }, true);
+</script>
+
+<script>
+/* страховка: если какой-то бонус дал не число, берём последнее нормальное значение (и пишем в консоль, какое поле) */
+{ const _r = recalc, F = ['atk', 'maxHp', 'def', 'crit', 'critDmg', 'eva', 'acc', 'ten', 'bm', 'hp']; recalc = function () { _r(); P._ok = P._ok || {}; for (const f of F) { if (typeof P[f] === 'number' && !isFinite(P[f])) { console.warn('recalc: не число в', f); P[f] = P._ok[f] != null ? P._ok[f] : (f === 'maxHp' || f === 'hp' ? 100 : 0); } else if (typeof P[f] === 'number') P._ok[f] = P[f]; } }; }
 </script>
 </body>
 </html>
