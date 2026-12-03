@@ -995,6 +995,26 @@ html,body{position:fixed;inset:0;overscroll-behavior:none}
 .rb-gs{display:flex;gap:10px}.rb-g{flex:1;padding:14px 6px;border:1px solid #3a3760;background:rgba(18,15,42,.6);color:#e9e6ff;font:inherit;display:flex;flex-direction:column;align-items:center;gap:4px}
 .rb-g span{font-size:30px}.rb-g.on{border-color:#ff3ea5;box-shadow:0 0 10px rgba(255,62,165,.5)}.rb-g small{color:#9aa0b8;font-size:10px}
 
+/* ===== Гадание (03.12) ===== */
+#ftBadge{position:absolute;left:-12px;bottom:-2px;min-width:20px;height:18px;padding:0 3px;border-radius:9px;background:#140f26;border:1px solid var(--fc);color:var(--fc);font-size:10px;line-height:16px;text-align:center;box-shadow:0 0 6px var(--fc);font-family:system-ui,sans-serif}
+.ft-top{display:flex;gap:10px;align-items:stretch;margin-bottom:8px}.ft-lin{width:58px;flex:none;border:1px solid #b07cff;color:#d7b8ff;font-size:28px;text-align:center;padding-top:6px;background:radial-gradient(circle at 50% 30%,rgba(176,124,255,.25),transparent 70%)}
+.ft-lin small{display:block;font-size:9px;color:#c9a6ff;margin-top:2px}.ft-day{flex:1;border:1px solid var(--fc);padding:6px 8px;background:rgba(255,255,255,.02)}.ft-day small{display:block;font-size:10px;color:#9aa0b8}
+.ft-day b{display:block;color:var(--fc);font-size:14px}.ft-day span{font-size:11px;color:#c8cce0}.ft-day.no b{color:#c8cce0}
+.ft-stage{display:flex;gap:10px;align-items:center;min-height:190px;padding:6px 0}
+.ft-cup{position:relative;width:92px;height:150px;flex:none;align-self:flex-end;margin-left:4px}
+.ft-cup::before{content:'';position:absolute;left:8px;right:8px;bottom:0;height:96px;background:linear-gradient(90deg,#5a3418,#a86a32 40%,#7a4a22);border-radius:6px 6px 14px 14px;border:1px solid #d08a4c;box-shadow:inset 0 -10px 18px rgba(0,0,0,.4),0 0 14px rgba(208,138,76,.35)}
+.ft-cup span{position:absolute;left:0;right:0;bottom:30px;text-align:center;font-size:26px;color:#ffcf5a;text-shadow:0 0 8px #ff7a2a;z-index:2}
+.ft-cup i{position:absolute;bottom:60px;width:5px;height:84px;background:linear-gradient(#ff5470 0 12%,#e8c98a 12%);border-radius:2px;transform-origin:50% 100%}
+.ft-cup i:nth-child(1){left:24px;transform:rotate(-12deg)}.ft-cup i:nth-child(2){left:32px;transform:rotate(-6deg);height:90px}.ft-cup i:nth-child(3){left:40px;transform:rotate(-1deg);height:94px}.ft-cup i:nth-child(4){left:47px;transform:rotate(3deg)}
+.ft-cup i:nth-child(5){left:54px;transform:rotate(8deg);height:88px}.ft-cup i:nth-child(6){left:61px;transform:rotate(13deg);height:80px}.ft-cup i:nth-child(7){left:36px;transform:rotate(-3deg);height:76px}
+.ft-cup.shake{animation:ftShake .18s linear 6}@keyframes ftShake{0%{transform:rotate(-9deg)}50%{transform:rotate(9deg) translateY(-3px)}100%{transform:rotate(-9deg)}}
+.ft-res{flex:1;border:1px solid var(--fc,#3a3f5c);background:linear-gradient(#1c1530,#0f0c1e);padding:8px 10px;text-align:center;position:relative}
+.ft-res.hide{opacity:.15}.ft-res.pop{animation:ftPop .45s ease-out}@keyframes ftPop{0%{transform:scale(.6) rotate(-4deg);opacity:0}70%{transform:scale(1.05)}100%{transform:none;opacity:1}}
+.ft-res.ft-hint p{color:#9aa0b8;font-size:12px;margin:40px 0}.ft-no{font-size:10px;color:#9aa0b8}.ft-g{font-size:34px;line-height:1.1;color:var(--fc);text-shadow:0 0 12px var(--fc);font-family:serif}
+.ft-gn{color:var(--fc);font-weight:700;font-size:13px;margin-bottom:4px}.ft-res p{font-size:12px;color:#e9e6ff;margin:4px 0 6px;font-style:italic}.ft-rw{font-size:11.5px;color:#ffcf5a}
+.ft-meta{display:flex;justify-content:space-between;font-size:11px;color:#9aa0b8;margin:8px 0}.ft-meta b{color:#e9ecff}
+.ft-knot{display:flex;align-items:center;gap:8px;border:1px solid rgba(255,84,112,.4);background:rgba(255,84,112,.06);padding:6px 8px;font-size:12px}.ft-knot span{flex:1}.ft-knot small{display:block;color:#9aa0b8;font-size:10.5px}
+.ft-odds{margin-top:8px;font-size:11px;color:#c8cce0}.ft-odds summary{color:#2de2e6;cursor:pointer;margin-bottom:4px}.ft-odds div{padding:1px 0}
 /* ===== Ежедневные дела (03.12) ===== */
 #btnEvents.dl-dot{position:relative}#btnEvents.dl-dot::after{content:'';position:absolute;top:-4px;right:-4px;width:9px;height:9px;border-radius:50%;background:#ff3ea5;box-shadow:0 0 6px #ff3ea5}
 .dl-tabs .dl-r{display:inline-block;width:7px;height:7px;border-radius:50%;background:#ff3ea5;vertical-align:middle}
@@ -9468,7 +9488,7 @@ const TUT_FEATS = [
   { id: 'yami', n: 'Рынок', g: '市', when: () => P.lvl >= 15, sel: ['#btnYami'], steps: [{ el: '#btnYami', t: 'Чёрный рынок: покупай и продавай вещи другим игрокам. Нажми.', ev: 'click' }] },
   { id: 'events', n: 'События', g: '祭', when: () => P.lvl >= 17, sel: ['#btnEvents'], steps: [{ el: '#btnEvents', t: 'Ежедневные дела: очки активности, сундуки и награды за вход. Загляни сюда каждый день. Нажми.', ev: 'click' }] },
   { id: 'implants', n: 'Импланты', g: '芯', when: () => P.lvl >= 18, nav: ['Импланты'], steps: TUT_MENU('Импланты', 'Открой «Импланты» — чипы в зоны тела дают статы и эффекты.') },
-  { id: 'luck', n: 'Удача', g: '签', when: () => P.lvl >= 20, nav: ['Гадание', 'Призыв'], steps: TUT_MENU('Гадание', 'Открой «Гадание» — ежедневные бесплатные попытки за награды.') },
+  { id: 'luck', n: 'Удача', g: '签', when: () => P.lvl >= 20, nav: ['Гадание', 'Призыв'], steps: TUT_MENU('Гадание', 'Открой «Гадание»: раз в день бесплатно тяни палочку судьбы у Гадалки Лин — награда и знак дня на сутки.') },
   { id: 'ranks', n: 'Рейтинги', g: '榜', when: () => P.lvl >= 25, nav: ['Рейтинги'], steps: TUT_MENU('Рейтинги', 'Открой «Рейтинги» — сравни себя с сервером и межсервером.') },
   { id: 'path', n: 'Умения пути', g: '道', when: () => P.sub != null && SQ().st >= 6, sel: ['#sk2'], steps: [{ el: '#sk2', t: 'Путь выбран! Открыта третья кнопка умения. Все 6 умений пути — в «Умениях».', ok: 1 }] },
   { id: 'zodiac', n: 'Зодиак', g: '生', when: () => P.lvl >= 110, nav: ['Зодиак'], steps: TUT_MENU('Зодиак', 'Открой «Зодиак» — 12 созвездий: зажигай звёзды пылью из Звёздной обсерватории, выбери знак рождения.') },
@@ -9497,7 +9517,7 @@ function tutApply() { if (!P.tut) return;
 
 // ---- открытие фишек
 // 03.12: базовые фишки (чат, друзья/отряд, рейтинги, рынок…) открываются молча, без обучения
-const TUT_QUIET = ['chat', 'friends', 'ranks', 'yami', 'luck', 'rifts'];
+const TUT_QUIET = ['chat', 'friends', 'ranks', 'yami', 'rifts'];
 function tutCheck() { if (!P.tut) tutInit(false); let ch = false;
   for (const f of TUT_FEATS) if (!P.tut.open[f.id] && f.when() && TUT_QUIET.includes(f.id)) { P.tut.open[f.id] = 1; P.tut.done[f.id] = 1; ch = true; }
   for (const f of TUT_FEATS) if (!P.tut.open[f.id] && f.when()) { P.tut.open[f.id] = 1; ch = true; tutBanner(f);
@@ -9767,6 +9787,78 @@ $('btnEvents').onclick = () => dlRender();
 // 60 уровень: Мира предлагает поручения (один раз)
 setInterval(() => { if (!S.started || P.lvl < DL_CHAIN_LV || (P.dl && P.dl.hiCh)) return; DL().hiCh = 1; S.dlgQueue.push(['Мира', 'Ты вырос, охотник. У меня каждый день будут для тебя поручения — десять дел, а в конце сундук. Смотри в заданиях слева или в «События».']); if (!S.dialog) pumpDialog(); renderQuest(); }, 4000);
 Object.assign(window.CHRONO, { DL, dlRender, dlProg, dlCH, dlChainNext, dlLoginClaim, dlPts, dlJarUse });
+</script>
+<script>/* ============ 签 ГАДАНИЕ У ГАДАЛКИ ЛИН (03.12) — с 20 ур. ============
+   Бамбуковый стакан, палочка с номером → 5 уровней удачи, награда и «знак дня» на 24 ч (действует лучший за день).
+   1 бесплатная попытка в день + до 9 за 💎 (20, 30, 40…). Неудача → Красный узел; 5 узлов = гарантированная Великая удача.
+   Гарантия: 15 попыток без Великой удачи → следующая точно она. Данные — P.ft. */
+const FT_LV = 20, FT_PAID = 9, FT_KNOTS = 5, FT_PITY = 15;
+const FT_G = [ // [иероглиф, название, вес, цвет, знак дня]
+  ['上上', 'Великая удача', 5, '#ffcf5a', { exp: 10, drop: 10 }], ['上', 'Удача', 20, '#ff7ac0', { exp: 5, drop: 5 }], ['中', 'Середина', 40, '#2de2e6', { cr: 5 }],
+  ['下', 'Малая удача', 25, '#9aa0b8', null], ['下下', 'Неудача', 10, '#7a6f9a', null]];
+const FT_TXT = [
+  ['Дракон проснулся в твоём рукаве. Не держи его — пусть летит.', 'Сегодня время на твоей стороне. Редкий день — не трать его на ожидание.', 'Звёзды сложились в твоё имя. Даже я такое вижу раз в год.',
+    'Река повернула к тебе. Черпай, пока течёт.', 'Красный фонарь горит над твоей дверью. Всё, что начнёшь сегодня, — дойдёт до конца.', 'Удача не любит шума. Возьми свою — и молчи.'],
+  ['Ветер дует в спину. Иди быстрее, чем думаешь.', 'Две дороги, один фонарь. Иди туда, где тень короче.', 'Чужая потеря станет твоей находкой. Смотри под ноги.',
+    'Тот, кто стучит в дверь, — друг. Открой.', 'Монета упала орлом. Не спрашивай, почему, — бери.', 'Твой Дух сегодня сильнее, чем ты думаешь. Доверься ему.'],
+  ['Не всё золото, что светится неоном. Но кое-что — да.', 'Половина пути пройдена. Вторая половина — тоже твоя.', 'Чай остывает медленно. Терпение сегодня дороже скорости.',
+    'Ни буря, ни штиль. Хороший день, чтобы чинить броню.', 'Ты стоишь на мосту. Не смотри вниз — смотри на тот берег.', 'Карта говорит «может быть». Карты тоже иногда не уверены.'],
+  ['Туман густой. Иди по стене — она выведет.', 'Сегодня лучше слушать, чем говорить. Особенно Миру.', 'Мелкая монета тоже звенит. Не брезгуй малым.',
+    'Тень длиннее тебя. Значит, солнце ещё высоко.', 'Сломанный зонт — повод купить новый. Не горюй.', 'Дорога в гору. Зато обратно — с горы.'],
+  ['Чёрная кошка перешла дорогу. Кошке, впрочем, тоже не повезло.', 'Фарфор треснул. Завяжи узел — и трещина станет узором.', 'Сегодня время идёт против шерсти. Завтра повернётся.',
+    'Плохая палочка — тоже палочка. Завяжи её на дереве, и беда останется здесь.', 'Даже у дракона бывают дни, когда он просто ящерица.', 'Не спорь с дождём. Переждёшь под крышей — выйдешь сухим.']];
+function FT() { const f = P.ft || (P.ft = { d: '', used: 0, free: 1, best: null, last: null, knots: 0, pity: 0, guar: false, total: 0 });
+  const day = typeof DL_DAY === 'function' ? DL_DAY() : new Date().toISOString().slice(0, 10); if (f.d !== day) { f.d = day; f.used = 0; f.free = 1; f.best = null; } return f; }
+const ftOpen = () => P.lvl >= FT_LV || P.admin;
+const ftCost = () => 20 + 10 * FT().used;
+const ftSign = () => { if (!P.ft || !ftOpen()) return null; const f = FT(); return f.best != null ? FT_G[f.best][4] : null; };
+function ftRoll() { const f = FT(); let g;
+  if (f.guar || f.pity >= FT_PITY - 1) { g = 0; f.guar = false; }
+  else { let r = Math.random() * 100; g = 0; for (; g < FT_G.length; g++) { r -= FT_G[g][2]; if (r <= 0) break; } g = Math.min(g, 4); }
+  f.pity = g === 0 ? 0 : f.pity + 1; f.total++;
+  const no = 1 + Math.floor(Math.random() * 100), txt = FT_TXT[g][Math.random() * FT_TXT[g].length | 0]; let rw = [];
+  if (g === 0) rw = [dlBox(), dlGive(['gem', 30])];
+  else if (g === 1) rw = [Math.random() < 0.5 ? dlGive(['x15', 1]) : dlGive(['rose', 3])];
+  else if (g === 2) rw = [dlGive(['cr', 4000]), dlGive(['cells', 10])];
+  else if (g === 3) rw = [dlGive(['cr', 2000])];
+  else { rw = [dlGive(['cr', 1000])]; f.knots++; rw.push('🪢 Красный узел'); }
+  if (f.best == null || g < f.best) f.best = g;
+  f.last = { g, no, txt, rw };
+  if (g === 0 && typeof srvAnnounce === 'function') srvAnnounce(`签 <b>${P.name}</b> вытянул у Гадалки Лин палочку <b style="color:#ffcf5a">上上 Великая удача</b>!`, '#ffcf5a');
+  if (typeof dlProg === 'function') dlProg('fortune'); ftBadge(); }
+let ftBusy = false;
+function ftDraw() { if (ftBusy) return; const f = FT();
+  if (f.free > 0) f.free--; else { if (f.used >= FT_PAID) return toast('На сегодня палочки кончились. Лин ждёт тебя завтра', 2.5); const c = ftCost(); if ((P.gems || 0) < c) return toast(`Нужно 💎 ${c}`, 2); P.gems -= c; f.used++; }
+  ftBusy = true; const cup = $('ftCup'); if (cup) cup.classList.add('shake'); const res = $('ftRes'); if (res) res.classList.add('hide');
+  setTimeout(() => { ftRoll(); ftBusy = false; renderFortune(true); }, 1100); }
+function ftKnots() { const f = FT(); if (f.knots < FT_KNOTS) return; f.knots -= FT_KNOTS; f.guar = true; toast('🪢 Узлы завязаны на дереве. Следующая палочка — Великая удача', 3); renderFortune(); }
+function renderFortune(fresh) { if (!ftOpen()) return openPanel('签 Гадание', `<p class="hk-note">Гадалка Лин принимает с ${FT_LV} уровня.</p>`);
+  const f = FT(), L = f.last, sg = f.best != null ? FT_G[f.best] : null, left = f.free + (FT_PAID - f.used);
+  const sgTxt = s => s ? [s.exp ? `опыт +${s.exp}%` : '', s.drop ? `добыча +${s.drop}%` : '', s.cr ? `кредиты +${s.cr}%` : ''].filter(Boolean).join(' · ') : 'без бонуса';
+  let h = `<div class="ft-top"><div class="ft-lin">签<small>Гадалка Лин</small></div><div class="ft-day ${sg ? '' : 'no'}" style="--fc:${sg ? sg[3] : '#555a80'}"><small>Знак дня</small><b>${sg ? sg[0] + ' ' + sg[1] : 'ещё не гадал'}</b><span>${sg ? sgTxt(sg[4]) : 'Первая палочка в день — бесплатно'}</span></div></div>`;
+  h += `<div class="ft-stage"><button class="ft-cup" id="ftCup" aria-label="Потрясти стакан"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><span>签</span></button>`;
+  if (L) { const G = FT_G[L.g]; h += `<div class="ft-res ${fresh ? 'pop' : ''}" id="ftRes" style="--fc:${G[3]}"><div class="ft-no">№ ${L.no}</div><div class="ft-g">${G[0]}</div><div class="ft-gn">${G[1]}</div><p>«${L.txt}»</p><div class="ft-rw">${L.rw.join('<br>')}</div></div>`; }
+  else h += `<div class="ft-res ft-hint" id="ftRes"><p>Потряси стакан — выпадет палочка судьбы.</p></div>`;
+  h += `</div><div class="en-acts"><button class="btnN gold" id="ftGo" ${left > 0 ? '' : 'disabled'}>${f.free > 0 ? 'Тянуть палочку · бесплатно' : f.used < FT_PAID ? `Тянуть ещё · 💎 ${ftCost()}` : 'На сегодня всё'}</button></div>`;
+  h += `<div class="ft-meta"><span>Попыток сегодня: <b>${left}</b></span><span>Гарантия Великой удачи: через <b>${f.guar ? 1 : Math.max(1, FT_PITY - f.pity)}</b></span></div>`;
+  h += `<div class="ft-knot"><span>🪢 Красные узлы <b>${f.knots}/${FT_KNOTS}</b><small>Плохие палочки завязывают на дереве. ${FT_KNOTS} узлов — гарантированная Великая удача.</small></span><button class="btnN" id="ftKn" ${f.knots >= FT_KNOTS && !f.guar ? '' : 'disabled'}>Завязать</button></div>`;
+  h += `<details class="ft-odds"><summary>Шансы и награды</summary>${FT_G.map(g => `<div><b style="color:${g[3]}">${g[0]} ${g[1]}</b> ${g[2]}% · знак дня: ${sgTxt(g[4])}</div>`).join('')}<div style="margin-top:4px;color:#9aa0b8">Награды: Великая — Сундук с сюрпризом + 💎30 · Удача — банка опыта ×1,5 или 3 розы · Середина — кредиты и энергоячейки · Малая — кредиты · Неудача — немного кредитов и Красный узел.</div></details>`;
+  openPanel('签 Гадание', h); $('ftGo').onclick = ftDraw; $('ftCup').onclick = ftDraw; $('ftKn').onclick = ftKnots; }
+// бонусы знака дня
+{ const _ae = addExp; addExp = function (n) { const s = ftSign(); if (s && s.exp && n > 0) n = Math.round(n * (1 + s.exp / 100)); return _ae.call(this, n); }; }
+{ const _ac = addCoins; addCoins = function (n) { const s = ftSign(); if (s && s.cr && n > 0) n = Math.round(n * (1 + s.cr / 100)); return _ac.call(this, n); }; }
+{ const _db = dopBonus; dopBonus = function (k) { const v = _db.apply(this, arguments); if (k !== 'drop') return v; const s = ftSign(); return (v || 0) + (s && s.drop ? s.drop : 0); }; }
+// значок на аватаре
+function ftBadge() { const a = $('ava'); if (!a) return; let b = $('ftBadge'); const sg = P.ft && ftOpen() && FT().best != null ? FT_G[FT().best] : null;
+  if (!sg || !ftSign()) { if (b) b.remove(); return; } if (!b) { b = document.createElement('span'); b.id = 'ftBadge'; a.appendChild(b); } b.textContent = sg[0]; b.style.setProperty('--fc', sg[3]); b.title = 'Знак дня: ' + sg[1]; }
+setInterval(() => { if (S.started) ftBadge(); }, 5000);
+// вход: меню «Ещё», вкладка, Гадалка Лин в Ю-7
+NAV_EXTRA['Гадание'] = ['签', () => renderFortune()];
+{ const _ot = openTab; openTab = function (n) { if (n === 'Гадание') return renderFortune(); return _ot.apply(this, arguments); }; }
+{ const lin = NPCS.find(n => n.n === 'Гадалка Лин'); if (lin) { lin.g = '签'; lin.r = 'гадание · 签'; lin.act = () => { if (!ftOpen()) return toast(`Лин: «Приходи, когда тебе будет ${FT_LV}. Сейчас твоя судьба ещё мягкая, как тесто»`, 3); renderFortune(); }; } }
+// Активность дня
+if (typeof DL_TASKS !== 'undefined') DL_TASKS.splice(3, 0, { id: 'fortune', n: 'Погадай у Гадалки Лин', need: 1, pts: 5, ok: () => ftOpen(), go: () => renderFortune() });
+Object.assign(window.CHRONO, { renderFortune, FT, ftDraw, ftRoll });
 </script>
 </body>
 </html>
