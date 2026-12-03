@@ -2180,7 +2180,7 @@ function pumpDialog() {
   const ava = $('dlgAva'); ava.textContent = who === 'Мира' ? 'М' : who === 'Ты' ? P.name[0] : '◆'; ava.style.borderColor = who === 'Ты' ? CLS[P.cls].color : '#ffb547'; ava.style.color = who === 'Ты' ? CLS[P.cls].color : '#ffb547';
 }
 function nextDialog() { S.dialog = null; $('dialog').classList.add('hidden'); pumpDialog(); }
-function openPanel(title, html) { for (const id of ['hkPop', 'hkFoot']) { const e = document.getElementById(id); if (e) e.remove(); } S.panel = title; $('panel').classList.remove('hidden'); $('panelTitle').textContent = title; $('panelBody').classList.remove('fr-chatv'); $('panelBody').innerHTML = html; }
+function openPanel(title, html) { for (const id of ['hkPop', 'hkFoot']) { const e = document.getElementById(id); if (e) e.remove(); } S.panel = title; $('panel').classList.remove('hidden'); $('panelTitle').textContent = title; $('panelBody').classList.remove('fr-chatv', 'hkm'); $('panelBody').innerHTML = html; }
 function closePanel() { for (const id of ['hkPop', 'hkFoot']) { const e = document.getElementById(id); if (e) e.remove(); } S.panel = null; $('panel').classList.add('hidden'); }
 function openTab(name) {
   if (name === 'Охотник') { hunterTab = 'dossier'; renderHunter(); }
@@ -2706,7 +2706,7 @@ function gearScore(g) { return (g.atk || 0) * 14 + (g.hp || 0) * 1.6 + (g.def ||
 function scrapValue(g) { return g.rank * [1, 2, 4, 8][RAR_I[g.rar]]; }
 
 /* ---------- отрисовка ---------- */
-let hkGridTop = null, hkExpAsk = false, tapT = 0, hkCard = '', hkEqSel = null, lastTap = { k: null, t: 0 };
+let hkStoreSeen = false, hkGridTop = null, hkExpAsk = false, tapT = 0, hkCard = '', hkEqSel = null, lastTap = { k: null, t: 0 };
 let hkSec = 'bag', hkBag = 'items', hkSel = -1, zkView = null;
 const css = (o) => Object.entries(o).map(([k, v]) => k + ':' + v).join(';');
 function wbar() { const g = P.gear.weapon, c = g ? RAR[g.rar].c : '#4a4f6a';
@@ -2734,10 +2734,12 @@ function renderHako() {
   zkSync();
   hkCard = hkEqSel && P.gear[hkEqSel] ? gearCard(P.gear[hkEqSel], 'eq') : '';
   if (hkExpAsk) hkCard = `<div class="hk-det" style="border-color:#ffb547;text-align:center"><div style="font-size:30px">🔒</div><b style="color:#ffb547;font-size:14px">Открыть ещё ${BAG_STEP} ячеек</b><p class="hk-note" style="margin:6px 0">Рюкзак: ${bagCap()} → ${bagCap() + BAG_STEP} мест (максимум ${BAG_MAX})</p><div class="row"><span>Цена</span><b>💰 ${expCost()} кр</b></div><div class="row"><span>У тебя</span><b style="color:${P.coins >= expCost() ? '#3ddc84' : '#ff5470'}">💰 ${P.coins.toLocaleString('ru-RU')} кр</b></div><div class="hk-act" style="justify-content:center"><button class="btnN gold" id="hkExp">Открыть</button><button class="btnN" id="hkExpNo">Отмена</button></div></div>`;
-  let h = hkHead() + hkNav();
-  if (hkSec === 'bag') h += hkBagHtml(); else if (hkSec === 'store') h += hkStoreHtml(); else h += hkZukanHtml();
-  const st = $('panelBody').scrollTop, same = S.panel === '箱 Снаряжение';
-  openPanel('箱 Снаряжение', h); if (same) $('panelBody').scrollTop = st;
+  if (hkSec === 'store' && !hkStoreSeen) { hkStoreSeen = true; P.hkHide = true; }
+  let fix = hkHead() + hkNav(), scr = '';
+  if (hkSec === 'bag') { const bh = hkBagHtml(), i = bh.indexOf('</div>') + 6; fix += bh.slice(0, i); scr = bh.slice(i); } else if (hkSec === 'store') scr = hkStoreHtml(); else scr = hkZukanHtml();
+  const h = `<div class="hk-fix">${fix}</div><div class="hk-scr ${hkSec === 'store' ? 'st2' : hkSec === 'bag' && hkBag === 'items' ? 'it' : ''}">${scr}</div>`;
+  const same = S.panel === '箱 Снаряжение', sv = same ? [...document.querySelectorAll('#panelBody .hk-scr, #panelBody .sc')].map(e => e.scrollTop) : [];
+  openPanel('箱 Снаряжение', h); $('panelBody').classList.add('hkm'); document.querySelectorAll('#panelBody .hk-scr, #panelBody .sc').forEach((e, i) => { if (sv[i]) e.scrollTop = sv[i]; });
   let pop = $('hkPop'); if (pop) pop.remove();
   if (hkCard) { pop = document.createElement('div'); pop.id = 'hkPop'; pop.innerHTML = `<div class="hk-popin">${hkCard}<button class="hk-popx" id="hkPopX">✕</button></div>`; $('panel').appendChild(pop);
     pop.onclick = (e) => { if (e.target === pop || e.target.id === 'hkPopX') { hkSel = -1; hkEqSel = null; hkExpAsk = false; renderHako(); } }; }
@@ -2756,7 +2758,7 @@ function hkBagHtml() {
   if (hkBag === 'items') {
     if (P.over.length) h += `<div class="hk-warn">Не влезло: ${P.over.length} — освободи место <button class="btnN" id="hkOver">Забрать</button></div>`;
     const L = bagList(); const cap = bagCap();
-    h += '<div class="hk-grid rows4" id="hkBagGrid">' + L.map((e, n) => e.k === 'gear' ? cellGear(e.o, `data-hi="${n}"${hkSel === n ? ' data-sel' : ''}`) : cellFace(e.o, `data-hi="${n}"${hkSel === n ? ' data-sel' : ''}`)).join('');
+    h += '<div class="hk-grid rows4 sc" id="hkBagGrid">' + L.map((e, n) => e.k === 'gear' ? cellGear(e.o, `data-hi="${n}"${hkSel === n ? ' data-sel' : ''}`) : cellFace(e.o, `data-hi="${n}"${hkSel === n ? ' data-sel' : ''}`)).join('');
     for (let i = L.length; i < cap; i++) h += '<div class="hk-cell empty"></div>';
     for (let i = cap; i < BAG_MAX; i++) h += `<div class="hk-cell locked" data-lock="1">${i === cap ? '<span class="lkb">🔒</span><span class="r">открыть</span>' : '<span class="lkb dim">🔒</span>'}</div>`;
     h += '</div>';
@@ -2804,12 +2806,12 @@ function faceCard(f, ctx) { const p = PATHS[f.path];
   <div class="hk-act">${ctx === 'store' ? '<button class="btnN gold" id="hkFromStore">В рюкзак</button>' : '<button class="btnN gold" id="hkFace">В Ауру</button><button class="btnN" id="hkToStore">На склад</button>'}</div></div>`; }
 function hkDetail(e, ctx) { return e.k === 'gear' ? gearCard(e.o, ctx) : faceCard(e.o, ctx); }
 function hkStoreHtml() {
-  let h = `<div class="hk-lbl">Склад · ${P.store.length}/${STORE_CAP} <span>тап — описание, двойной тап — в рюкзак</span></div><div class="hk-grid">`;
+  let h = `<div class="hk-lbl">Склад · ${P.store.length}/${STORE_CAP} <span>тап — описание, двойной тап — в рюкзак</span></div><div class="hk-grid sc">`;
   h += P.store.map((e, i) => { const a = `data-st="${i}"${hkSel === 's' + i ? ' data-sel' : ''}`; return e.k === 'gear' ? cellGear(e.o, a) : cellFace(e.o, a); }).join('');
   for (let i = P.store.length; i < Math.min(STORE_CAP, P.store.length + 6); i++) h += '<div class="hk-cell empty"></div>';
   h += '</div>';
   if (typeof hkSel === 'string' && P.store[+hkSel.slice(1)]) hkCard = hkDetail(P.store[+hkSel.slice(1)], 'store');
-  h += `<div class="hk-lbl">Рюкзак · ${bagUsed()}/${bagCap()} <span>двойной тап — на склад</span></div><div class="hk-grid">`;
+  h += `<div class="hk-lbl">Рюкзак · ${bagUsed()}/${bagCap()} <span>двойной тап — на склад</span></div><div class="hk-grid sc">`;
   h += bagList().map((e, n) => (e.k === 'gear' ? cellGear(e.o, `data-hi="${n}"`) : cellFace(e.o, `data-hi="${n}"`))).join('') + '</div>';
   return h;
 }
@@ -9880,6 +9882,16 @@ Object.assign(window.CHRONO, { renderFortune, FT, ftDraw, ftRoll });
 .sm-row button{flex:none;padding:5px 9px;font-size:11px}.sm-res2{display:flex;gap:10px;font-size:11px;color:#c8cce0;margin-bottom:4px;flex-wrap:wrap}.sm-res2 b{color:#ffd36a}
 .sm-w{display:flex;align-items:center;gap:10px;border:1px solid var(--bc);background:rgba(15,17,36,.9);padding:6px 8px;margin-bottom:8px}.sm-w .sm-wg{font-size:30px;line-height:1;color:var(--bc);text-shadow:0 0 10px var(--bc);width:38px;text-align:center;flex:none}.sm-w b{display:block;color:#fff;font-size:12px}.sm-w span{display:block;font-size:12px;letter-spacing:1px}.sm-w em{display:block;font-style:normal;font-size:10px;color:#9aa0b8;margin-top:2px;line-height:1.35}
 .sm-odds2{margin-top:6px;font-size:11px;color:#c8cce0}.sm-odds2 summary{color:#2de2e6;cursor:pointer;margin-bottom:4px}.sm-odds2 div{padding:1px 0}
+
+#panelBody.hkm{display:flex;flex-direction:column;overflow:auto;padding-bottom:6px}
+#panelBody.hkm .hk-fix{flex:none}
+#panelBody.hkm .hk-scr{flex:1 1 0;min-height:210px;overflow-y:auto;scrollbar-width:thin}
+#panelBody.hkm .hk-scr.it{display:flex;flex-direction:column;overflow:hidden}
+#panelBody.hkm .hk-scr.it #hkBagGrid{flex:1;min-height:0;max-height:none!important;margin:0}
+#panelBody.hkm .hk-scr.st2{display:flex;flex-direction:column;overflow:hidden;min-height:300px}
+#panelBody.hkm .hk-scr.st2 .hk-grid.sc{flex:1 1 0;min-height:0;overflow-y:auto;align-content:start;margin:3px 0 6px;padding:2px;border:1px solid rgba(45,226,230,.2);scrollbar-width:thin}
+#panelBody.hkm .hk-scr.st2 .hk-lbl{flex:none}
+.hk-tgs{display:block;width:100%;margin:2px 0 6px;padding:5px;background:rgba(45,226,230,.06);border:1px solid rgba(45,226,230,.3);color:#9ff7f9;font:inherit;font-size:11px}
 </style>
 <script>
 /* ===== КОЛЕСО УДАЧИ: гача колец (с 100 ур.) ===== */
@@ -10095,6 +10107,16 @@ document.addEventListener('click', e => { const q = e.target.closest('[data-wq]'
   ctx.font = `700 ${Math.round(0.95 * k)}px 'Exo 2', sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = b.c; ctx.fillText(W.g, 0, 0); ctx.shadowBlur = 0; ctx.lineWidth = 1; ctx.strokeStyle = '#fff'; ctx.globalAlpha = 0.8; ctx.strokeText(W.g, 0, 0);
   if (e.id === 5) { ctx.rotate(0.4); ctx.strokeStyle = '#ffd36a'; ctx.beginPath(); ctx.ellipse(0, -0.6 * k, 0.5 * k, 0.15 * k, 0, 0, TAU); ctx.stroke(); }
   ctx.restore(); }; }
+</script>
+
+<script>
+/* Хако: фиксированная шапка, скрытие персонажа, склад и рюкзак с отдельной прокруткой, слот чудо-оружия всегда виден */
+{ const _h = hkHead; hkHead = function () { const h = _h(); if (!P.hkHide) return h + `<button class="hk-tgs" id="hkFigT">▲ Скрыть персонажа</button>`; return h.slice(0, h.indexOf('<div class="hk-top">')) + `<button class="hk-tgs" id="hkFigT">👤 Показать персонажа и слоты</button>`; }; }
+document.addEventListener('click', e => { if (e.target.closest('#hkFigT')) { P.hkHide = !P.hkHide; renderHako(); e.stopPropagation(); } }, true);
+wwBar = function () { const s = P.sm, o = s && s.ww ? Object.keys(s.ww).filter(k => s.ww[k] > 0) : [], e = smWE(), id = e ? e.id : 0, b = id ? SM_B[id - 1] : null, W = id ? SM_W[id - 1] : null;
+  const c = b ? b.c : '#8a5cff';
+  return `<div class="hk-wbar" data-wwpick="1" style="--wc:${c};margin-top:3px"><span class="wg" style="color:${c}">${W ? W.g : '零'}</span><span class="wt"><small>СЛОТ · ЧУДО-ОРУЖИЕ</small><b style="color:${b ? b.c : '#7a7f9a'}">${W ? W.n + ' ' + '★'.repeat(e.st) : (o.length ? 'Не надето — нажми' : 'Пусто — падает в Колесе удачи')}</b></span></div>`; };
+{ const _wp = wwPick; wwPick = function () { const s = SM(), o = Object.keys(s.ww || {}).filter(k => s.ww[k] > 0); if (o.length) return _wp(); if (smOpen()) smRender(); else toast('Чудо-оружие падает в Колесе удачи (со ' + SM_LV + ' ур.)', 2.5); }; }
 </script>
 </body>
 </html>
