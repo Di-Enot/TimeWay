@@ -669,7 +669,10 @@ html,body{position:fixed;inset:0;overscroll-behavior:none}
 .fr-foot{display:flex;gap:6px;margin-top:8px}.fr-foot .btnN{flex:1}
 .fr-card{display:flex;gap:10px;align-items:center;padding:8px;border:1px solid #ff7ac0;margin-bottom:8px}.fr-acts{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .fr-chead{display:flex;align-items:center;gap:6px;margin-bottom:6px}.fr-chead b{flex:1;color:#e9ecff}.fr-chead small{color:#9aa0b8}
-.fr-log{height:260px;overflow:auto;border:1px solid #23264a;padding:6px}.fr-send{display:flex;gap:4px;margin-top:6px}.fr-send input{flex:1;background:#0b0d1c;border:1px solid #3a3f5c;color:#e9ecff;padding:8px}
+.fr-log{height:260px;overflow:auto;border:1px solid #23264a;padding:6px}
+/* чат в Связях: лента на всю высоту окна, поле ввода широкое (03.12) */
+#panelBody.fr-chatv{display:flex;flex-direction:column;overflow:hidden}#panelBody.fr-chatv>*{flex:none}#panelBody.fr-chatv>.fr-log{flex:1;height:auto;min-height:0}
+.frb-row #frSend{flex:0 0 64px}.fr-send{display:flex;gap:4px;margin-top:6px}.fr-send input{flex:1;background:#0b0d1c;border:1px solid #3a3f5c;color:#e9ecff;padding:8px}
 .ml-body{border:1px solid #23264a;padding:10px;color:#e9ecff;margin-bottom:8px}.ml-att{color:#ffb547;margin:6px 0}
 /* Союз */
 .en-stage{display:flex;align-items:center;justify-content:space-around;padding:14px 4px;background:radial-gradient(circle at 50% 60%,rgba(255,122,192,.22),transparent 70%);border:1px solid #ff7ac0}
@@ -2123,7 +2126,7 @@ function pumpDialog() {
   const ava = $('dlgAva'); ava.textContent = who === 'Мира' ? 'М' : who === 'Ты' ? P.name[0] : '◆'; ava.style.borderColor = who === 'Ты' ? CLS[P.cls].color : '#ffb547'; ava.style.color = who === 'Ты' ? CLS[P.cls].color : '#ffb547';
 }
 function nextDialog() { S.dialog = null; $('dialog').classList.add('hidden'); pumpDialog(); }
-function openPanel(title, html) { for (const id of ['hkPop', 'hkFoot']) { const e = document.getElementById(id); if (e) e.remove(); } S.panel = title; $('panel').classList.remove('hidden'); $('panelTitle').textContent = title; $('panelBody').innerHTML = html; }
+function openPanel(title, html) { for (const id of ['hkPop', 'hkFoot']) { const e = document.getElementById(id); if (e) e.remove(); } S.panel = title; $('panel').classList.remove('hidden'); $('panelTitle').textContent = title; $('panelBody').classList.remove('fr-chatv'); $('panelBody').innerHTML = html; }
 function closePanel() { for (const id of ['hkPop', 'hkFoot']) { const e = document.getElementById(id); if (e) e.remove(); } S.panel = null; $('panel').classList.add('hidden'); }
 function openTab(name) {
   if (name === 'Охотник') { hunterTab = 'dossier'; renderHunter(); }
@@ -5862,7 +5865,7 @@ let frTab = 'list', frSub = 'all', chatOpen = null, mailOpen = null, chatQ = '';
 function renderFriends() {
   const F = FS(); let h = `<div class="ktabs fr-tabs"><button data-ft="list" class="${frTab === 'list' ? 'on' : ''}">Друзья</button><button data-ft="chat" class="${frTab === 'chat' ? 'on' : ''}">Чаты</button><button data-ft="mail" class="${frTab === 'mail' ? 'on' : ''}">Почта${F.mail.some(m => !m.read) ? ' <i class="dot"></i>' : ''}</button></div>`;
   if (frTab === 'list') h += frListHtml(F); else if (frTab === 'chat') h += chatOpen != null ? chatViewHtml(F) : chatListHtml(F); else h += mailOpen != null ? mailViewHtml(F) : mailListHtml(F);
-  openPanel('Связи', h); frFooter(F); bindFriends();
+  openPanel('Связи', h); if (frTab === 'chat' && chatOpen != null && $('frLog')) $('panelBody').classList.add('fr-chatv'); frFooter(F); bindFriends();
 }
 // нижняя панель кнопок, привязана к низу окна (как в ДХ)
 function frFooter(F) {
