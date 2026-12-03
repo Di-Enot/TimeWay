@@ -10078,6 +10078,7 @@ if (typeof DL_BOX !== 'undefined') DL_BOX.push([9, ['smk', 1]]);
 { const _dl = dungeonLoot; dungeonLoot = function (m) { const r = _dl.apply(this, arguments); if (smOpen() && Math.random() < 0.12 && smKey(smTop(), 1)) setTimeout(() => toast(`🗝 С босса выпал ключ колеса «${smB(smTop()).n}»`, 2.5), 600); return r; }; }
 if (typeof DL_CHEST_R !== 'undefined') { DL_CHEST_R[2].push(['smk', 1]); DL_CHEST_R[4].push(['smk', 2]); }
 if (typeof DL_LOGIN !== 'undefined') DL_LOGIN[2].push(['smk', 2]);
+if (typeof DL_NAME !== 'undefined') DL_NAME.smk = ['🗝', 'Ключ Колеса удачи'];
 if (typeof ftRoll === 'function') { const _fr = ftRoll; ftRoll = function () { _fr(); const f = FT(); if (f.last && f.last.g === 0 && smOpen() && smKey(smTop(), 1)) f.last.rw.push(`🗝 Ключ колеса ×1`); }; }
 // вход: меню «Ещё» и вкладка
 NAV_EXTRA['Колесо удачи'] = ['召', () => smRender()];
