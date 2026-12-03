@@ -2121,7 +2121,7 @@ function drawWorldMap() {
 /* ---------------- HUD ---------------- */
 const TAB_ROWS = [
   [['狩', 'Охотник'], ['箱', 'Снаряжение'], ['灵', 'Духи'], ['武', 'Умения'], ['锻', 'Кузня']],
-  [['芯', 'Импланты'], ['生', 'Зодиак'], ['门', 'Небесные врата'], ['签', 'Гадание'], ['召', 'Призыв']],
+  [['芯', 'Импланты'], ['生', 'Зодиак'], ['门', 'Небесные врата'], ['签', 'Гадание'], ['召', 'Колесо удачи']],
   [['师', 'Наставник'], ['缘', 'Союз'], ['契', 'Контракты'], ['裂', 'Разломы']],
 ];
 const pulsing = new Set();
@@ -2713,7 +2713,7 @@ function wbar() { const g = P.gear.weapon, c = g ? RAR[g.rar].c : '#4a4f6a';
   return `<div class="hk-wbar" ${g ? 'data-eqs="weapon"' : ''} style="--wc:${c}"><span class="wg" style="color:${c}">${g ? gG(g) : '刀'}</span><span class="wt"><small>ОРУЖИЕ · ${CLS[P.cls].name.toUpperCase()}</small><b style="color:${c}">${g ? g.name : 'нет оружия'} ${g && typeof enTag === 'function' ? enTag(g, 'inl') : ''}</b>${g ? `<i>Р${g.rank} · ${RAR[g.rar].n}</i>` : ''}</span></div>`; }
 function hkHead() {
   const sl = (s) => { const g = P.gear[s]; const c = g ? RAR[g.rar].c : 'rgba(138,92,255,.5)'; const ring = s.startsWith('ring');
-    return `<div class="hk-eq${ring && !g ? ' lock' : ''}" ${g ? `data-eqs="${s}"` : ''} style="border-color:${c}"><span class="g" style="color:${g ? c : '#4a4f6a'}">${g ? gG(g) : SLOT_G[s]}</span>${g ? `<span class="r" style="color:${c}">Р${g.rank}</span>${typeof enTag === 'function' ? enTag(g) : ''}` : `<span class="e">${ring ? 'Призыв' : GEAR[s].name}</span>`}</div>`; };
+    return `<div class="hk-eq${ring && !g ? ' lock' : ''}" ${g ? `data-eqs="${s}"` : ''} style="border-color:${c}"><span class="g" style="color:${g ? c : '#4a4f6a'}">${g ? gG(g) : SLOT_G[s]}</span>${g ? `<span class="r" style="color:${c}">Р${g.rank}</span>${typeof enTag === 'function' ? enTag(g) : ''}` : `<span class="e">${ring ? 'Колесо' : GEAR[s].name}</span>`}</div>`; };
   const sk = SKINS[P.skin];
   return `<div class="hk-cur"><span>💰 <b>${P.coins.toLocaleString('ru-RU')}</b> кр</span><span>🔩 ${P.scrap}</span><span style="color:#2de2e6">💠 ${P.frag || 0}</span><span class="gem">💎 <b>${P.gems}</b> <i id="hkGem">+</i></span></div>
   <div class="hk-top"><div class="hk-col">${['helm', 'armor', 'legs', 'boots', 'belt'].map(sl).join('')}</div>
@@ -3543,7 +3543,7 @@ for (const s of ['helm', 'armor', 'legs', 'boots', 'bracers', 'gloves', 'neck', 
 SLOT_G.ring = SLOT_G.ring1 = SLOT_G.ring2 = ico('ring'); SLOT_G.weapon = ico('blade');
 for (const c in WPN) for (let i = 0; i < 2; i++) WPN[c][i][1] = ico(WPN_ICO[c][i]);
 gG = function (g) { if (g.slot === 'weapon' && g.cls) return ico(WPN_ICO[g.cls][g.sub != null ? g.sub : 0]); return SLOT_G[g.slot]; };
-const TAB_ICO = { 'Охотник': 'hunter', 'Снаряжение': 'hako', 'Духи': 'siki', 'Умения': 'kata', 'Кузня': 'kadzi', 'Импланты': 'ofuda', 'Зодиак': 'zodiac', 'Мандала': 'mandala', 'Небесные врата': 'torii', 'Гадание': 'omikuji', 'Призыв': 'shokan', 'Клан': 'gumi', 'Наставник': 'sempai', 'Союз': 'en', 'Контракты': 'contract', 'Разломы': 'rift' };
+const TAB_ICO = { 'Охотник': 'hunter', 'Снаряжение': 'hako', 'Духи': 'siki', 'Умения': 'kata', 'Кузня': 'kadzi', 'Импланты': 'ofuda', 'Зодиак': 'zodiac', 'Мандала': 'mandala', 'Небесные врата': 'torii', 'Гадание': 'omikuji', 'Колесо удачи': 'shokan', 'Клан': 'gumi', 'Наставник': 'sempai', 'Союз': 'en', 'Контракты': 'contract', 'Разломы': 'rift' };
 TAB_ROWS.forEach(r => r.forEach(t => { if (TAB_ICO[t[1]]) t[0] = ico(TAB_ICO[t[1]]); }));
 renderTabs();
 
@@ -8509,7 +8509,7 @@ Object.assign(window.CHRONO, { obEnter, obLeave, renderObs, OBS, ZD, OB_FL, OB_A
 </script>
 <script>// ХРОНОМИР · нижнее меню (02.12): 5 основных вкладок закреплены, остальные — в мини-меню по розовой кнопке
 const NAV_PIN = ['Охотник', 'Снаряжение', 'Умения', 'Кузня', 'Друзья']; // 02.12: «Духи» — в «Ещё», «Друзья» — у розовой кнопки
-const NAV_GROUPS = [['Сила', ['Духи', 'Импланты', 'Зодиак', 'Небесные врата', 'Экзоскелет']], ['Удача', ['Гадание', 'Призыв']], ['Связи', ['Наставник', 'Союз', 'Рейтинги']], ['Задания', ['Контракты', 'Разломы']], ['Система', ['Настройки']]];
+const NAV_GROUPS = [['Сила', ['Духи', 'Импланты', 'Зодиак', 'Небесные врата', 'Экзоскелет']], ['Удача', ['Гадание', 'Колесо удачи']], ['Связи', ['Наставник', 'Союз', 'Рейтинги']], ['Задания', ['Контракты', 'Разломы']], ['Система', ['Настройки']]];
 // особые кнопки, которых нет среди вкладок
 const NAV_EXTRA = { 'Друзья': ['友', () => renderFriends()], 'Рейтинги': ['榜', () => renderRanks()], 'Настройки': ['⚙', () => { $('profile').click(); const b = $('pmSet'); if (b) b.click(); }] };
 const navAll = () => [...TAB_ROWS.flat(), ...Object.entries(NAV_EXTRA).map(([l, [g]]) => [g, l])];
@@ -9488,7 +9488,7 @@ const TUT_FEATS = [
   { id: 'yami', n: 'Рынок', g: '市', when: () => P.lvl >= 15, sel: ['#btnYami'], steps: [{ el: '#btnYami', t: 'Чёрный рынок: покупай и продавай вещи другим игрокам. Нажми.', ev: 'click' }] },
   { id: 'events', n: 'События', g: '祭', when: () => P.lvl >= 17, sel: ['#btnEvents'], steps: [{ el: '#btnEvents', t: 'Ежедневные дела: очки активности, сундуки и награды за вход. Загляни сюда каждый день. Нажми.', ev: 'click' }] },
   { id: 'implants', n: 'Импланты', g: '芯', when: () => P.lvl >= 18, nav: ['Импланты'], steps: TUT_MENU('Импланты', 'Открой «Импланты» — чипы в зоны тела дают статы и эффекты.') },
-  { id: 'luck', n: 'Удача', g: '签', when: () => P.lvl >= 20, nav: ['Гадание', 'Призыв'], steps: TUT_MENU('Гадание', 'Открой «Гадание»: раз в день бесплатно тяни палочку судьбы у Гадалки Лин — награда и знак дня на сутки.') },
+  { id: 'luck', n: 'Удача', g: '签', when: () => P.lvl >= 20, nav: ['Гадание', 'Колесо удачи'], steps: TUT_MENU('Гадание', 'Открой «Гадание»: раз в день бесплатно тяни палочку судьбы у Гадалки Лин — награда и знак дня на сутки.') },
   { id: 'ranks', n: 'Рейтинги', g: '榜', when: () => P.lvl >= 25, nav: ['Рейтинги'], steps: TUT_MENU('Рейтинги', 'Открой «Рейтинги» — сравни себя с сервером и межсервером.') },
   { id: 'path', n: 'Умения пути', g: '道', when: () => P.sub != null && SQ().st >= 6, sel: ['#sk2'], steps: [{ el: '#sk2', t: 'Путь выбран! Открыта третья кнопка умения. Все 6 умений пути — в «Умениях».', ok: 1 }] },
   { id: 'zodiac', n: 'Зодиак', g: '生', when: () => P.lvl >= 110, nav: ['Зодиак'], steps: TUT_MENU('Зодиак', 'Открой «Зодиак» — 12 созвездий: зажигай звёзды пылью из Звёздной обсерватории, выбери знак рождения.') },
@@ -9864,51 +9864,48 @@ Object.assign(window.CHRONO, { renderFortune, FT, ftDraw, ftRoll });
 .sm-tabs{display:flex;gap:4px;margin-bottom:8px}.sm-tabs button{flex:1;min-width:0;border:1px solid #2a2f52;background:#12142a;color:#c8cce0;padding:4px 0 3px;text-align:center;cursor:pointer}
 .sm-tabs button i{display:block;font-style:normal;font-size:18px;line-height:20px;color:var(--bc)}.sm-tabs button small{display:block;font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 1px}
 .sm-tabs button.on{border-color:var(--bc);box-shadow:0 0 10px -2px var(--bc) inset;color:#fff}.sm-tabs button.lk{opacity:.5}
-.sm-ban{display:flex;align-items:center;gap:10px;border:1px solid var(--bc);background:linear-gradient(135deg,rgba(18,20,42,.95),rgba(30,20,50,.9));padding:8px 10px;margin-bottom:6px;box-shadow:0 0 14px -6px var(--bc)}
-.sm-ban .sm-g{font-size:34px;line-height:1;color:var(--bc);text-shadow:0 0 12px var(--bc);width:42px;text-align:center;flex:none}.sm-ban b{display:block;color:#fff;font-size:14px}.sm-ban span{display:block;font-size:11px;color:#9aa0b8;margin-top:2px}
-.sm-ban .sm-k{margin-left:auto;text-align:right;font-size:11px;color:#9aa0b8;white-space:nowrap}.sm-ban .sm-k b{display:inline;color:#ffd36a;font-size:15px}
-.sm-odds{display:flex;gap:4px;margin-bottom:6px}.sm-odds div{flex:1;text-align:center;border:1px solid #2a2f52;padding:3px 0;font-size:10px;color:#9aa0b8;background:#0f1124}.sm-odds div b{display:block;font-size:12px}
-.sm-top{display:flex;align-items:center;gap:10px;margin-bottom:6px}.sm-ring{flex:none;width:54px;height:54px;border-radius:50%;border:2px solid #c9a24a;background:radial-gradient(circle at 50% 35%,rgba(255,211,106,.25),#12142a 70%);position:relative;text-align:center;box-shadow:0 0 12px -3px var(--bc)}.sm-ring i{display:block;font-style:normal;font-size:22px;line-height:36px;color:var(--bc)}.sm-ring b{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);background:#8a2b1e;border:1px solid #c9a24a;color:#ffe9b0;font-size:10px;padding:0 6px;white-space:nowrap}
+.sm-top{display:flex;align-items:center;gap:10px;margin-bottom:8px}.sm-ring{flex:none;width:54px;height:54px;border-radius:50%;border:2px solid #c9a24a;background:radial-gradient(circle at 50% 35%,rgba(255,211,106,.25),#12142a 70%);position:relative;text-align:center;box-shadow:0 0 12px -3px var(--bc)}.sm-ring i{display:block;font-style:normal;font-size:22px;line-height:36px;color:var(--bc)}.sm-ring b{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);background:#8a2b1e;border:1px solid #c9a24a;color:#ffe9b0;font-size:10px;padding:0 6px;white-space:nowrap}
 .sm-lk{flex:1;min-width:0;font-size:10px;color:#9aa0b8}.sm-lk>b{display:block;font-size:14px;color:#ffcf5a}.sm-lk>b em{font-style:normal;color:#ffe9b0}.sm-lk span b{color:#ffd36a}.sm-lk i{display:block;height:5px;margin-top:3px;background:#1c2040;border:1px solid #2a2f52}.sm-lk u{display:block;height:100%;background:linear-gradient(90deg,#2de2e6,#ffd36a,#ff6a4d)}
-.sm-meta{display:flex;justify-content:space-between;font-size:11px;color:#9aa0b8;margin-bottom:8px;gap:6px}.sm-meta b{color:#ffd36a}
-.sm-go{display:flex;gap:6px;margin-bottom:8px}.sm-go button{flex:1;padding:9px 4px;font-size:13px;line-height:1.25}.sm-go button small{display:block;font-size:10px;opacity:.85;font-weight:400}
+.sm-k{display:flex;justify-content:space-between;font-size:11px;color:#9aa0b8;margin-bottom:4px}.sm-k b{color:#ffd36a}
+.sm-stage{position:relative;margin:2px auto 8px;min-height:236px;display:flex;align-items:center;justify-content:center}
+.sm-wheel{position:relative;width:228px;height:228px;flex:none}.sm-wheel svg{width:100%;height:100%;display:block;filter:drop-shadow(0 0 14px var(--bc))}.sm-wheel .sm-rot{transform-origin:100px 100px}
+.sm-ptr{position:absolute;left:50%;top:-6px;transform:translateX(-50%);width:0;height:0;border-left:11px solid transparent;border-right:11px solid transparent;border-top:20px solid #ffd36a;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6));z-index:2}
+.sm-multi{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;width:100%}.sm-multi .sm-wheel{width:100%;height:auto;aspect-ratio:1}.sm-multi .sm-ptr{border-left-width:5px;border-right-width:5px;border-top-width:9px;top:-3px}
+.sm-go{display:flex;gap:6px;margin-bottom:8px}.sm-go button{flex:1;padding:9px 4px;font-size:13px;line-height:1.25}.sm-go button small{display:block;font-size:10px;opacity:.85;font-weight:400}.sm-go.busy button{opacity:.5;pointer-events:none}
 .sm-res{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-bottom:8px}.sm-t{border:1px solid var(--tc);background:rgba(15,17,36,.9);text-align:center;padding:4px 1px 3px;min-width:0;animation:smPop .35s both}
 .sm-t i{display:block;font-style:normal;font-size:18px;line-height:22px;color:var(--tc)}.sm-t small{display:block;font-size:8.5px;color:#c8cce0;line-height:1.1;height:20px;overflow:hidden}.sm-t.ur{box-shadow:0 0 12px var(--tc);background:rgba(60,20,20,.55)}
 @keyframes smPop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
 .sm-forge{border:1px solid #2a2f52;background:#0f1124;padding:6px 8px;margin-bottom:8px}.sm-forge h4{margin:0 0 4px;font-size:12px;color:#2de2e6}
-.sm-row{display:flex;align-items:center;gap:6px;padding:4px 0;border-top:1px solid #1c2040;font-size:11px;color:#c8cce0}.sm-row:first-of-type{border-top:0}.sm-row span{flex:1;min-width:0}.sm-row em{font-style:normal;color:#9aa0b8;display:block;font-size:10px}.sm-row em.ok{color:#3ddc84}
+.sm-row{display:flex;align-items:center;gap:6px;padding:4px 0;border-top:1px solid #1c2040;font-size:11px;color:#c8cce0}.sm-row span{flex:1;min-width:0}.sm-row em{font-style:normal;color:#9aa0b8;display:block;font-size:10px}.sm-row em.ok{color:#3ddc84}
 .sm-row button{flex:none;padding:5px 9px;font-size:11px}.sm-res2{display:flex;gap:10px;font-size:11px;color:#c8cce0;margin-bottom:4px;flex-wrap:wrap}.sm-res2 b{color:#ffd36a}
 .sm-w{display:flex;align-items:center;gap:10px;border:1px solid var(--bc);background:rgba(15,17,36,.9);padding:6px 8px;margin-bottom:8px}.sm-w .sm-wg{font-size:30px;line-height:1;color:var(--bc);text-shadow:0 0 10px var(--bc);width:38px;text-align:center;flex:none}.sm-w b{display:block;color:#fff;font-size:12px}.sm-w span{display:block;font-size:12px;letter-spacing:1px}.sm-w em{display:block;font-style:normal;font-size:10px;color:#9aa0b8;margin-top:2px;line-height:1.35}
 .sm-odds2{margin-top:6px;font-size:11px;color:#c8cce0}.sm-odds2 summary{color:#2de2e6;cursor:pointer;margin-bottom:4px}.sm-odds2 div{padding:1px 0}
 </style>
 <script>
-/* ===== ПРИЗЫВ: гача колец (с 100 ур.) ===== */
-const SM_LV = 100, SM_P1 = 100, SM_P10 = 900;
+/* ===== КОЛЕСО УДАЧИ: гача колец (с 100 ур.) ===== */
+const SM_LV = 100, SM_P1 = 100, SM_P10 = 900, SL_MAX = 500, SL_BOOST = 5, SL_STEP = 4;
 const SM_B = [ // шансы — из «Сокровищ» ДХ по соответствующим баннерам: UR / SSR / SR / R
-  { id: 1, n: 'Хроноклинок', g: '刃', lv: 100, r: 7, c: '#2de2e6', odds: [1.5, 9.5, 14, 75], pity: 45 },
-  { id: 2, n: 'Вечность', g: '永', lv: 200, r: 9, c: '#b07cff', odds: [1.3, 7.3, 46, 45.4], pity: 45 },
-  { id: 3, n: 'Сёгун', g: '将', lv: 300, r: 11, c: '#ffb547', odds: [2.08, 15.54, 36.98, 45.4], pity: 40 },
-  { id: 4, n: 'Бездна', g: '渊', lv: 400, r: 13, c: '#ff3ea5', odds: [1.68, 20.34, 36.98, 41], pity: 40 },
-  { id: 5, n: 'Абсолют', g: '極', lv: 500, r: 15, c: '#ffd23f', odds: [1.3, 19.2, 37.5, 42], pity: 35 }];
-const SM_MILES = [400, 100, 20, 20, 50]; // веха на баннер (счётчик у круглой иконки, как в ДХ): награда — Дух и Руны, по порогу
+  { id: 1, n: 'Хроноклинок', g: '刃', lv: 100, r: 7, c: '#2de2e6', odds: [1.5, 9.5, 14, 75] },
+  { id: 2, n: 'Вечность', g: '永', lv: 200, r: 9, c: '#b07cff', odds: [1.3, 7.3, 46, 45.4] },
+  { id: 3, n: 'Сёгун', g: '将', lv: 300, r: 11, c: '#ffb547', odds: [2.08, 15.54, 36.98, 45.4] },
+  { id: 4, n: 'Бездна', g: '渊', lv: 400, r: 13, c: '#ff3ea5', odds: [1.68, 20.34, 36.98, 41] },
+  { id: 5, n: 'Абсолют', g: '極', lv: 500, r: 15, c: '#ffd23f', odds: [1.3, 19.2, 37.5, 42] }];
+const SM_MILES = [400, 100, 20, 20, 50]; // веха на баннер (как в ДХ): гарантированный приз — Дух и Руны по порогу
 const smMile = b => SM_MILES[b.id - 1], smMileRw = T => ({ sp: Math.max(1, Math.round(T / 50)), ru: Math.max(2, Math.round(T / 8)) });
 const SM_T = [['UR', '#ff6a4d'], ['SSR', '#ffb547'], ['SR', '#b59cff'], ['R', '#7fd8ff']];
 const SM_W = [{ n: 'Клинок Нулевого часа', g: '零' }, { n: 'Эхо Вечности', g: '響' }, { n: 'Кодекс Сёгуна', g: '典' }, { n: 'Коготь Бездны', g: '爪' }, { n: 'Венец Абсолюта', g: '冠' }];
-const SM_WW = { rate: 0.015, paidOnly: true, max: 5 }; // чудо-оружие: отдельный шанс на поиск (1,5% — как UR в ДХ), только в платных (💎) поисках; не отнимает UR у колец
+const SM_WW = { rate: 0.0075, paidOnly: true, max: 5 }; // чудо-оружие: отдельный шанс на поиск, только в платных (💎) поисках; не отнимает UR у колец
 const smWB = (id, st) => { const m = 1 + 0.2 * (st - 1), r1 = v => Math.round(v * 10) / 10; return { atkP: r1((2 + id) * m), critDmg: r1(4 * id * m), crit: r1(0.5 * id * m) }; };
 function smWTotals() { const t = { atkP: 0, critDmg: 0, crit: 0 }, w = P.sm && P.sm.ww || {}; for (const id in w) if (w[id] > 0) { const b = smWB(+id, w[id]); t.atkP += b.atkP; t.critDmg += b.critDmg; t.crit += b.crit; } return t; }
-// Удача сервера 0–666: общая шкала сервера; на максимуме шанс «отличного» (SR) +500%. Сервера нет — другие игроки имитируются волнами по времени, свои поиски добавляют очки
-const SL_MAX = 666, SL_BOOST = 5;
-function smLuck() { const s = SM(), t = Date.now() / 1000, base = 355 + 140 * Math.sin(t / 5400 * Math.PI * 2) + 65 * Math.sin(t / 1260 * Math.PI * 2 + 1), bonus = s.slb ? Math.max(0, s.slb.v - (Date.now() - s.slb.t) / 60000) : 0; return Math.max(0, Math.min(SL_MAX, Math.round(base + bonus))); }
-function smLuckAdd(n) { const s = SM(), now = Date.now(), cur = s.slb ? Math.max(0, s.slb.v - (now - s.slb.t) / 60000) : 0; s.slb = { v: Math.min(300, cur + n), t: now }; }
-function smOdds(b) { const f = smLuck() / SL_MAX, od = b.odds.slice(), sr = Math.min(od[2] * (1 + SL_BOOST * f), od[2] + (100 - od[0] - od[1] - od[2]) * 0.5); /* не больше половины доли R */ od[3] = +(100 - od[0] - od[1] - sr).toFixed(2); od[2] = +sr.toFixed(2); return od; }
 const smB = id => SM_B[id - 1], smRR = b => Math.min(15, b.r + 2);
 const smOpen = () => P.lvl >= SM_LV || !!P.admin, smOpenB = b => P.lvl >= b.lv || !!P.admin;
 function smTop() { let t = 0; for (const b of SM_B) if (smOpenB(b)) t = b.id; return t; }
-function SM() { const s = P.sm || (P.sm = { d: '', free: 1, keys: {}, res: {}, pity: {}, tot: {}, last: null, seen: false, ww: {} });
-  if (!s.ww) s.ww = {};
+function SM() { const s = P.sm || (P.sm = { d: '', free: 1, keys: {}, res: {}, tot: {}, last: null, seen: false, ww: {}, lk: 0 });
+  if (!s.ww) s.ww = {}; if (s.lk == null) s.lk = 0; if (!s.tot) s.tot = {};
   const day = typeof DL_DAY === 'function' ? DL_DAY() : new Date().toISOString().slice(0, 10); if (s.d !== day) { s.d = day; s.free = 1; } return s; }
 function smKey(id, n) { if (!id) return false; const s = SM(); s.keys[id] = (s.keys[id] || 0) + n; return true; }
+// Удача 0–500: растёт с каждым поиском, на максимуме шанс UR +500%; при выпадении UR или чудо-оружия падает в 0
+function smOdds(b, lk) { const od = b.odds.slice(), m = 1 + SL_BOOST * (lk == null ? SM().lk : lk) / SL_MAX, ur = Math.min(od[0] * m, 100 - od[1] - od[2]); od[3] = Math.max(0, +(od[3] - (ur - od[0])).toFixed(2)); od[0] = +ur.toFixed(2); return od; }
 // красное качество колец (ступени улучшения)
 if (!RAR.red) { RAR.red = { n: 'красное', c: '#ff4d6d', k: RAR.legend.k * 1.1 }; RAR_I.red = 3; if (typeof RAR_MUL !== 'undefined') RAR_MUL.red = 2.4; }
 // ---- кольца и ступени: rs 0 оранжевое Рr · 1 красное ★ Рr · 2 красное ★★ Р(r+2) · 3 красное ★★★ · 4 Квантовое
@@ -9918,19 +9915,30 @@ function smRed(b, rs) { const rk = rs === 1 ? b.r : smRR(b), m = 1 + 0.05 * (rs 
 function smQuant(b, from) { const g = makeSyn('quant', 'ring', smRR(b), from && from.subs); g.name = `Квант: Кольцо «${b.n}» Р${smRR(b)}`; g.bn = b.id; g.rs = 4; return g; }
 const smRings = (b, rs) => P.bag.filter(g => g.slot === 'ring' && g.bn === b.id && g.rs === rs);
 const smSp = b => `Дух кольца «${b.n}»`, smRu = b => `Руна кольца «${b.n}»`;
+// ---- колесо: 12 секторов [тир, иероглиф]; сектор 0 — кольцо, 6 — чудо-оружие
+const SM_SEG = [[0, '环'], [3, '金'], [2, '符'], [3, '電'], [1, '魂'], [3, '鉄'], [0, 'W'], [3, '金'], [2, '符'], [3, '電'], [1, '魂'], [2, '符']];
+function smSegFor(b, tile) { // на какой сектор приземлиться
+  if (tile.ww) return 6; if (tile.t === 0) return 0; const pick = a => a[Math.random() * a.length | 0];
+  if (tile.t === 1) return pick([4, 10]); if (tile.t === 2) return pick([2, 8, 11]);
+  const m = [1, 3, 5, 7, 9].filter(i => SM_SEG[i][1] === tile.g); return pick(m.length ? m : [1, 3, 5, 7, 9]); }
+function smWheelSvg(b) {
+  const pt = (a, r) => { const t = (a - 90) * Math.PI / 180; return [100 + r * Math.cos(t), 100 + r * Math.sin(t)]; };
+  let h = `<svg viewBox="0 0 200 200" style="--bc:${b.c}"><circle cx="100" cy="100" r="99" fill="#0b0d1e" stroke="${b.c}" stroke-width="2"/><g class="sm-rot">`;
+  SM_SEG.forEach((sg, i) => { const c = SM_T[sg[0]][1], a0 = i * 30 - 15, a1 = i * 30 + 15, p0 = pt(a0, 94), p1 = pt(a1, 94), tx = pt(i * 30, 68), gl = sg[1] === 'W' ? SM_W[b.id - 1].g : sg[1];
+    h += `<path d="M100 100 L${p0[0].toFixed(1)} ${p0[1].toFixed(1)} A94 94 0 0 1 ${p1[0].toFixed(1)} ${p1[1].toFixed(1)} Z" fill="${c}" fill-opacity="${i % 2 ? .16 : .26}" stroke="${c}" stroke-opacity=".7" stroke-width="1"/>`
+      + `<text x="${tx[0].toFixed(1)}" y="${tx[1].toFixed(1)}" fill="${c}" font-size="${sg[0] === 0 ? 24 : 19}" text-anchor="middle" dominant-baseline="central" transform="rotate(${i * 30} ${tx[0].toFixed(1)} ${tx[1].toFixed(1)})">${gl}</text>`; });
+  return h + `</g><circle cx="100" cy="100" r="19" fill="#12142a" stroke="${b.c}" stroke-width="2"/><text x="100" y="100" fill="${b.c}" font-size="20" text-anchor="middle" dominant-baseline="central">${b.g}</text></svg>`;
+}
 // ---- поиск
 function smRoll(b, s, minSR, paid) {
-  let t = 0; const ww = s.ww || (s.ww = {}), wonder = (paid || !SM_WW.paidOnly) && (ww[b.id] || 0) < SM_WW.max && Math.random() < SM_WW.rate;
-  if (wonder) t = 0;
-  else if ((s.pity[b.id] || 0) >= b.pity - 1) t = 0;
-  else { const od = smOdds(b); let r = Math.random() * 100; for (; t < 4; t++) { r -= od[t]; if (r <= 0) break; } t = Math.min(t, 3); }
-  smLuckAdd(3);
-  if (minSR && t > 2) t = 2;
-  s.pity[b.id] = t === 0 ? 0 : (s.pity[b.id] || 0) + 1; s.tot[b.id] = (s.tot[b.id] || 0) + 1;
+  const ww = s.ww || (s.ww = {}), wonder = (paid || !SM_WW.paidOnly) && (ww[b.id] || 0) < SM_WW.max && Math.random() < SM_WW.rate;
+  let t = 0;
+  if (!wonder) { const od = smOdds(b, s.lk || 0); let r = Math.random() * 100; for (; t < 4; t++) { r -= od[t]; if (r <= 0) break; } t = Math.min(t, 3); if (minSR && t > 2) t = 2; }
+  s.tot[b.id] = (s.tot[b.id] || 0) + 1; s.lk = t === 0 ? 0 : Math.min(SL_MAX, (s.lk || 0) + SL_STEP);
   let tile;
   if (wonder) { ww[b.id] = (ww[b.id] || 0) + 1; const W = SM_W[b.id - 1], nm = `Чудо-оружие «${W.n}» ★${ww[b.id]}`; recalc();
-    tile = { t, g: W.g, n: nm }; rareCast(nm, 'Призыв «' + b.n + '»'); srvAnnounce(`召 <b>${P.name}</b> получает <b style="color:#ff6a4d">${nm}</b>!`, '#ff6a4d', `${P.name} получает ${nm}`); }
-  else if (t === 0) { const g = smOrange(b); addGear(g); tile = { t, g: '环', n: g.name }; rareCast(g.name + ' (оранжевое)', 'Призыв «' + b.n + '»'); srvAnnounce(`召 <b>${P.name}</b> получает <b style="color:#ff6a4d">${g.name}</b> в Призыве!`, '#ff6a4d', `${P.name} получает ${g.name} в Призыве`); }
+    tile = { t, g: W.g, n: nm, ww: 1 }; rareCast(nm, 'Колесо удачи «' + b.n + '»'); srvAnnounce(`召 <b>${P.name}</b> получает <b style="color:#ff6a4d">${nm}</b>!`, '#ff6a4d', `${P.name} получает ${nm}`); }
+  else if (t === 0) { const g = smOrange(b); addGear(g); tile = { t, g: '环', n: g.name }; rareCast(g.name + ' (оранжевое)', 'Колесо удачи «' + b.n + '»'); srvAnnounce(`召 <b>${P.name}</b> получает <b style="color:#ff6a4d">${g.name}</b> в Колесе удачи!`, '#ff6a4d', `${P.name} получает ${g.name} в Колесе удачи`); }
   else if (t === 1) { s.res['sp' + b.id] = (s.res['sp' + b.id] || 0) + 1; tile = { t, g: '魂', n: smSp(b) }; }
   else if (t === 2) { s.res['ru' + b.id] = (s.res['ru' + b.id] || 0) + 1; tile = { t, g: '符', n: smRu(b) }; }
   else { const k = Math.random() * 3 | 0, cr = Math.round(1500 * Math.pow(1.5, b.id - 1));
@@ -9939,21 +9947,22 @@ function smRoll(b, s, minSR, paid) {
     else { P.scrap = (P.scrap || 0) + 40 * b.id; tile = { t, g: '鉄', n: `Металлолом ×${40 * b.id}` }; } }
   return tile;
 }
-let smBusy = false, smTab = 1;
+let smBusy = false, smTab = 1, smSpin = null;
+// цена: 1 — бесплатный (раз в день) → ключ → 💎100; ×10 — ключи засчитываются по 💎100 от 💎900 (5 ключей → 💎400)
+function smPlan(b, n) { const s = SM(), keys = s.keys[b.id] || 0;
+  if (n === 1) { const free = s.free > 0; return { free, k: free || !keys ? 0 : 1, gem: free || keys ? 0 : SM_P1 }; }
+  const k = keys >= 10 ? 10 : Math.min(keys, 9); return { free: false, k, gem: Math.max(0, SM_P10 - SM_P1 * k) }; }
 function smBuy(n) {
-  if (smBusy) return; const b = smB(smTab); if (!smOpenB(b)) return; const s = SM(), keys = s.keys[b.id] || 0;
-  const free = n === 1 && s.free > 0, useK = free ? 0 : Math.min(keys, n), gem = free ? 0 : n === 1 ? (useK ? 0 : SM_P1) : (n - useK) * (SM_P10 / 10);
-  if (gem > (P.gems || 0)) return toast(`Нужно 💎 ${gem}`, 2);
-  if (free) s.free--; else { s.keys[b.id] = keys - useK; P.gems -= gem; }
-  smBusy = true; const go = $('smGo'); if (go) go.classList.add('busy');
-  setTimeout(() => {
-    const tiles = []; let got = false;
-    for (let i = 0; i < n; i++) { const t = smRoll(b, s, n === 10 && i === 9 && !got, !free && i >= useK); if (t.t <= 2) got = true; tiles.push(t);
-      const T = smMile(b); if (s.tot[b.id] % T === 0) { const w = smMileRw(T); s.res['sp' + b.id] = (s.res['sp' + b.id] || 0) + w.sp; s.res['ru' + b.id] = (s.res['ru' + b.id] || 0) + w.ru; tiles.push({ t: 1, g: '箱', n: `Веха ${T}: Дух ×${w.sp}, Руна ×${w.ru}` }); } }
-    tiles.sort((a, c) => a.t - c.t); s.last = { b: b.id, tiles };
-    if (typeof dlProg === 'function') dlProg('summon', n);
-    smBusy = false; smRender(true); if (typeof dlDot === 'function') dlDot();
-  }, 450);
+  if (smBusy) return; const b = smB(smTab); if (!smOpenB(b)) return; const s = SM(), pl = smPlan(b, n);
+  if (pl.gem > (P.gems || 0)) return toast(`Нужно 💎 ${pl.gem}`, 2);
+  if (pl.free) s.free--; else { s.keys[b.id] = (s.keys[b.id] || 0) - pl.k; P.gems -= pl.gem; }
+  const tiles = []; let got = false;
+  for (let i = 0; i < n; i++) { const t = smRoll(b, s, n === 10 && i === 9 && !got, pl.gem > 0 && i >= pl.k); if (t.t <= 2) got = true; t.seg = smSegFor(b, t); tiles.push(t);
+    const T = smMile(b); if (s.tot[b.id] % T === 0) { const w = smMileRw(T); s.res['sp' + b.id] = (s.res['sp' + b.id] || 0) + w.sp; s.res['ru' + b.id] = (s.res['ru' + b.id] || 0) + w.ru; tiles.push({ t: 1, g: '箱', n: `Веха ${T}: Дух ×${w.sp}, Руна ×${w.ru}`, bonus: 1 }); } }
+  const spin = tiles.filter(t => !t.bonus); tiles.sort((a, c) => a.t - c.t); s.last = { b: b.id, tiles };
+  if (typeof dlProg === 'function') dlProg('summon', n);
+  smBusy = true; smSpin = { b: b.id, spin }; smRender(true);
+  const ms = n === 1 ? 3600 : 4200; setTimeout(() => { smBusy = false; smSpin = null; if (S.panel === smTitle()) smRender(true, true); if (typeof dlDot === 'function') dlDot(); }, ms);
 }
 // ---- улучшение колец
 function smTake(b, rs, k) { let n = 0; for (let i = P.bag.length - 1; i >= 0 && n < k; i--) { const g = P.bag[i]; if (g.slot === 'ring' && g.bn === b.id && g.rs === rs) { P.bag.splice(i, 1); n++; } } return n === k; }
@@ -9963,7 +9972,7 @@ function smForge(step) {
   else if (step === 2) { if (smRings(b, 1).length < 2) return; smTake(b, 1, 2); g = smRed(b, 2); }
   else if (step === 3) { if (!smRings(b, 2).length || sp() < 1) return; smTake(b, 2, 1); s.res['sp' + b.id]--; g = smRed(b, 3); }
   else { const src = smRings(b, 3)[0]; if (!src || sp() < 1 || ru() < 3) return; smTake(b, 3, 1); s.res['sp' + b.id]--; s.res['ru' + b.id] -= 3; g = smQuant(b, src);
-    rareCast(g.name, 'Призыв «' + b.n + '»'); srvAnnounce(`召 <b>${P.name}</b> создаёт <b style="color:#ff3c5a">${g.name}</b>!`, '#ff3c5a', `${P.name} создаёт ${g.name}`); }
+    rareCast(g.name, 'Колесо удачи «' + b.n + '»'); srvAnnounce(`召 <b>${P.name}</b> создаёт <b style="color:#ff3c5a">${g.name}</b>!`, '#ff3c5a', `${P.name} создаёт ${g.name}`); }
   addGear(g); toast('Получено: ' + g.name, 2.5); smRender();
 }
 const smSpAny = () => SM_B.reduce((a, b) => a + (SM().res['sp' + b.id] || 0), 0);
@@ -9972,21 +9981,24 @@ function smRankUp(r) { const q = smQuants(r); if (q.length < 2 || smSpAny() < 1 
   for (let k = 0; k < 2; k++) P.bag.splice(P.bag.indexOf(q[k]), 1);
   for (const b of SM_B) if ((SM().res['sp' + b.id] || 0) > 0) { SM().res['sp' + b.id]--; break; }
   const g = makeSyn('quant', 'ring', r + 1, src.subs); g.name = `Квант: Кольцо Р${r + 1}`; g.bn = src.bn || 0; g.rs = 4; addGear(g);
-  rareCast(g.name, 'Призыв — слияние Квантов'); toast('Получено: ' + g.name, 2.5); smRender(); }
-function smRender(fresh) {
-  if (!smOpen()) return openPanel('召 Призыв', `<p class="hk-note">Призыв колец открывается со ${SM_LV} уровня.</p>`);
-  const s = SM(), b = smB(smTab), op = smOpenB(b), keys = s.keys[b.id] || 0, rr = smRR(b);
+  rareCast(g.name, 'Колесо удачи — слияние Квантов'); toast('Получено: ' + g.name, 2.5); smRender(); }
+const smTitle = () => '召 Колесо удачи';
+function smRender(fresh, done) {
+  if (!smOpen()) return openPanel(smTitle(), `<p class="hk-note">Колесо удачи откроется со ${SM_LV} уровня.</p>`);
+  const s = SM(), b = smB(smTab), op = smOpenB(b), keys = s.keys[b.id] || 0, rr = smRR(b), busy = !!smSpin;
   let h = `<div class="sm-tabs">${SM_B.map(x => `<button data-sm="${x.id}" class="${x.id === smTab ? 'on' : ''} ${smOpenB(x) ? '' : 'lk'}" style="--bc:${x.c}"><i>${x.g}</i><small>${smOpenB(x) ? x.n : '🔒 ' + x.lv + ' ур'}</small></button>`).join('')}</div>`;
-  if (!op) { openPanel('召 Призыв', h + `<p class="hk-note">Баннер «${b.n}» откроется на ${b.lv} уровне (ещё ${b.lv - P.lvl}). В нём падают кольца Р${b.r}.</p>`); smBind(); return; }
-  const pity = Math.max(1, b.pity - (s.pity[b.id] || 0)), T = smMile(b), mile = (s.tot[b.id] || 0) % T;
-  h += `<div class="sm-ban" style="--bc:${b.c}"><div class="sm-g">${b.g}</div><div><b>${b.n}</b><span>Кольцо Р${b.r} → Квант Р${rr}</span></div><div class="sm-k">🗝 ключи<br><b>${keys}</b></div></div>`;
-  h += `<div class="sm-odds">${SM_T.map((t, i) => `<div style="color:${t[1]}"><b>${t[0]}</b>${smOdds(b)[i]}%</div>`).join('')}</div>`;
-  { const L = smLuck(), pc = Math.round((smOdds(b)[2] / b.odds[2] - 1) * 100); h += `<div class="sm-top" style="--bc:${b.c}"><div class="sm-ring"><i>箱</i><b>${mile}/${T}</b></div><div class="sm-lk"><b>Удача сервера <em>${L}/${SL_MAX}</em></b><span>Макс. оч. удачи сервера — шанс получения отличного (SR) предмета +${SL_BOOST * 100}%. Сейчас: <b>+${pc}%</b></span><i><u style="width:${L / SL_MAX * 100}%"></u></i></div></div>`; }
-  h += `<div class="sm-meta"><span>Гарантия UR: через <b>${pity}</b></span><span>Веха: <b>${mile}/${T}</b></span><span>Всего: <b>${s.tot[b.id] || 0}</b></span></div>`;
-  const free = s.free > 0, c1 = free ? 'Поиск ×1<small>бесплатно сегодня</small>' : keys ? 'Поиск ×1<small>🗝 1 ключ</small>' : `Поиск ×1<small>💎 ${SM_P1}</small>`;
-  const g10 = (10 - Math.min(keys, 10)) * (SM_P10 / 10), c10 = `Поиск ×10<small>${keys >= 10 ? '🗝 10 ключей' : g10 === SM_P10 ? '💎 ' + SM_P10 : `🗝 ${keys} + 💎 ${g10}`}</small>`;
-  h += `<div class="sm-go" id="smGo"><button class="btnN ${free ? 'gold' : ''}" id="smB1">${c1}</button><button class="btnN gold" id="smB10">${c10}</button></div>`;
-  if (s.last && s.last.b === b.id) h += `<div class="sm-res">${s.last.tiles.map((t, i) => `<div class="sm-t ${t.t === 0 ? 'ur' : ''}" style="--tc:${SM_T[t.t][1]};animation-delay:${fresh ? i * 45 : 0}ms"><i>${t.g}</i><small>${t.n}</small></div>`).join('')}</div>`;
+  if (!op) { openPanel(smTitle(), h + `<p class="hk-note">Колесо «${b.n}» откроется на ${b.lv} уровне (ещё ${b.lv - P.lvl}). В нём падают кольца Р${b.r}.</p>`); smBind(); return; }
+  const T = smMile(b), mile = (s.tot[b.id] || 0) % T, od = smOdds(b), pcUR = Math.round((od[0] / b.odds[0] - 1) * 100);
+  h += `<div class="sm-top" style="--bc:${b.c}"><div class="sm-ring"><i>箱</i><b>${mile}/${T}</b></div><div class="sm-lk"><b>Удача <em>${s.lk}/${SL_MAX}</em></b><span>Растёт с каждым поиском, на максимуме шанс UR +${SL_BOOST * 100}%. При выпадении UR падает в 0. Сейчас: <b>+${pcUR}%</b></span><i><u style="width:${s.lk / SL_MAX * 100}%"></u></i></div></div>`;
+  h += `<div class="sm-k"><span>${b.n}: кольцо Р${b.r} → Квант Р${rr}</span><span>🗝 ключи <b>${keys}</b></span></div>`;
+  // сцена: колесо или 10 колёс
+  if (busy && smSpin.spin.length > 1) h += `<div class="sm-stage"><div class="sm-multi">${smSpin.spin.map((t, i) => `<div class="sm-wheel" style="--bc:${b.c}" data-seg="${t.seg}" data-i="${i}"><i class="sm-ptr"></i>${smWheelSvg(b)}</div>`).join('')}</div></div>`;
+  else h += `<div class="sm-stage"><div class="sm-wheel" style="--bc:${b.c}" ${busy ? `data-seg="${smSpin.spin[0].seg}" data-i="0"` : ''}><i class="sm-ptr"></i>${smWheelSvg(b)}</div></div>`;
+  const p1 = smPlan(b, 1), p10 = smPlan(b, 10);
+  const c1 = p1.free ? 'Крутить ×1<small>бесплатно сегодня</small>' : p1.k ? 'Крутить ×1<small>🗝 1 ключ</small>' : `Крутить ×1<small>💎 ${SM_P1}</small>`;
+  const c10 = `Крутить ×10<small>${p10.k && p10.gem ? `🗝 ${p10.k} + 💎 ${p10.gem}` : p10.k ? `🗝 ${p10.k}` : '💎 ' + p10.gem}</small>`;
+  h += `<div class="sm-go ${busy ? 'busy' : ''}" id="smGo"><button class="btnN ${p1.free ? 'gold' : ''}" id="smB1">${c1}</button><button class="btnN gold" id="smB10">${c10}</button></div>`;
+  if (!busy && s.last && s.last.b === b.id) h += `<div class="sm-res">${s.last.tiles.map((t, i) => `<div class="sm-t ${t.t === 0 ? 'ur' : ''}" style="--tc:${SM_T[t.t][1]};animation-delay:${fresh ? i * 45 : 0}ms"><i>${t.g}</i><small>${t.n}</small></div>`).join('')}</div>`;
   const c0 = smRings(b, 0).length, c1_ = smRings(b, 1).length, c2 = smRings(b, 2).length, c3 = smRings(b, 3).length, sp = s.res['sp' + b.id] || 0, ru = s.res['ru' + b.id] || 0;
   const row = (st, t, need, ok) => `<div class="sm-row"><span>${t}<em class="${ok ? 'ok' : ''}">${need}</em></span><button class="btnN ${ok ? 'gold' : ''}" data-smf="${st}" ${ok ? '' : 'disabled'}>Слить</button></div>`;
   h += `<div class="sm-forge"><h4>Улучшение колец «${b.n}»</h4><div class="sm-res2"><span>${smSp(b)}: <b>${sp}</b></span><span>${smRu(b)}: <b>${ru}</b></span></div>`
@@ -9999,38 +10011,41 @@ function smRender(fresh) {
     h += `<div class="sm-forge"><h4>Слияние Квантов (Р10–Р15)</h4>${rows.join('') || '<div style="font-size:11px;color:#9aa0b8">Два Кванта одного ранга + любой Дух кольца дают Квант на ранг выше. Появится, когда у тебя будет Квант Р9+.</div>'}</div>`; }
   { const W = SM_W[b.id - 1], st = (s.ww || {})[b.id] || 0, cur = st ? smWB(b.id, st) : null, nx = st < SM_WW.max ? smWB(b.id, st + 1) : null, f = o => `атака +${o.atkP}% · крит. урон +${o.critDmg}% · крит +${o.crit}%`;
     h += `<div class="sm-w" style="--bc:${b.c}"><div class="sm-wg">${W.g}</div><div><b>${W.n}</b><span style="color:${st ? '#ffd36a' : '#7a7f9a'}">${'★'.repeat(st)}${'☆'.repeat(SM_WW.max - st)}</span><em>${cur ? 'Сейчас: ' + f(cur) : 'Не получено'}${nx ? '<br>' + (st ? 'След. ★: ' : 'Даст: ') + f(nx) : ''}</em></div></div>`; }
+  const mw = smMileRw(T);
   h += `<details class="sm-odds2"><summary>Шансы и пул</summary>`
-    + `<div><b style="color:#ff6a4d">UR ${b.odds[0]}%</b> — оранжевое кольцо «${b.n}» Р${b.r}</div><div><b style="color:#ffb547">SSR ${b.odds[1]}%</b> — ${smSp(b)}</div><div><b style="color:#b59cff">SR ${b.odds[2]}%</b> — ${smRu(b)}</div><div><b style="color:#7fd8ff">R ${b.odds[3]}%</b> — кредиты, энергоячейки, металлолом</div>`
-    + `<div><b style="color:#ff6a4d">Чудо-оружие «${SM_W[b.id - 1].n}»</b> — отдельный шанс ${SM_WW.rate * 100}% на поиск; <b>только в платных поисках 💎</b>, кольцам не мешает; дубликат +1★ (до ★${SM_WW.max}), даёт атаку, крит и крит. урон навсегда.</div><div style="margin-top:4px;color:#9aa0b8">Гарантия UR — не позже ${b.pity}-го поиска. «×10» всегда даёт хотя бы SR. Каждые ${T} поисков на этом баннере — Сундук вехи: Дух ×${smMileRw(T).sp}, Руна ×${smMileRw(T).ru}. «Удача сервера» (0–666) растёт от поисков всего сервера и тает со временем; на максимуме шанс SR (Руны) до +500%, но не выше, чем забрать половину доли R; цифры шансов в окне — уже с учётом удачи. Ключи падают с сундуков, боссов и за ивенты; раз в день — один бесплатный поиск. 💎${SM_P1} за один, 💎${SM_P10} за десять.</div></details>`;
-  openPanel('召 Призыв', h); smBind();
+    + `<div><b style="color:#ff6a4d">UR ${od[0]}%</b> — оранжевое кольцо «${b.n}» Р${b.r}</div><div><b style="color:#ffb547">SSR ${od[1]}%</b> — ${smSp(b)} (редкий ресурс: нужен на ступени ★★★, Квант и слияние Квантов)</div><div><b style="color:#b59cff">SR ${od[2]}%</b> — ${smRu(b)} (обычный ресурс: 3 штуки на Квант)</div><div><b style="color:#7fd8ff">R ${od[3]}%</b> — кредиты, энергоячейки, металлолом</div>`
+    + `<div><b style="color:#ff6a4d">Чудо-оружие «${SM_W[b.id - 1].n}»</b> — отдельный шанс ${SM_WW.rate * 100}% на поиск; <b>только в платных поисках 💎</b>, кольцам не мешает; дубликат +1★ (до ★${SM_WW.max}), атака, крит и крит. урон навсегда.</div>`
+    + `<div style="margin-top:4px;color:#9aa0b8">«Удача» (0–${SL_MAX}) растёт на ${SL_STEP} с каждым поиском и увеличивает шанс UR; выпал UR или чудо-оружие — сбрасывается. «×10» всегда даёт хотя бы SR. Каждые ${T} поисков на колесе — Сундук вехи (гарантированный приз): Дух ×${mw.sp}, Руна ×${mw.ru}. Ключи падают с сундуков, боссов и за ивенты; раз в день один поиск бесплатно. 💎${SM_P1} за один, 💎${SM_P10} за десять; ключ засчитывается как 💎${SM_P1} (5 ключей на «×10» — 5 ключей и 💎${SM_P10 - 5 * SM_P1}).</div></details>`;
+  openPanel(smTitle(), h); smBind(); if (busy) smAnimate(b);
+}
+function smAnimate(b) { // вращение: одно колесо или десять одновременно, у каждого своё время
+  document.querySelectorAll('.sm-wheel[data-seg]').forEach(w => { const g = w.querySelector('.sm-rot'), seg = +w.dataset.seg, dur = (document.querySelectorAll('.sm-wheel[data-seg]').length > 1 ? 2.4 + Math.random() * 1.4 : 3.2), end = 360 * (4 + Math.random() * 2 | 0) - seg * 30 + (Math.random() * 14 - 7);
+    g.style.transition = 'none'; g.style.transform = 'rotate(0deg)'; void g.getBoundingClientRect(); g.style.transition = `transform ${dur}s cubic-bezier(.12,.62,.14,1)`; g.style.transform = `rotate(${end}deg)`; });
 }
 function smBind() {
-  document.querySelectorAll('[data-sm]').forEach(e => e.onclick = () => { smTab = +e.dataset.sm; smRender(); });
+  document.querySelectorAll('[data-sm]').forEach(e => e.onclick = () => { if (smBusy) return; smTab = +e.dataset.sm; smRender(); });
   document.querySelectorAll('[data-smf]').forEach(e => e.onclick = () => smForge(+e.dataset.smf));
   document.querySelectorAll('[data-smr]').forEach(e => e.onclick = () => smRankUp(+e.dataset.smr));
   const a = $('smB1'), c = $('smB10'); if (a) a.onclick = () => smBuy(1); if (c) c.onclick = () => smBuy(10);
 }
-// ключи: из сундука с сюрпризом и с боссов подземелий
-if (typeof DL_BOX !== 'undefined') DL_BOX.push([9, ['smk', 1]]);
-{ const _dg = dlGive; dlGive = function (r, silent) { if (r[0] === 'smk') { if (smKey(smTop(), r[1])) return `🗝 Ключ призыва «${smB(smTop()).n}» ×${r[1]}`; return dlGive(['cr', 3000], silent); } return _dg.apply(this, arguments); }; }
-{ const _dl = dungeonLoot; dungeonLoot = function (m) { const r = _dl.apply(this, arguments); if (smOpen() && Math.random() < 0.12 && smKey(smTop(), 1)) setTimeout(() => toast(`🗝 С босса выпал ключ призыва «${smB(smTop()).n}»`, 2.5), 600); return r; }; }
 // пассивные бонусы чудо-оружия
 { const _rcw = recalc; recalc = function () { _rcw(); if (!P.sm || !P.sm.ww) return; const t = smWTotals(); if (!t.atkP && !t.critDmg && !t.crit) return; P.atk *= 1 + t.atkP / 100; P.crit += t.crit; P.critDmg += t.critDmg; P.bm += Math.round(t.atkP * 120 + t.critDmg * 20 + t.crit * 60); }; }
-// больше ключей для F2P: сундуки Активности, вход 7 дней, Великая удача Гадания
+// ключи: сундук с сюрпризом, боссы, сундуки Активности, вход 7 дней, Великая удача Гадания
+if (typeof DL_BOX !== 'undefined') DL_BOX.push([9, ['smk', 1]]);
+{ const _dg = dlGive; dlGive = function (r, silent) { if (r[0] === 'smk') { if (smKey(smTop(), r[1])) return `🗝 Ключ колеса «${smB(smTop()).n}» ×${r[1]}`; return dlGive(['cr', 3000], silent); } return _dg.apply(this, arguments); }; }
+{ const _dl = dungeonLoot; dungeonLoot = function (m) { const r = _dl.apply(this, arguments); if (smOpen() && Math.random() < 0.12 && smKey(smTop(), 1)) setTimeout(() => toast(`🗝 С босса выпал ключ колеса «${smB(smTop()).n}»`, 2.5), 600); return r; }; }
 if (typeof DL_CHEST_R !== 'undefined') { DL_CHEST_R[2].push(['smk', 1]); DL_CHEST_R[4].push(['smk', 2]); }
 if (typeof DL_LOGIN !== 'undefined') DL_LOGIN[2].push(['smk', 2]);
-if (typeof ftRoll === 'function') { const _fr = ftRoll; ftRoll = function () { _fr(); const f = FT(); if (f.last && f.last.g === 0 && smOpen() && smKey(smTop(), 1)) f.last.rw.push(`🗝 Ключ призыва ×1`); }; }
+if (typeof ftRoll === 'function') { const _fr = ftRoll; ftRoll = function () { _fr(); const f = FT(); if (f.last && f.last.g === 0 && smOpen() && smKey(smTop(), 1)) f.last.rw.push(`🗝 Ключ колеса ×1`); }; }
 // вход: меню «Ещё» и вкладка
-NAV_EXTRA['Призыв'] = ['召', () => smRender()];
-{ const _ot = openTab; openTab = function (n) { if (n === 'Призыв') return smRender(); return _ot.apply(this, arguments); }; }
-// объявление, когда удача сервера достигла максимума
-setInterval(() => { if (!S.started || !smOpen()) return; const s = SM(), L = smLuck(); if (L >= SL_MAX && !s.slmax) { s.slmax = 1; srvAnnounce(`召 <b>Удача сервера S${P.server || 7}</b> достигла максимума! Шанс SR в Призыве резко вырос`, '#ffd36a', 'Удача сервера в Призыве достигла максимума (666/666)'); } else if (L < 600) s.slmax = 0; }, 20000);
+NAV_EXTRA['Колесо удачи'] = ['召', () => smRender()];
+{ const _ot = openTab; openTab = function (n) { if (n === 'Колесо удачи') return smRender(); return _ot.apply(this, arguments); }; }
 // Активность дня
-if (typeof DL_TASKS !== 'undefined') DL_TASKS.splice(4, 0, { id: 'summon', n: 'Сделай поиск в Призыве', need: 1, pts: 5, ok: () => smOpen(), go: () => smRender() });
+if (typeof DL_TASKS !== 'undefined') DL_TASKS.splice(4, 0, { id: 'summon', n: 'Покрути Колесо удачи', need: 1, pts: 5, ok: () => smOpen(), go: () => smRender() });
 // админ: ключи и ресурсы для проверки
 { const _ab = adminBoost; adminBoost = function () { _ab(); const s = SM(); for (const b of SM_B) { s.keys[b.id] = 30; s.res['sp' + b.id] = 5; s.res['ru' + b.id] = 12; } }; }
 // первое открытие
-setInterval(() => { if (!S.started || !P.sm && P.lvl < SM_LV) return; const s = SM(); if (P.lvl >= SM_LV && !s.seen) { s.seen = true; smKey(1, 3); toast('召 Открылся «Призыв» (меню «Ещё» → Удача). Подарок: 3 ключа', 4); } }, 3000);
+setInterval(() => { if (!S.started || (!P.sm && P.lvl < SM_LV)) return; const s = SM(); if (P.lvl >= SM_LV && !s.seen) { s.seen = true; smKey(1, 3); toast('召 Открылось «Колесо удачи» (меню «Ещё» → Удача). Подарок: 3 ключа', 4); } }, 3000);
 Object.assign(window.CHRONO, { smRender, SM, smBuy });
 </script>
 </body>
