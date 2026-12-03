@@ -2719,7 +2719,7 @@ function hkHead() {
   <div class="hk-top"><div class="hk-col">${['helm', 'armor', 'legs', 'boots', 'belt'].map(sl).join('')}</div>
   <div class="hk-fig"><div class="hk-round"><div class="hk-r" id="hkSkin" style="border-color:${sk.c}">衣<small>Облик</small></div><div class="hk-r" id="hkTitle">称<small>Титул</small></div></div>
   <div class="hk-body" style="border-color:${sk.c};box-shadow:0 0 18px ${sk.c}55"><b style="color:${sk.c}">${PATHS[pathOfClass()].g}</b></div>
-  ${wbar()}<div class="hk-nm">${P.name}<br><span style="color:#ffb547">«${TITLES[P.title].n}»</span><br><span style="color:#9aa0b8">БМ ${P.bm.toLocaleString('ru-RU')}</span></div></div>
+  ${wbar()}${typeof wwBar === 'function' ? wwBar() : ''}<div class="hk-nm">${P.name}<br><span style="color:#ffb547">«${TITLES[P.title].n}»</span><br><span style="color:#9aa0b8">БМ ${P.bm.toLocaleString('ru-RU')}</span></div></div>
   <div class="hk-col">${['bracers', 'gloves', 'neck', 'ring1', 'ring2'].map(sl).join('')}</div></div>`;
 }
 function hkNav() {
@@ -3171,7 +3171,7 @@ function markMob(m) { const p = proj(m.x, m.y, 0.05); ctx.strokeStyle = '#ff3ea5
   const m = document.createElement('div'); m.id = 'profMenu'; m.className = 'hidden'; $('hud').appendChild(m);
   function fill() { m.innerHTML = `<div class="pm-h"><div class="pm-ava" style="border-color:${CLS[P.cls].color};color:${CLS[P.cls].color}">${P.name[0].toUpperCase()}</div><div><b>${P.name}</b><br><span>${CLS[P.cls].name} · ${P.gender === 'f' ? '♀' : '♂'} · ${P.lvl} ур.</span><br><span style="color:#ffb547">БМ ${P.bm.toLocaleString('ru-RU')}</span></div></div>
     <button class="pm-b" id="pmSet">⚙ Настройки</button><button class="pm-b warn" id="pmExit">⏏ Выход в меню игры</button>`;
-    $('pmSet').onclick = () => { m.classList.add('hidden'); openPanel('⚙ Настройки', `<div class="kt-h">Сохранение</div><p class="hk-note">Игра сама сохраняется каждые 15 секунд, после заданий и при сворачивании.</p><div class="hk-act"><button class="btnN gold" id="svNow">Сохранить сейчас</button><button class="btnN" id="svWipe" style="border-color:#ff5470;color:#ff7a8f">Удалить сохранение</button></div><div class="kt-h" style="margin-top:12px">Скоро</div>${['Звук и музыка', 'Графика и FPS', 'Управление: джойстик и прицел', 'Уведомления', 'Аккаунт и сервер', 'Язык'].map(t => `<div class="skrow" style="opacity:.6"><div class="ic">⚙</div><div class="tx"><b>${t}</b><br><span style="color:#9aa0b8">скоро</span></div></div>`).join('')}`); $('svNow').onclick = () => saveGame(); let w = false; $('svWipe').onclick = () => { if (!w) { w = true; $('svWipe').textContent = 'Точно удалить?'; return; } wipeSave(); toast('Сохранение удалено. До выхода в меню игра не сохраняется.', 3); S.noSave = true; }; };
+    $('pmSet').onclick = () => { m.classList.add('hidden'); openPanel('⚙ Настройки', `<div class="kt-h">Сохранение</div><p class="hk-note">Игра сама сохраняется каждые 15 секунд, после заданий и при сворачивании.</p><div class="hk-act"><button class="btnN gold" id="svNow">Сохранить сейчас</button><button class="btnN" id="svWipe" style="border-color:#ff5470;color:#ff7a8f">Удалить сохранение</button></div><div class="kt-h" style="margin-top:12px">Отображение</div><div class="hk-act"><button class="btnN" id="wwHide">${typeof SM === 'function' && SM().wh ? 'Показать чудо-оружие' : 'Скрыть чудо-оружие'}</button></div><div class="kt-h" style="margin-top:12px">Скоро</div>${['Звук и музыка', 'Графика и FPS', 'Управление: джойстик и прицел', 'Уведомления', 'Аккаунт и сервер', 'Язык'].map(t => `<div class="skrow" style="opacity:.6"><div class="ic">⚙</div><div class="tx"><b>${t}</b><br><span style="color:#9aa0b8">скоро</span></div></div>`).join('')}`); $('svNow').onclick = () => saveGame(); $('wwHide').onclick = () => { const q = SM(); q.wh = !q.wh; $('wwHide').textContent = q.wh ? 'Показать чудо-оружие' : 'Скрыть чудо-оружие'; }; let w = false; $('svWipe').onclick = () => { if (!w) { w = true; $('svWipe').textContent = 'Точно удалить?'; return; } wipeSave(); toast('Сохранение удалено. До выхода в меню игра не сохраняется.', 3); S.noSave = true; }; };
     $('pmExit').onclick = () => { m.classList.add('hidden'); openPanel('Выход в меню', '<p>Выйти на экран выбора персонажа?</p><p class="hk-note">Прогресс сохранится — на старте нажми «Продолжить».</p><div class="hk-act"><button class="btnN gold" id="pmYes">Выйти</button><button class="btnN" id="pmNo">Остаться</button></div>'); $('pmYes').onclick = () => { saveGame(true); location.reload(); }; $('pmNo').onclick = closePanel; };
   }
   $('profile').addEventListener('click', e => { e.stopPropagation(); if (!S.started) return; fill(); m.classList.toggle('hidden'); });
@@ -9895,8 +9895,8 @@ const smMile = b => SM_MILES[b.id - 1], smMileRw = T => ({ sp: Math.max(1, Math.
 const SM_T = [['UR', '#ff6a4d'], ['SSR', '#ffb547'], ['SR', '#b59cff'], ['R', '#7fd8ff']];
 const SM_W = [{ n: 'Клинок Нулевого часа', g: '零' }, { n: 'Эхо Вечности', g: '響' }, { n: 'Кодекс Сёгуна', g: '典' }, { n: 'Коготь Бездны', g: '爪' }, { n: 'Венец Абсолюта', g: '冠' }];
 const SM_WW = { rate: 0.0075, paidOnly: true, max: 5 }; // чудо-оружие: отдельный шанс на поиск, только в платных (💎) поисках; не отнимает UR у колец
-const smWB = (id, st) => { const m = 1 + 0.2 * (st - 1), r1 = v => Math.round(v * 10) / 10; return { atkP: r1((2 + id) * m), critDmg: r1(4 * id * m), crit: r1(0.5 * id * m) }; };
-function smWTotals() { const t = { atkP: 0, critDmg: 0, crit: 0 }, w = P.sm && P.sm.ww || {}; for (const id in w) if (w[id] > 0) { const b = smWB(+id, w[id]); t.atkP += b.atkP; t.critDmg += b.critDmg; t.crit += b.crit; } return t; }
+const smWB = (id, st) => { const m = 1 + 0.2 * (st - 1), r1 = v => Math.round(v * 10) / 10; return { atkP: r1((4 + 2 * id) * m), critDmg: r1(6 * id * m), crit: r1(id * m) }; };
+function smWTotals() { const t = { atkP: 0, critDmg: 0, crit: 0 }, w = P.sm && P.sm.ww || {}, q = P.sm && P.sm.wq; if (q && w[q] > 0) { const b = smWB(+q, w[q]); t.atkP += b.atkP; t.critDmg += b.critDmg; t.crit += b.crit; } return t; } // бонусы только у надетого в слоте; обычное оружие стат не теряет
 const smB = id => SM_B[id - 1], smRR = b => Math.min(15, b.r + 2);
 const smOpen = () => P.lvl >= SM_LV || !!P.admin, smOpenB = b => P.lvl >= b.lv || !!P.admin;
 function smTop() { let t = 0; for (const b of SM_B) if (smOpenB(b)) t = b.id; return t; }
@@ -9905,7 +9905,12 @@ function SM() { const s = P.sm || (P.sm = { d: '', free: 1, keys: {}, res: {}, t
   const day = typeof DL_DAY === 'function' ? DL_DAY() : new Date().toISOString().slice(0, 10); if (s.d !== day) { s.d = day; s.free = 1; } return s; }
 function smKey(id, n) { if (!id) return false; const s = SM(); s.keys[id] = (s.keys[id] || 0) + n; return true; }
 // Удача 0–500: растёт с каждым поиском, на максимуме шанс UR +500%; при выпадении UR или чудо-оружия падает в 0
-function smOdds(b, lk) { const od = b.odds.slice(), m = 1 + SL_BOOST * (lk == null ? SM().lk : lk) / SL_MAX, ur = Math.min(od[0] * m, 100 - od[1] - od[2]); od[3] = Math.max(0, +(od[3] - (ur - od[0])).toFixed(2)); od[0] = +ur.toFixed(2); return od; }
+/* Удача СЕРВЕРА: общая для всех, считается от времени. Без настоящего сервера «другие игроки» симулируются: в детерминированные тики кто-то вытягивает UR и обнуляет Удачу у всех; у каждого видна одна и та же основа. Свои крутки добавляют сверху. */
+const SL_TICK = 30000, SL_SRV_P = 90; // тик 30 с; в среднем один серверный UR раз в 90 тиков (≈45 мин)
+const smTick = () => Math.floor(Date.now() / SL_TICK), smSrvUR = k => (Math.imul(k, 2654435761) >>> 7) % SL_SRV_P === 0;
+function smSrvLast(t) { for (let k = t, n = 0; n <= 130; k--, n++) if (smSrvUR(k)) return k; return t - 130; }
+function smLuck(s) { const t = smTick(), sl = smSrvLast(t); if (sl > (s.lkc || 0)) { s.lkc = sl; s.lkb = 0; } const R = Math.max(sl, s.lkr || 0); return Math.min(SL_MAX, Math.round((s.lkb || 0) + (t - R))); }
+function smOdds(b, lk) { const od = b.odds.slice(), m = 1 + SL_BOOST * (lk == null ? smLuck(SM()) : lk) / SL_MAX, ur = Math.min(od[0] * m, 100 - od[1] - od[2]); od[3] = Math.max(0, +(od[3] - (ur - od[0])).toFixed(2)); od[0] = +ur.toFixed(2); return od; }
 // красное качество колец (ступени улучшения)
 if (!RAR.red) { RAR.red = { n: 'красное', c: '#ff4d6d', k: RAR.legend.k * 1.1 }; RAR_I.red = 3; if (typeof RAR_MUL !== 'undefined') RAR_MUL.red = 2.4; }
 // ---- кольца и ступени: rs 0 оранжевое Рr · 1 красное ★ Рr · 2 красное ★★ Р(r+2) · 3 красное ★★★ · 4 Квантовое
@@ -9933,10 +9938,10 @@ function smWheelSvg(b) {
 function smRoll(b, s, minSR, paid) {
   const ww = s.ww || (s.ww = {}), wonder = (paid || !SM_WW.paidOnly) && (ww[b.id] || 0) < SM_WW.max && Math.random() < SM_WW.rate;
   let t = 0;
-  if (!wonder) { const od = smOdds(b, s.lk || 0); let r = Math.random() * 100; for (; t < 4; t++) { r -= od[t]; if (r <= 0) break; } t = Math.min(t, 3); if (minSR && t > 2) t = 2; }
-  s.tot[b.id] = (s.tot[b.id] || 0) + 1; s.lk = t === 0 ? 0 : Math.min(SL_MAX, (s.lk || 0) + SL_STEP);
+  if (!wonder) { const od = smOdds(b, smLuck(s)); let r = Math.random() * 100; for (; t < 4; t++) { r -= od[t]; if (r <= 0) break; } t = Math.min(t, 3); if (minSR && t > 2) t = 2; }
+  s.tot[b.id] = (s.tot[b.id] || 0) + 1; if (t === 0) { s.lkr = smTick(); s.lkb = 0; } else s.lkb = (s.lkb || 0) + SL_STEP; s.lk = smLuck(s);
   let tile;
-  if (wonder) { ww[b.id] = (ww[b.id] || 0) + 1; const W = SM_W[b.id - 1], nm = `Чудо-оружие «${W.n}» ★${ww[b.id]}`; recalc();
+  if (wonder) { ww[b.id] = (ww[b.id] || 0) + 1; if (!s.wq) s.wq = b.id; const W = SM_W[b.id - 1], nm = `Чудо-оружие «${W.n}» ★${ww[b.id]}`; recalc();
     tile = { t, g: W.g, n: nm, ww: 1 }; rareCast(nm, 'Колесо удачи «' + b.n + '»'); srvAnnounce(`召 <b>${P.name}</b> получает <b style="color:#ff6a4d">${nm}</b>!`, '#ff6a4d', `${P.name} получает ${nm}`); }
   else if (t === 0) { const g = smOrange(b); addGear(g); tile = { t, g: '环', n: g.name }; rareCast(g.name + ' (оранжевое)', 'Колесо удачи «' + b.n + '»'); srvAnnounce(`召 <b>${P.name}</b> получает <b style="color:#ff6a4d">${g.name}</b> в Колесе удачи!`, '#ff6a4d', `${P.name} получает ${g.name} в Колесе удачи`); }
   else if (t === 1) { s.res['sp' + b.id] = (s.res['sp' + b.id] || 0) + 1; tile = { t, g: '魂', n: smSp(b) }; }
@@ -9986,10 +9991,12 @@ const smTitle = () => '召 Колесо удачи';
 function smRender(fresh, done) {
   if (!smOpen()) return openPanel(smTitle(), `<p class="hk-note">Колесо удачи откроется со ${SM_LV} уровня.</p>`);
   const s = SM(), b = smB(smTab), op = smOpenB(b), keys = s.keys[b.id] || 0, rr = smRR(b), busy = !!smSpin;
+  { const t = smTick(), k = smSrvLast(t); if (smSrvUR(k) && k > (s.lkE || 0) && t - k <= 40) { s.lkE = k; const nm = FAKE_NAMES[k % FAKE_NAMES.length], bb = SM_B[k % SM_B.length]; srvAnnounce(`召 <b>${nm}</b> получает <b style="color:#ff6a4d">кольцо «${bb.n}» Р${bb.r}</b> в Колесе удачи! Удача сервера сброшена.`, '#ff6a4d', `${nm} получает кольцо «${bb.n}» в Колесе удачи`); } }
+  const L = smLuck(s);
   let h = `<div class="sm-tabs">${SM_B.map(x => `<button data-sm="${x.id}" class="${x.id === smTab ? 'on' : ''} ${smOpenB(x) ? '' : 'lk'}" style="--bc:${x.c}"><i>${x.g}</i><small>${smOpenB(x) ? x.n : '🔒 ' + x.lv + ' ур'}</small></button>`).join('')}</div>`;
   if (!op) { openPanel(smTitle(), h + `<p class="hk-note">Колесо «${b.n}» откроется на ${b.lv} уровне (ещё ${b.lv - P.lvl}). В нём падают кольца Р${b.r}.</p>`); smBind(); return; }
   const T = smMile(b), mile = (s.tot[b.id] || 0) % T, od = smOdds(b), pcUR = Math.round((od[0] / b.odds[0] - 1) * 100);
-  h += `<div class="sm-top" style="--bc:${b.c}"><div class="sm-ring"><i>箱</i><b>${mile}/${T}</b></div><div class="sm-lk"><b>Удача <em>${s.lk}/${SL_MAX}</em></b><span>Растёт с каждым поиском, на максимуме шанс UR +${SL_BOOST * 100}%. При выпадении UR падает в 0. Сейчас: <b>+${pcUR}%</b></span><i><u style="width:${s.lk / SL_MAX * 100}%"></u></i></div></div>`;
+  h += `<div class="sm-top" style="--bc:${b.c}"><div class="sm-ring"><i>箱</i><b>${mile}/${T}</b></div><div class="sm-lk"><b>Удача сервера <em>${L}/${SL_MAX}</em></b><span>Общая для всего сервера: растёт с каждым поиском, на максимуме шанс UR +${SL_BOOST * 100}%. Когда кто-то получает UR, падает в 0. Сейчас: <b>+${pcUR}%</b></span><i><u style="width:${L / SL_MAX * 100}%"></u></i></div></div>`;
   h += `<div class="sm-k"><span>${b.n}: кольцо Р${b.r} → Квант Р${rr}</span><span>🗝 ключи <b>${keys}</b></span></div>`;
   // сцена: колесо или 10 колёс
   if (busy && smSpin.spin.length > 1) h += `<div class="sm-stage"><div class="sm-multi">${smSpin.spin.map((t, i) => `<div class="sm-wheel" style="--bc:${b.c}" data-seg="${t.seg}" data-i="${i}"><i class="sm-ptr"></i>${smWheelSvg(b)}</div>`).join('')}</div></div>`;
@@ -10010,11 +10017,11 @@ function smRender(fresh, done) {
   { const rows = []; for (let r = 9; r <= 14; r++) { const n = smQuants(r).length; if (n) rows.push(`<div class="sm-row"><span>Квант Р${r} ×2 + Дух → Квант Р${r + 1}<em class="${n >= 2 && smSpAny() ? 'ok' : ''}">есть ${n}/2 · Духов ${smSpAny()}/1</em></span><button class="btnN ${n >= 2 && smSpAny() ? 'gold' : ''}" data-smr="${r}" ${n >= 2 && smSpAny() ? '' : 'disabled'}>Слить</button></div>`); }
     h += `<div class="sm-forge"><h4>Слияние Квантов (Р10–Р15)</h4>${rows.join('') || '<div style="font-size:11px;color:#9aa0b8">Два Кванта одного ранга + любой Дух кольца дают Квант на ранг выше. Появится, когда у тебя будет Квант Р9+.</div>'}</div>`; }
   { const W = SM_W[b.id - 1], st = (s.ww || {})[b.id] || 0, cur = st ? smWB(b.id, st) : null, nx = st < SM_WW.max ? smWB(b.id, st + 1) : null, f = o => `атака +${o.atkP}% · крит. урон +${o.critDmg}% · крит +${o.crit}%`;
-    h += `<div class="sm-w" style="--bc:${b.c}"><div class="sm-wg">${W.g}</div><div><b>${W.n}</b><span style="color:${st ? '#ffd36a' : '#7a7f9a'}">${'★'.repeat(st)}${'☆'.repeat(SM_WW.max - st)}</span><em>${cur ? 'Сейчас: ' + f(cur) : 'Не получено'}${nx ? '<br>' + (st ? 'След. ★: ' : 'Даст: ') + f(nx) : ''}</em></div></div>`; }
+    h += `<div class="sm-w" style="--bc:${b.c}"><div class="sm-wg">${W.g}</div><div><b>${W.n}</b><span style="color:${st ? '#ffd36a' : '#7a7f9a'}">${'★'.repeat(st)}${'☆'.repeat(SM_WW.max - st)}</span><em>${cur ? 'В слоте: ' + f(cur) : 'Не получено'}${nx ? '<br>' + (st ? 'След. ★: ' : 'Даст: ') + f(nx) : ''}<br><span style="color:${b.c}">${SM_WE[b.id - 1].n}:</span> ${SM_WE[b.id - 1].d(st || 1)}</em>${st ? `<button class="btnN ${s.wq === b.id ? '' : 'gold'}" data-wq="${s.wq === b.id ? 0 : b.id}" style="margin-top:5px">${s.wq === b.id ? 'Снять' : 'Надеть'}</button>` : ''}</div></div>`; }
   h += `<details class="sm-odds2"><summary>Шансы и пул</summary>`
     + `<div><b style="color:#ff6a4d">UR ${od[0]}%</b> — оранжевое кольцо «${b.n}» Р${b.r}</div><div><b style="color:#ffb547">SSR ${od[1]}%</b> — ${smSp(b)} (редкий ресурс: нужен на ступени ★★★, Квант и слияние Квантов)</div><div><b style="color:#b59cff">SR ${od[2]}%</b> — ${smRu(b)} (обычный ресурс: 3 штуки на Квант)</div><div><b style="color:#7fd8ff">R ${od[3]}%</b> — кредиты, энергоячейки, металлолом</div>`
-    + `<div><b style="color:#ff6a4d">Чудо-оружие «${SM_W[b.id - 1].n}»</b> — отдельный шанс ${SM_WW.rate * 100}% на поиск; <b>только в платных поисках 💎</b>, кольцам не мешает; дубликат +1★ (до ★${SM_WW.max}), атака, крит и крит. урон навсегда.</div>`
-    + `<div style="margin-top:4px;color:#9aa0b8">«Удача» (0–${SL_MAX}) растёт на ${SL_STEP} с каждым поиском и увеличивает шанс UR; выпал UR или чудо-оружие — сбрасывается. «×10» всегда даёт хотя бы SR. Каждые ${T} поисков на колесе — Сундук вехи: гарантированное оранжевое кольцо «${b.n}» Р${b.r}. Ключи падают с сундуков, боссов и за ивенты; раз в день один поиск бесплатно. 💎${SM_P1} за один, 💎${SM_P10} за десять; ключ засчитывается как 💎${SM_P1} (5 ключей на «×10» — 5 ключей и 💎${SM_P10 - 5 * SM_P1}).</div></details>`;
+    + `<div><b style="color:#ff6a4d">Чудо-оружие «${SM_W[b.id - 1].n}»</b> — отдельный шанс ${SM_WW.rate * 100}% на поиск; <b>только в платных поисках 💎</b>, кольцам не мешает; дубликат +1★ (до ★${SM_WW.max}). Надевается в отдельный слот поверх обычного оружия: даёт статы сверху и уникальный эффект.</div>`
+    + `<div style="margin-top:4px;color:#9aa0b8">«Удача сервера» (0–${SL_MAX}) общая: растёт со временем и с каждым поиском (+${SL_STEP}), увеличивает шанс UR; когда кто-то на сервере или ты получаешь UR или чудо-оружие — сбрасывается. «×10» всегда даёт хотя бы SR. Каждые ${T} поисков на колесе — Сундук вехи: гарантированное оранжевое кольцо «${b.n}» Р${b.r}. Ключи падают с сундуков, боссов и за ивенты; раз в день один поиск бесплатно. 💎${SM_P1} за один, 💎${SM_P10} за десять; ключ засчитывается как 💎${SM_P1} (5 ключей на «×10» — 5 ключей и 💎${SM_P10 - 5 * SM_P1}).</div></details>`;
   openPanel(smTitle(), h); smBind(); if (busy) smAnimate(b);
 }
 function smAnimate(b) { // вращение: одно колесо или десять одновременно, у каждого своё время
@@ -10046,6 +10053,48 @@ if (typeof DL_TASKS !== 'undefined') DL_TASKS.splice(4, 0, { id: 'summon', n: '�
 // первое открытие
 setInterval(() => { if (!S.started || (!P.sm && P.lvl < SM_LV)) return; const s = SM(); if (P.lvl >= SM_LV && !s.seen) { s.seen = true; smKey(1, 3); toast('召 Открылось «Колесо удачи» (меню «Ещё» → Удача). Подарок: 3 ключа', 4); } }, 3000);
 Object.assign(window.CHRONO, { smRender, SM, smBuy });
+</script>
+
+<script>
+/* ===== Чудо-оружие: слот поверх оружия, уникальные эффекты, образ на персонаже ===== */
+const SM_WE = [ // эффект на каждое чудо-оружие; f(★) = 1 + 0.2·(★−1)
+  { n: 'Эхо мгновения', d: st => `каждый 5-й автоудар повторяется: +${Math.round(100 * (1 + 0.2 * (st - 1)))}% урона` },
+  { n: 'Вечный ток', d: st => `автоатаки лечат ${(1.5 * (1 + 0.2 * (st - 1))).toFixed(1)}% макс. здоровья за удар` },
+  { n: 'Кровавый кодекс', d: st => `автоатаки вешают кровотечение (до 3 слоёв): ${Math.round(24 * (1 + 0.2 * (st - 1)))}% атаки в секунду, 4 с` },
+  { n: 'Жертва бездны', d: st => `атака +${40 + 4 * (st - 1)}%, но макс. здоровье −10%` },
+  { n: 'Венец палача', d: st => `по боссам и элитам урон +${Math.round(35 * (1 + 0.2 * (st - 1)))}%; убийство даёт щит ${(6 * (1 + 0.2 * (st - 1))).toFixed(1)}% здоровья` }
+];
+function smWE() { const q = P.sm && P.sm.wq, st = q && P.sm.ww && P.sm.ww[q]; return st > 0 ? { id: q, st, f: 1 + 0.2 * (st - 1) } : null; }
+{ const _rc = recalc; recalc = function () { _rc(); const e = smWE(); if (!e || e.id !== 4) return; P.atk *= 1 + (0.4 + 0.04 * (e.st - 1)); const r = P.maxHp ? P.hp / P.maxHp : 1; P.maxHp = Math.max(1, Math.round(P.maxHp * 0.9)); P.hp = Math.min(P.maxHp, Math.round(P.maxHp * r)); }; }
+{ const _dd = dealDamage; dealDamage = function (m, mult, opts) { const e = smWE(); if (e && e.id === 5 && m && (m.d.boss || m.d.elite || m.dboss)) mult *= 1 + 0.35 * e.f; return _dd(m, mult, opts); }; }
+{ const _km = killMob; killMob = function (m) { const was = m && m.dead; _km(m); const e = smWE(); if (e && e.id === 5 && !was) { P.shield = Math.max(P.shield || 0, P.maxHp * 0.06 * e.f); P.shieldT = 5; floatText(P.x, P.y - 0.4, 'щит', '#ffd36a'); } }; }
+{ const _ba = basicAttack; let n = 0; basicAttack = function (m) { _ba(m); const e = smWE(); if (!e || !m || m.dead) return;
+    if (e.id === 1 && ++n % 5 === 0) { dealDamage(m, CLS[P.cls].bmul * e.f, { col: '#7fd8ff' }); S.fx.push({ type: 'ring', x: m.x, y: m.y, r: 0, max: 1.1, col: '#7fd8ff', life: 0.4, t: 0 }); }
+    if (e.id === 2) { const h = P.maxHp * 0.015 * e.f; P.hp = Math.min(P.maxHp, P.hp + h); floatText(P.x + rnd(-.3, .3), P.y - 0.2, '+' + Math.max(1, Math.round(h)), '#3ddc84'); }
+    if (e.id === 3) { const b = m.wwBl && m.wwBl.u > S.time ? m.wwBl : (m.wwBl = { k: 0, a: 0, u: 0 }); b.k = Math.min(3, b.k + 1); b.u = S.time + 4; } }; }
+{ const _mu = mobUpdate; mobUpdate = function (m, dt) { _mu(m, dt); const b = m.wwBl; if (!b || m.dead) return; if (S.time > b.u) { m.wwBl = null; return; } b.a += dt; if (b.a >= 0.5) { b.a = 0; const e = smWE(); dealDamage(m, 0.12 * b.k * (e ? e.f : 1), { dot: 1, col: '#ff3355' }); } }; }
+function wwBar() { const s = P.sm, o = s && s.ww ? Object.keys(s.ww).filter(k => s.ww[k] > 0) : []; if (!o.length) return '';
+  const e = smWE(), id = e ? e.id : 0, b = id ? SM_B[id - 1] : null, W = id ? SM_W[id - 1] : null;
+  return `<div class="hk-wbar" data-wwpick="1" style="--wc:${b ? b.c : '#4a4f6a'};margin-top:3px"><span class="wg" style="color:${b ? b.c : '#4a4f6a'}">${W ? W.g : '零'}</span><span class="wt"><small>ЧУДО-ОРУЖИЕ</small><b style="color:${b ? b.c : '#7a7f9a'}">${W ? W.n + ' ' + '★'.repeat(e.st) : 'Не надето — нажми'}</b></span></div>`; }
+function wwPick() { const s = SM(), o = Object.keys(s.ww || {}).filter(k => s.ww[k] > 0); if (!o.length) return;
+  let h = `<div class="kt-h">Чудо-оружие (слот поверх оружия)</div><p class="hk-note">Обычное оружие остаётся надетым и стат не теряет. Чудо-оружие даёт статы сверху и уникальный эффект. Скрыть образ можно в Настройках.</p>`;
+  for (const k of o) { const id = +k, b = SM_B[id - 1], W = SM_W[id - 1], st = s.ww[k], f = smWB(id, st), on = s.wq === id;
+    h += `<div class="sm-w" style="--bc:${b.c}"><div class="sm-wg">${W.g}</div><div><b>${W.n}</b><span style="color:#ffd36a">${'★'.repeat(st)}${'☆'.repeat(SM_WW.max - st)}</span><em>атака +${f.atkP}% · крит. урон +${f.critDmg}% · крит +${f.crit}%<br><span style="color:${b.c}">${SM_WE[id - 1].n}:</span> ${SM_WE[id - 1].d(st)}</em><button class="btnN ${on ? '' : 'gold'}" data-wq="${on ? 0 : id}" data-wback="1" style="margin-top:5px">${on ? 'Снять' : 'Надеть'}</button></div></div>`; }
+  openPanel('Чудо-оружие', h); }
+document.addEventListener('click', e => { const q = e.target.closest('[data-wq]'), pk = e.target.closest('[data-wwpick]');
+  if (q) { const s = SM(); s.wq = +q.dataset.wq; recalc(); if (q.dataset.wback) { wwPick(); } else smRender(); toast(s.wq ? 'Чудо-оружие надето' : 'Чудо-оружие снято', 1.5); }
+  else if (pk) wwPick(); }, true);
+{ const _dp = drawPlayer; drawPlayer = function () { _dp(); const e = smWE(); if (!e || (P.sm && P.sm.wh) || P.dead) return;
+  const b = SM_B[e.id - 1], W = SM_W[e.id - 1], t = S.time, k = cam.s, pos = proj(P.x, P.y, 1.2 + Math.sin(t * 2) * 0.08), fl = proj(P.x, P.y, 0.02);
+  ctx.save(); ctx.globalAlpha = P.invisT > 0 ? 0.35 : 1; ctx.shadowColor = b.c; ctx.shadowBlur = 16;
+  ctx.strokeStyle = b.c; ctx.lineWidth = 2; ctx.globalAlpha *= 0.55 + 0.25 * Math.sin(t * 3); ctx.beginPath(); ctx.ellipse(fl[0], fl[1], 0.75 * k, 0.32 * k, 0, 0, TAU); ctx.stroke(); ctx.globalAlpha = 1;
+  if (e.id === 1) { ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.ellipse(fl[0], fl[1], 0.95 * k, 0.4 * k, 0, 0, TAU); ctx.stroke(); ctx.setLineDash([]); }
+  for (let i = 0; i < 5; i++) { const a = t * (e.id === 4 ? -1.6 : 1.4) + i * TAU / 5, r = (0.5 + 0.1 * Math.sin(t * 3 + i)) , pp = proj(P.x + Math.cos(a) * r, P.y + Math.sin(a) * r, 0.7 + 0.35 * Math.sin(t * 2 + i * 2));
+    ctx.fillStyle = e.id === 3 ? '#ff3355' : e.id === 2 ? '#3ddc84' : b.c; ctx.beginPath(); ctx.arc(pp[0], pp[1], (e.id === 3 ? 2.6 : 2) , 0, TAU); ctx.fill(); }
+  const sx = pos[0] + 0.55 * k, sy = pos[1] - 0.25 * k; ctx.translate(sx, sy); ctx.rotate(Math.sin(t * 1.5) * 0.15 - 0.4);
+  ctx.font = `700 ${Math.round(0.95 * k)}px 'Exo 2', sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = b.c; ctx.fillText(W.g, 0, 0); ctx.shadowBlur = 0; ctx.lineWidth = 1; ctx.strokeStyle = '#fff'; ctx.globalAlpha = 0.8; ctx.strokeText(W.g, 0, 0);
+  if (e.id === 5) { ctx.rotate(0.4); ctx.strokeStyle = '#ffd36a'; ctx.beginPath(); ctx.ellipse(0, -0.6 * k, 0.5 * k, 0.15 * k, 0, 0, TAU); ctx.stroke(); }
+  ctx.restore(); }; }
 </script>
 </body>
 </html>
