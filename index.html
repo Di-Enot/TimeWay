@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>ХРОНОМИР — прототип v3</title>
+<title>TimeWay</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;600;800&family=Russo+One&display=swap" rel="stylesheet">
 <style>*{box-sizing:border-box}
@@ -1007,6 +1007,7 @@ html,body{position:fixed;inset:0;overscroll-behavior:none}
 .lg-title:not(.novid) .lg-tap,.lg-title:not(.novid) .lg-load{margin-top:0;text-shadow:0 0 8px #000,0 0 3px #000}
 .lg-logo{text-align:center;margin:0 auto}
 .lg-logo h1{font-family:'Russo One',sans-serif;font-size:38px;margin:10px 0 0;color:#2de2e6;letter-spacing:4px;text-shadow:0 0 18px #2de2e6,0 0 40px rgba(45,226,230,.4)}
+.lg-logo h1 em{font-style:normal;color:#ff3ea5;text-shadow:0 0 18px #ff3ea5,0 0 40px rgba(255,62,165,.45)}
 .lg-tag{color:#ffb3d8;font-size:12px;letter-spacing:5px;text-transform:uppercase;margin-top:4px}
 .lg-ring{width:120px;height:120px;margin:0 auto;border-radius:50%;border:2px solid #ff3ea5;box-shadow:0 0 24px rgba(255,62,165,.6),inset 0 0 24px rgba(255,62,165,.35);display:flex;align-items:center;justify-content:center;position:relative;animation:lgSpin 14s linear infinite}
 .lg-ring::before{content:'';position:absolute;inset:8px;border-radius:50%;border:1px dashed rgba(45,226,230,.6)}
@@ -1235,7 +1236,7 @@ html,body{position:fixed;inset:0;overscroll-behavior:none}
 <div id="worldmap" class="hidden"><div id="wmTitle" style="font-family:'Russo One',sans-serif;color:#2de2e6;font-size:18px">Мир · район Ю-7</div><canvas id="wmCanvas" width="640" height="480"></canvas><div id="wmDistricts"></div><button class="btnN" id="wmClose">Закрыть</button></div>
 <div id="death" class="hidden">Повержен<small>Мира вытаскивает тебя на станцию…</small></div>
 <div id="start">
-  <h1>ХРОНОМИР</h1>
+  <h1>TimeWay</h1>
   <div class="sub">прототип v3 · район Ю-7 · уровни 1–11</div>
   <div id="clsList"></div>
   <div id="startOpts">
@@ -9312,7 +9313,7 @@ function lgBg() { const box = $('login'); if (!box || box.classList.contains('hi
 function lgShow(view) { LG.view = view; const v = $('lgView'); v.onclick = null; v.className = 'lg-v lg-' + view; v.innerHTML = LG_VIEWS[view](); (LG_BIND[view] || (() => {}))(); if (!lgRaf) lgBg(); }
 const lgSrv = () => LG_SERVERS.find(s => s.id === LG.srv);
 const lgStDot = s => `<span class="lg-dot" style="--sc:${LG_ST[s.st][1]}"></span>${LG_ST[s.st][0]}`;
-const lgLogo = small => `<div class="lg-logo ${small ? 'sm' : ''}"><div class="lg-ring"><span>时</span></div><h1>ХРОНОМИР</h1><div class="lg-tag">охотники за временем</div></div>`;
+const lgLogo = small => `<div class="lg-logo ${small ? 'sm' : ''}"><div class="lg-ring"><span>时</span></div><h1>Time<em>Way</em></h1><div class="lg-tag">охотники за временем</div></div>`;
 // заставка-видео (title.mp4 рядом с index.html; 03.12). Нет файла — обычный логотип на анимированном фоне
 function lgVidPlay() { const v = $('lgVid'); if (v && v.paused) { v.muted = true; const p = v.play(); if (p && p.catch) p.catch(() => {}); } }
 function lgVidBind() { const v = $('lgVid'); if (!v) return; v.muted = true; v.defaultMuted = true;
