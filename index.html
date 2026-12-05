@@ -8557,9 +8557,11 @@ const RK_SRV = ['S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'S7', 'S8'], RK_MAX = 200;
 const RK_CLS = () => Object.keys(CLS);
 const rkName = (i, seed) => { const h = ktHash(i * 131 + seed * 17 + 3); if (i < FAKE_NAMES.length && seed === 1) return FAKE_NAMES[i]; return KT_SYL[h % 16] + KT_SYL[(h >>> 4) % 16].toLowerCase() + ((h >>> 9) % 3 ? (h % 97) : ''); };
 // игроки: свой сервер или все сервера (имитация); числа подстраиваются под силу и уровень игрока, чтобы место было правдоподобным
+// запас топа над тобой: у слабого героя топ в 2–3 раза сильнее, у почти максимального — лишь на 20–45% (предел силы один для всех, ×3.2 от админа был нереален)
+function rkTopK(p0, cross) { return 1 + ((cross ? 3.2 : 2.2) - 1) / (1 + p0 / 150000); }
 function rkPlayers(cross) { const n = cross ? 900 : 260, out = [], P0 = Math.max(P.bm, 5000), L0 = Math.max(P.lvl, 30);
   for (let i = 0; i < n; i++) { const h = ktHash(i * 7 + (cross ? 999 : 1)), f = Math.pow(1 - i / (n + 40), 1.7), srv = cross ? RK_SRV[h % RK_SRV.length] : EP_ME, cls = RK_CLS()[(h >>> 5) % RK_CLS().length];
-    const bm = Math.round(P0 * (cross ? 3.2 : 2.2) * f * (0.9 + (h % 20) / 100) + 800), lvl = Math.max(10, Math.min(500, Math.round(L0 * (cross ? 1.35 : 1.15) * (0.55 + 0.45 * f) + ((h >>> 3) % 7) - 3)));
+    const bm = Math.round(P0 * rkTopK(P0, cross) * f * (0.9 + (h % 20) / 100) + 800), lvl = Math.max(10, Math.min(500, Math.round(L0 * (cross ? 1.35 : 1.15) * (0.55 + 0.45 * f) + ((h >>> 3) % 7) - 3)));
     out.push({ name: rkName(i, cross ? 2 : 1), srv, cls, bm, lvl, clan: (GU_LIST[(h >>> 7) % GU_LIST.length] || {}).tag || '', ep: Math.round((cross ? 9000 : 6000) * f * (0.8 + (h % 40) / 100)), kt: Math.round(1000 + 1600 * f + (h % 60)), exo: Math.round(P0 * 0.5 * f) }); }
   const ep = P.ep || {}, k = P.kt || {}; out.push({ name: P.name, srv: EP_ME, cls: P.cls, bm: P.bm, lvl: P.lvl, clan: P.clan ? P.clan.tag : '', ep: (ep.pts || 0) + (ep.kills || 0) * 10, kt: k.pts || 1000, exo: rkExoBm(), me: true }); return out; }
 function rkExoBm() { if (typeof exoTotal !== 'function' || !P.exo) return 0; const t = exoTotal(); return Math.round((t.atk || 0) * 14 + (t.hp || 0) * 1.6 + (t.def || 0) * 11 + ((t.crit || 0) + (t.eva || 0)) * 40 + (t.critDmg || 0) * 15 + ((t.acc || 0) + (t.ten || 0)) * 6); }
