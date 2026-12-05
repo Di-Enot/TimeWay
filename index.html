@@ -1550,8 +1550,9 @@ function recalc() {
   if (typeof ykStats === 'function') { const y = ykStats(); atk = (atk + y.atk) * (1 + (y.atkP || 0) / 100); hp = (hp + y.hp) * (1 + (y.hpP || 0) / 100); def += y.def; }
   if (typeof codexStats === 'function') { const z = codexStats(); atk = (atk + z.atk) * (1 + z.atkP / 100); hp = (hp + z.hp) * (1 + z.hpP / 100); def += z.def; }
   if (typeof kadziStats === 'function') { const k = kadziStats(); atk = (atk + k.atk) * (1 + k.atkP / 100); hp = (hp + k.hp) * (1 + k.hpP / 100); def = (def + k.def) * (1 + k.defP / 100); P.crit += k.crit; P.critDmg += k.critDmg; P.eva += k.eva; }
-  const ratio = P.maxHp ? P.hp / P.maxHp : 1; P.atk = atk; P.maxHp = Math.round(hp); P.def = def; P.hp = Math.min(P.maxHp, Math.round(P.maxHp * ratio));
-  P.bm = Math.round(atk * 14 + hp * 1.6 + def * 11 + P.unlocked * 120 + (P.yokai ? 400 : 0) + (P.siki ? 250 : 0) + (P.crit + P.eva) * 40 + P.critDmg * 15);
+  const fin = v => (typeof v === 'number' && isFinite(v) ? v : 0); atk = fin(atk); hp = fin(hp) || 1; def = fin(def); P.crit = fin(P.crit); P.eva = fin(P.eva); P.critDmg = fin(P.critDmg); P.acc = fin(P.acc); P.ten = fin(P.ten);
+  const ratio = P.maxHp && isFinite(P.hp / P.maxHp) ? P.hp / P.maxHp : 1; P.atk = atk; P.maxHp = Math.round(hp); P.def = def; P.hp = Math.min(P.maxHp, Math.round(P.maxHp * ratio));
+  P.bm = Math.round(atk * 14 + hp * 1.6 + def * 11 + fin(P.unlocked) * 120 + (P.yokai ? 400 : 0) + (P.siki ? 250 : 0) + (P.crit + P.eva) * 40 + P.critDmg * 15);
 }
 function addExp(n) {
   if (P.lvl >= LVL_CAP) { P.exp = 0; return; }
@@ -10154,8 +10155,16 @@ document.addEventListener('click', e => { const t = e.target.closest('[data-sres
 </script>
 
 <script>
-/* страховка: если какой-то бонус дал не число, берём последнее нормальное значение (и пишем в консоль, какое поле) */
-{ const _r = recalc, F = ['atk', 'maxHp', 'def', 'crit', 'critDmg', 'eva', 'acc', 'ten', 'bm', 'hp']; recalc = function () { _r(); P._ok = P._ok || {}; for (const f of F) { if (typeof P[f] === 'number' && !isFinite(P[f])) { console.warn('recalc: не число в', f); P[f] = P._ok[f] != null ? P._ok[f] : (f === 'maxHp' || f === 'hp' ? 100 : 0); } else if (typeof P[f] === 'number') P._ok[f] = P[f]; } }; }
+/* страховка БМ и статов (переписано): надстройки (Допуск, пара, клан, Экзо, Зодиак, Фуда, чудо-оружие) могли дать «не число»,
+   и БМ откатывался к старому значению с 1-го уровня. Теперь:
+   1) поля P.atk/maxHp/def/hp/crit/critDmg/eva/acc/ten/bm не принимают нечисло (присваивание игнорируется, в консоли — какое поле и где);
+   2) в конце пересчёта БМ не может быть ниже «чистой» формулы по итоговым статам, а при нечисле считается заново. */
+{ const F = ['atk', 'maxHp', 'def', 'hp', 'crit', 'critDmg', 'eva', 'acc', 'ten', 'bm', 'mdef'], warned = {};
+  for (const f of F) { let v = P[f]; if (typeof v !== 'number' || !isFinite(v)) v = (f === 'maxHp' || f === 'hp') ? 100 : 0;
+    Object.defineProperty(P, f, { configurable: true, enumerable: true, get() { return v; }, set(x) { if (typeof x === 'number' && !isFinite(x)) { if (!warned[f]) { warned[f] = 1; console.warn('recalc: не число в', f, (new Error().stack || '').split('\n').slice(2, 4).join(' | ')); } return; } v = x; } }); }
+  const n = x => (typeof x === 'number' && isFinite(x) ? x : 0);
+  const canon = () => Math.round(n(P.atk) * 14 + n(P.maxHp) * 1.6 + n(P.def) * 11 + n(P.unlocked) * 120 + (P.yokai ? 400 : 0) + (P.siki ? 250 : 0) + (n(P.crit) + n(P.eva)) * 40 + n(P.critDmg) * 15 + (n(P.acc) + n(P.ten)) * 6);
+  const _r = recalc; recalc = function () { _r(); const c = canon(); if (!isFinite(P.bm) || P.bm < c) P.bm = c; }; }
 </script>
 
 <script>
