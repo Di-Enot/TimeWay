@@ -2134,7 +2134,7 @@ function renderTabs() {
 }
 function renderQuest() {
   const l = $('qlist'); const q = curQ();
-  $('qtabMain').textContent = inDungeon() ? 'Боссы' : 'Задания';
+  $('qtabMain').textContent = (inDungeon() || (() => { try { return !!OL; } catch (e) { return false; } })()) ? 'Боссы' : 'Задания';
   if (inDungeon()) return renderBossList();
   if (!q) { l.innerHTML = '<div class="qitem"><span class="t" style="color:#3ddc84">[Сюжет] Глава 2 завершена</span><br><span class="d">Доки — в следующей версии</span></div>'; return; }
   const st = qs[qi];
@@ -2493,7 +2493,7 @@ function dungeonLoot(m) {
   (P.dgLog = P.dgLog || []).unshift({ t: Date.now(), b: m.name, lvl: m.lvl, items: got.map(g => g.replace(/<[^>]+>/g, '')), dmg: m.myDmg || 0 }); P.dgLog.length = Math.min(P.dgLog.length, 30);
 }
 function renderBossList() {
-  const l = $('qlist'); if (!inDungeon()) return;
+  const l = $('qlist'); if (!inDungeon() || (typeof ptTab !== 'undefined' && ptTab)) return;
   let h = `<div style="padding:4px 8px;font-size:10.5px;color:#ffb547;border-bottom:1px solid rgba(45,226,230,.15)">Склад · 1 эт. · лимит ${DG.limit}/7</div><div class="dg-scroll" id="dgScroll">`;
   DBOSS.forEach(([n, lvl], i) => { const b = DG.bosses[i]; let st; if (!b || b.m.dead) { const t = b ? Math.max(0, Math.ceil(b.cd)) : 0; st = `<span style="color:#9aa0b8">${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}</span>`; } else if (b.m.hp < b.m.maxHp) st = `<span style="color:#ff7ac0">${Math.ceil(b.m.hp / b.m.maxHp * 100)}%</span>`; else st = '<span style="color:#3ddc84">●</span>';
     const hard = lvl > P.lvl + 4, short = n.replace(/«|»/g, '').split(' ').slice(-1)[0]; h += `<button data-db="${i}" style="display:flex;width:100%;justify-content:space-between;gap:4px;padding:2px 8px;font-size:10.5px;line-height:1.5;border-bottom:1px solid rgba(45,226,230,.08)"><span style="color:${hard ? '#ff7a7a' : '#e9ecff'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${i + 1}. ${short} · ${lvl}</span>${st}</button>`; });
@@ -4482,7 +4482,7 @@ const _applySetF = applySet; applySet = function (d, f) { const r = _applySetF(d
 // список боссов внутри: заголовок с подземельем и этажом
 const _renderBossListF = renderBossList;
 renderBossList = function () {
-  _renderBossListF(); const l = $('qlist'); if (!inDungeon() || !l) return;
+  _renderBossListF(); const l = $('qlist'); if (!inDungeon() || !l || (typeof ptTab !== 'undefined' && ptTab)) return;
   const hd = l.firstElementChild; if (hd && !hd.id) hd.innerHTML = `${DUNS[DGC.dun].short} · ${DGC.fl ? DGC.fl + 1 + ' эт.' : 'Мирный'} «${DUNS[DGC.dun].floors[DGC.fl].n}» · ${DGC.fl ? (STAM_CD[DGC.dun] ? 'выносл. ' : 'лимит ') + stam(DGC.dun).v + '/' + DUNS[DGC.dun].limit : 'без трат'}`;
   l.querySelectorAll('[data-db]').forEach(r => { const b = DG.bosses[+r.dataset.db]; if (b && !b.m.dead && b.m.buff && !r.dataset.bf) { r.dataset.bf = 1; r.style.color = '#ff5470'; r.insertAdjacentHTML('afterbegin', '⚡ '); } });
   const q = $('qMain'); if (q && q.parentNode !== l) l.prepend(q);
@@ -8475,7 +8475,7 @@ function obFocusStep() { const m = OL && OL.focus; if (!m) return; if (m.dead ||
   const d = dist(P.x, P.y, m.x, m.y); if (d < 7) { P.path = null; P.target = m; P.attackIntent = true; return; }
   if (!P.path || !P.path.length) obFocusWalk(); }
 let obScrollY = 0;
-function obBossList(l) { const o = OBS(), F = OB_FL[OL.f], lg = S.mobs.find(m => m.obl && !m.dead), an = OB_AN[obHourIdx()];
+function obBossList(l) { if (typeof ptTab !== 'undefined' && ptTab) return; const o = OBS(), F = OB_FL[OL.f], lg = S.mobs.find(m => m.obl && !m.dead), an = OB_AN[obHourIdx()];
   const row = (attr, lab, col, st) => `<button ${attr} style="display:flex;width:100%;justify-content:space-between;gap:4px;padding:2px 8px;font-size:10.5px;line-height:1.5;border-bottom:1px solid rgba(176,124,255,.1)"><span style="color:${col};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${lab}</span>${st}</button>`;
   const stOf = (m, left) => !m ? `<span style="color:#9aa0b8">${left > 0 ? Math.floor(left / 60e3) + ':' + String(Math.floor(left / 1000) % 60).padStart(2, '0') : '…'}</span>` : m.hp < m.maxHp * 0.995 ? `<span style="color:#ff7ac0">${Math.ceil(m.hp / m.maxHp * 100)}%</span>` : '<span style="color:#3ddc84">●</span>';
   let h = `<div style="padding:4px 8px;font-size:10.5px;color:#d7b8ff;border-bottom:1px solid rgba(176,124,255,.25)">天宫 Обсерватория · Р${F.r} · сундуки ${o.chests}/${OB_CHESTS} · мобы ${o.dqDone ? '✓' : o.dq + '/' + OB_DQ}</div><div class="dg-scroll" id="obScroll">`;
@@ -10402,6 +10402,17 @@ function heroWorld(c) {
 }
 { const _ba2 = basicAttack; basicAttack = function (m) { const had = P.aCd > 0; _ba2(m); if (!had) P.hrAnim = { k: 'basic', t0: S.time, dur: Math.min(0.5, Math.max(0.28, (CLS[P.cls].aint || 0.8) * 0.6)) }; }; }
 { const _cs = castSkill; castSkill = function (slot, aim) { const r = _cs(slot, aim); if (r) P.hrAnim = { k: 'skill', slot: P.slots[slot] != null ? P.slots[slot] : slot, t0: S.time, dur: hrGestOf(hrKey(P.cls, (P.gear.weapon && P.gear.weapon.sub != null) ? P.gear.weapon.sub : (P.sub || 0)), P.slots[slot] != null ? P.slots[slot] : slot) === 'ult' ? 1.1 : 0.65 }; return r; }; }
+</script>
+
+<script>
+/* тап по игроку-союзнику в мире (Обсерватория, Война Эпох) открывает то же окно игрока, что в друзьях и чате */
+{ let dn = null; cv.addEventListener('pointerdown', e => { dn = { x: e.clientX, y: e.clientY }; }, true);
+  cv.addEventListener('pointerup', e => { if (!dn || Math.hypot(e.clientX - dn.x, e.clientY - dn.y) > 8 || P.dead || S.dialog) return; dn = null;
+    const r = cv.getBoundingClientRect(), X = e.clientX - r.left, Y = e.clientY - r.top, L = [];
+    try { if (OL && OL.units) L.push(...OL.units); } catch (er) {} try { if (EL && EL.units) L.push(...EL.units); } catch (er) {}
+    let best = null, bd = 34;
+    for (const u of L) { if (u.side !== 'A' || u.dead || u.hp <= 0 || !u.name) continue; const pp = proj(u.x, u.y, 0.8), d = Math.hypot(pp[0] - X, pp[1] - Y); if (d < bd) { bd = d; best = u; } }
+    if (!best) return; e.stopImmediatePropagation(); const nm = best.name.includes(' · ') ? best.name.split(' · ').pop() : best.name; playerPop(nm); }, true); }
 </script>
 </body>
 </html>
