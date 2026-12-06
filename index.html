@@ -1845,7 +1845,7 @@ function autoUpdate(dt) {
   if (tgt) {
     P.target = tgt; P.attackIntent = true;
     const elite = tgt.d.boss || tgt.d.elite;
-    if (P.yokai && P.autoUse[3] && P.ult >= 1 && (elite || tgt.shield) && dist(tgt.x, tgt.y, P.x, P.y) < 8) castUlt();
+    /* ульта Ёкая — только вручную (решение Димы 07.12) */
     for (let s = 0; s < 3; s++) { const sid = P.slots[s]; if (P.autoUse[s] && sid < P.unlocked && P.sk[sid] <= 0 && dist(tgt.x, tgt.y, P.x, P.y) < Math.max(playerRange(), 2.6) + 0.4) { if (castSkill(s)) break; } }
     return;
   }
@@ -2985,7 +2985,7 @@ function renderKata() {
   h += `<div class="kt-bottom"><div class="kt-h" style="margin-top:12px">Панель боя</div><p class="hk-note" style="margin:0 0 6px">Выбери умение слева и нажми на слот. Галочка — использовать в АВТО.</p><div class="kt-panel">`;
   for (let s = 0; s < 3; s++) { const sid = P.slots[s];
     h += `<div class="kt-ps"><div class="kt-pc" data-ps="${s}" style="border-color:${c.color}">${sid + 1}</div><span>${c.sk[sid]}</span><button class="kt-ck ${P.autoUse[s] ? 'on' : ''}" data-au="${s}">${P.autoUse[s] ? '✓' : ''}</button></div>`; }
-  h += `<div class="kt-ps"><div class="kt-pc yk" style="border-color:${yk ? yk.c : '#4a4f6a'};color:${yk ? yk.c : '#4a4f6a'}">${yk ? yk.g : '妖'}</div><span>${yk ? 'Демон: ' + yk.n : 'Демон спит'}</span><button class="kt-ck ${P.autoUse[3] ? 'on' : ''}" data-au="3">${P.autoUse[3] ? '✓' : ''}</button></div></div></div>`;
+  h += `<div class="kt-ps"><div class="kt-pc yk" style="border-color:${yk ? yk.c : '#4a4f6a'};color:${yk ? yk.c : '#4a4f6a'}">${yk ? yk.g : '妖'}</div><span>${yk ? 'Демон: ' + yk.n : 'Демон спит'}</span><span style="font-size:10px;color:#8a90a8">вручную</span></div></div></div>`;
   openPanel('武 Умения', h); bindKataTabs();
   const B = $('panelBody');
   B.querySelectorAll('[data-kt]').forEach(b => b.onclick = () => { ktSel = +b.dataset.kt; ktSock = -1; renderKata(); });
