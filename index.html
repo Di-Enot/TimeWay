@@ -3176,7 +3176,7 @@ function markMob(m) { const p = proj(m.x, m.y, 0.05); ctx.strokeStyle = '#ff3ea5
   const m = document.createElement('div'); m.id = 'profMenu'; m.className = 'hidden'; $('hud').appendChild(m);
   function fill() { m.innerHTML = `<div class="pm-h"><div class="pm-ava" style="border-color:${CLS[P.cls].color};color:${CLS[P.cls].color}">${P.name[0].toUpperCase()}</div><div><b>${P.name}</b><br><span>${CLS[P.cls].name} · ${P.gender === 'f' ? '♀' : '♂'} · ${P.lvl} ур.</span><br><span style="color:#ffb547">БМ ${P.bm.toLocaleString('ru-RU')}</span></div></div>
     <button class="pm-b" id="pmSet">⚙ Настройки</button><button class="pm-b warn" id="pmExit">⏏ Выход в меню игры</button>`;
-    $('pmSet').onclick = () => { m.classList.add('hidden'); openPanel('⚙ Настройки', `<div class="kt-h">Сохранение</div><p class="hk-note">Игра сама сохраняется каждые 15 секунд, после заданий и при сворачивании.</p><div class="hk-act"><button class="btnN gold" id="svNow">Сохранить сейчас</button><button class="btnN" id="svWipe" style="border-color:#ff5470;color:#ff7a8f">Удалить сохранение</button></div><div class="kt-h" style="margin-top:12px">Отображение</div><div class="hk-act"><button class="btnN" id="wwHide">${typeof SM === 'function' && SM().wh ? 'Показать чудо-оружие' : 'Скрыть чудо-оружие'}</button></div><div class="kt-h" style="margin-top:12px">Скоро</div>${['Звук и музыка', 'Графика и FPS', 'Управление: джойстик и прицел', 'Уведомления', 'Аккаунт и сервер', 'Язык'].map(t => `<div class="skrow" style="opacity:.6"><div class="ic">⚙</div><div class="tx"><b>${t}</b><br><span style="color:#9aa0b8">скоро</span></div></div>`).join('')}`); $('svNow').onclick = () => saveGame(); $('wwHide').onclick = () => { const q = SM(); q.wh = !q.wh; $('wwHide').textContent = q.wh ? 'Показать чудо-оружие' : 'Скрыть чудо-оружие'; }; let w = false; $('svWipe').onclick = () => { if (!w) { w = true; $('svWipe').textContent = 'Точно удалить?'; return; } wipeSave(); toast('Сохранение удалено. До выхода в меню игра не сохраняется.', 3); S.noSave = true; }; };
+    $('pmSet').onclick = () => { m.classList.add('hidden'); openPanel('⚙ Настройки', `<div class="kt-h">Сохранение</div><p class="hk-note">Игра сама сохраняется каждые 15 секунд, после заданий и при сворачивании.</p><div class="hk-act"><button class="btnN gold" id="svNow">Сохранить сейчас</button><button class="btnN" id="svWipe" style="border-color:#ff5470;color:#ff7a8f">Удалить сохранение</button></div><div class="kt-h" style="margin-top:12px">Отображение</div><div class="hk-act"><button class="btnN" id="wwHide">${typeof SM === 'function' && SM().wh ? 'Показать чудо-оружие' : 'Скрыть чудо-оружие'}</button></div><div class="kt-h" style="margin-top:12px">Звук</div><div class="hk-act"><button class="btnN" id="sndSfx">${window.SFX ? SFX.label('sfx') : ''}</button><button class="btnN" id="sndMus">${window.SFX ? SFX.label('mus') : ''}</button></div><div style="padding:6px 2px;font-size:11px;color:#9aa0b8">Громкость <input type="range" id="sndVol" min="0" max="100" value="${window.SFX ? Math.round(SFX.cfg.vol * 100) : 70}" style="width:60%;vertical-align:middle"></div><div class="kt-h" style="margin-top:12px">Скоро</div>${['Графика и FPS', 'Управление: джойстик и прицел', 'Уведомления', 'Аккаунт и сервер', 'Язык'].map(t => `<div class="skrow" style="opacity:.6"><div class="ic">⚙</div><div class="tx"><b>${t}</b><br><span style="color:#9aa0b8">скоро</span></div></div>`).join('')}`); $('svNow').onclick = () => saveGame(); if (window.SFX) SFX.bind(); $('wwHide').onclick = () => { const q = SM(); q.wh = !q.wh; $('wwHide').textContent = q.wh ? 'Показать чудо-оружие' : 'Скрыть чудо-оружие'; }; let w = false; $('svWipe').onclick = () => { if (!w) { w = true; $('svWipe').textContent = 'Точно удалить?'; return; } wipeSave(); toast('Сохранение удалено. До выхода в меню игра не сохраняется.', 3); S.noSave = true; }; };
     $('pmExit').onclick = () => { m.classList.add('hidden'); openPanel('Выход в меню', '<p>Выйти на экран выбора персонажа?</p><p class="hk-note">Прогресс сохранится — на старте нажми «Продолжить».</p><div class="hk-act"><button class="btnN gold" id="pmYes">Выйти</button><button class="btnN" id="pmNo">Остаться</button></div>'); $('pmYes').onclick = () => { saveGame(true); location.reload(); }; $('pmNo').onclick = closePanel; };
   }
   $('profile').addEventListener('click', e => { e.stopPropagation(); if (!S.started) return; fill(); m.classList.toggle('hidden'); });
@@ -10574,8 +10574,200 @@ const _dfx = drawFx; drawFx = function () { _dfx(); if (!S.started) return;
     if (m.slowT > 0) { const s = G(m.x, m.y, 0.03); ctx.save(); ctx.translate(s[0], s[1]); ctx.scale(1, cam.k); ctx.globalAlpha = 0.5; ctx.strokeStyle = '#8fe8ff'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(0, 0, (m.d && m.d.r || 0.5) * cam.s * 1.1, 0, TAU); ctx.stroke(); ctx.restore(); } }
   if (V.fl > 0.01) { ctx.globalAlpha = Math.min(0.55, V.fl); ctx.fillStyle = V.flc; ctx.fillRect(0, 0, W, H); }
   ctx.restore(); };
-Object.assign(VFX, { SH, SIG, spk, shake, flash });
+Object.assign(VFX, { SH, SIG, spk, shake, flash, vp, vRing, vDome, vPillar, vFlashSpr, vCircle, vBeam, vDisc, fx, G, rr });
 }
+</script>
+<script>
+/* ============ РЕАКЦИИ ГЕРОЯ: урон, уклон, смерть, подъём, победа ============ */
+{
+const V = VFX; P.hrReact = null;
+const set = (k, dur, o) => { P.hrReact = Object.assign({ k, t0: S.time, dur }, o || {}); };
+const ease = t => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 2.2);
+// ---- триггеры
+{ const _h = hurtPlayer; hurtPlayer = function (dmg, src) { if (P.dead || P.inv > 0) return _h.apply(this, arguments);
+    const hp0 = P.hp, tl = S.texts.length; const r = _h.apply(this, arguments);
+    try { if (P.dead) return r; const dealt = hp0 - P.hp, sd = src && src.x != null ? Math.sign(proj(P.x, P.y)[0] - proj(src.x, src.y)[0]) || 1 : (Math.random() < .5 ? -1 : 1), tx = S.texts.slice(tl).map(t => String(t.t).toLowerCase()).join('|');
+      if (dealt > 0) { const big = dealt > P.maxHp * 0.18; set('hurt', big ? 0.42 : 0.26, { sd, big }); const st = { fl: 'blood', c: '#ff5a7a', c2: '#ffd0d8' }; V.spk(P.x, P.y, 0.9, big ? 14 : 6, big ? 6 : 4, st); if (big) { V.shake(5, 0.05); V.flash(0.14, '#ff3355'); } else V.shake(1.5); if (window.SFX) SFX.play(big ? 'hurtBig' : 'hurt'); }
+      else if (tx.includes('уклон')) { set('dodge', 0.38, { sd: Math.random() < 0.5 ? -1 : 1 }); V.vRing(P.x, P.y, 1.2, { c: '#9ff7f9', c2: '#fff' }, 0.35, 0.8); V.spk(P.x, P.y, 0.8, 6, 3, { fl: 'spark', c: '#9ff7f9', c2: '#fff' }); if (window.SFX) SFX.play('dodge'); }
+      else if (tx.includes('щит')) { V.vDome(P.x, P.y, 1.2, { c: '#9ff7f9', c2: '#fff' }, 0.4, true); if (window.SFX) SFX.play('shield'); } } catch (e) {} return r; }; }
+{ const _d = die; die = function () { _d.apply(this, arguments); try { set('die', 99, { sd: Math.random() < .5 ? -1 : 1 }); const st = { fl: 'void', c: '#bfc6e8', c2: '#ffffff' }; V.spk(P.x, P.y, 0.8, 22, 4, st); V.vRing(P.x, P.y, 2, st, 0.7, 1.2); V.shake(8, 0.1); V.flash(0.22, '#8890b8'); for (let i = 0; i < 6; i++) V.vp(P.x + V.rr(-.3, .3), P.y + V.rr(-.3, .3), 0.8, 0, 0, V.rr(1, 2.2), 1.4, 0.1, '#e4e8ff', { g: -0.3 }); if (window.SFX) SFX.play('die'); } catch (e) {} }; }
+{ const _k = killMob; killMob = function (m) { const was = m && m.dead; _k.apply(this, arguments); try { if (m && !was && !P.dead && (m.d.boss || m.dboss || m.golem)) win(true); } catch (e) {} }; }
+function win(big) { if (P.dead) return; set('win', big ? 1.3 : 0.7, { big }); const st = { fl: 'ember', c: '#ffd36a', c2: '#fff6cf' }; V.spk(P.x, P.y, 0.5, big ? 36 : 16, big ? 7 : 5, st); V.vRing(P.x, P.y, big ? 3.2 : 2, st, 0.7, 1.4); V.vp(P.x, P.y, 2, 0, 0, 1.4, 1.4, 0.7, '#ffd36a', { k: 'glyph', ch: big ? '勝' : '升', g: -0.2 }); if (big) V.flash(0.18, '#ffd36a'); if (window.SFX) SFX.play(big ? 'win' : 'level'); }
+let lastLvl = null; { const _u = update; update = function (dt) { _u.apply(this, arguments); if (S.started && P.lvl != null) { if (lastLvl != null && P.lvl > lastLvl) win(false); lastLvl = P.lvl; } const R = P.hrReact; if (R && R.k === 'die' && !P.dead) { P.hrReact = { k: 'rise', t0: S.time, dur: 0.5, sd: R.sd }; } else if (R && R.k !== 'die' && S.time - R.t0 > R.dur) P.hrReact = null; }; }
+// ---- отрисовка: трансформ вокруг ног героя
+{ const _hw = heroWorld; heroWorld = function (c) { const R = P.hrReact; if (!R || P.invisT > 0 && false) return _hw(c);
+    const p = (S.time - R.t0) / R.dur, b = proj(P.x, P.y, 0), a0 = ctx.globalAlpha; let rot = 0, ox = 0, oy = 0, al = 1, ghosts = 0;
+    if (R.k === 'hurt') { const e = Math.sin(Math.min(1, p) * Math.PI); rot = 0.16 * e * R.sd; ox = 7 * e * R.sd * (R.big ? 1.6 : 1); }
+    else if (R.k === 'dodge') { const e = Math.sin(Math.min(1, p) * Math.PI); ox = 46 * e * R.sd; rot = 0.12 * e * R.sd; ghosts = 3; }
+    else if (R.k === 'die') { const e = ease(p * 99 / 0.55); rot = 1.45 * e * R.sd; oy = 6 * e; al = 1 - 0.25 * e; ox = 10 * e * R.sd; }
+    else if (R.k === 'rise') { const e = 1 - ease(p); rot = 1.45 * e * R.sd; oy = 6 * e; }
+    else if (R.k === 'win') { const n = R.big ? 2 : 1, e = Math.abs(Math.sin(Math.min(1, p) * Math.PI * n)); oy = -22 * e * (R.big ? 1.2 : 1); }
+    const draw = (dx, a) => { ctx.save(); ctx.translate(b[0] + dx, b[1] + oy); ctx.rotate(rot); ctx.translate(-b[0], -b[1]); ctx.globalAlpha = a0 * a; _hw(c); ctx.restore(); };
+    for (let i = ghosts; i >= 1; i--) draw(ox * (i / (ghosts + 1)) * 0.7 - ox * 0 , 0.22);
+    draw(ox, al);
+    if (R.k === 'hurt') { const e = Math.sin(Math.min(1, p) * Math.PI), q = proj(P.x, P.y, 0.9); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.45 * e; ctx.fillStyle = '#ff2a4a'; ctx.beginPath(); ctx.ellipse(q[0] + ox, q[1], cam.s * 0.38, cam.s * 0.7, 0, 0, 6.3); ctx.fill(); ctx.restore(); }
+    if (R.k === 'win') { const e = Math.sin(Math.min(1, p) * Math.PI), q = proj(P.x, P.y, 0.9); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.3 * e; ctx.fillStyle = '#ffd36a'; ctx.beginPath(); ctx.ellipse(q[0], q[1], cam.s * 0.5, cam.s * 0.85, 0, 0, 6.3); ctx.fill(); ctx.restore(); } }; }
+}
+</script>
+<script>
+/* ============ ТЕЛЕГРАФЫ И АТАКИ БОССОВ/МОБОВ: предупреждения, замах, удар, фазы ============ */
+{
+const V = VFX, rr = V.rr, G = V.G, TAUu = Math.PI * 2;
+const COLS = { circle: [255, 50, 70], line: [255, 50, 130], cone: [255, 140, 40] };
+// ---- красивая зона предупреждения
+drawTele = function (t) {
+  const prog = Math.min(1, t.t / t.dur), urg = t.dur - t.t < 0.3, pulse = 0.5 + 0.5 * Math.sin(S.time * (urg ? 32 : 10)), c = COLS[t.shape] || COLS.circle, rg = a => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+  ctx.save(); ctx.lineCap = 'round';
+  const dash = () => { ctx.setLineDash([9, 7]); ctx.lineDashOffset = -S.time * 45; };
+  if (t.shape === 'circle') { const p = G(t.x, t.y, 0.03), R = t.r * cam.s; ctx.translate(p[0], p[1]); ctx.scale(1, cam.k);
+    ctx.fillStyle = rg(0.1 + 0.1 * pulse); ctx.beginPath(); ctx.arc(0, 0, R, 0, TAUu); ctx.fill();
+    const g = ctx.createRadialGradient(0, 0, 0, 0, 0, Math.max(1, R * prog)); g.addColorStop(0, rg(0.05)); g.addColorStop(1, rg(0.5)); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, Math.max(1, R * prog), 0, TAUu); ctx.fill();
+    dash(); ctx.strokeStyle = rg(0.95); ctx.lineWidth = 2.6; ctx.beginPath(); ctx.arc(0, 0, R, 0, TAUu); ctx.stroke(); ctx.setLineDash([]); ctx.strokeStyle = rg(0.7); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(0, 0, R * prog, 0, TAUu); ctx.stroke();
+    for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + S.time; ctx.beginPath(); ctx.moveTo(Math.cos(a) * R * 0.88, Math.sin(a) * R * 0.88); ctx.lineTo(Math.cos(a) * R * 1.08, Math.sin(a) * R * 1.08); ctx.stroke(); } }
+  else { const ca = Math.cos(t.a), sa = Math.sin(t.a); let pts;
+    if (t.shape === 'line') { const w = t.w / 2, px = -sa * w, py = ca * w; pts = [[t.x + px, t.y + py], [t.x + ca * t.len + px, t.y + sa * t.len + py], [t.x + ca * t.len - px, t.y + sa * t.len - py], [t.x - px, t.y - py]].map(([x, y]) => G(x, y, 0.03)); }
+    else { pts = [G(t.x, t.y, 0.03)]; for (let i = 0; i <= 14; i++) { const a = t.a - t.ang / 2 + t.ang * i / 14; pts.push(G(t.x + Math.cos(a) * t.len, t.y + Math.sin(a) * t.len, 0.03)); } }
+    const path = P_ => { ctx.beginPath(); P_.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.closePath(); };
+    ctx.fillStyle = rg(0.1 + 0.1 * pulse); path(pts); ctx.fill();
+    let pp; if (t.shape === 'line') { const w = t.w / 2, px = -sa * w, py = ca * w, L = t.len * prog; pp = [[t.x + px, t.y + py], [t.x + ca * L + px, t.y + sa * L + py], [t.x + ca * L - px, t.y + sa * L - py], [t.x - px, t.y - py]].map(([x, y]) => G(x, y, 0.03)); }
+    else { const L = t.len * prog; pp = [G(t.x, t.y, 0.03)]; for (let i = 0; i <= 14; i++) { const a = t.a - t.ang / 2 + t.ang * i / 14; pp.push(G(t.x + Math.cos(a) * L, t.y + Math.sin(a) * L, 0.03)); } }
+    ctx.fillStyle = rg(0.38); path(pp); ctx.fill();
+    dash(); ctx.strokeStyle = rg(0.95); ctx.lineWidth = 2.4; path(pts); ctx.stroke(); ctx.setLineDash([]);
+    if (t.shape === 'line') { ctx.strokeStyle = rg(0.8); ctx.lineWidth = 2.2; const n = Math.max(2, Math.floor(t.len / 1.2)); for (let i = 0; i < n; i++) { const u = ((i + (S.time * 1.6) % 1) / n) * t.len, w = t.w * 0.28; const q0 = G(t.x + ca * (u - 0.35) - sa * w, t.y + sa * (u - 0.35) + ca * w, 0.04), q1 = G(t.x + ca * u, t.y + sa * u, 0.04), q2 = G(t.x + ca * (u - 0.35) + sa * w, t.y + sa * (u - 0.35) - ca * w, 0.04); ctx.beginPath(); ctx.moveTo(q0[0], q0[1]); ctx.lineTo(q1[0], q1[1]); ctx.lineTo(q2[0], q2[1]); ctx.stroke(); } }
+    const ic = G(t.x, t.y, 2.4 + 0.12 * pulse); ctx.setTransform(ctx.getTransform()); ctx.fillStyle = rg(0.95); ctx.font = `800 ${Math.round(cam.s * 0.55)}px 'Russo One', sans-serif`; ctx.textAlign = 'center'; ctx.shadowColor = rg(1); ctx.shadowBlur = 8; ctx.fillText('!', ic[0], ic[1]); }
+  ctx.restore(); };
+// ---- замах: частицы, сходящиеся к источнику / поднимающиеся из зоны
+function windup(t) { const st = { c: '#ff3e5e', c2: '#ffd0d8' }; if (window.SFX) SFX.play('tele');
+  V.fx({ life: t.dur, upd(dt, f) { const prog = f.t / f.life, n = Math.random() < 0.9 * V.q * (0.4 + prog); if (!n) return;
+    if (t.shape === 'circle') { const a = rr(0, TAUu), q = Math.sqrt(Math.random()) * t.r; V.vp(t.x + Math.cos(a) * q, t.y + Math.sin(a) * q, 0.05, 0, 0, rr(1.5, 3.5) * (0.6 + prog), 0.5, 0.06, Math.random() < .5 ? st.c : st.c2, { g: -.4 }); }
+    else { const a = rr(0, TAUu), r = rr(1.2, 2.4); V.vp(t.x + Math.cos(a) * r, t.y + Math.sin(a) * r, rr(.5, 1.4), -Math.cos(a) * r * 2.6, -Math.sin(a) * r * 2.6, 0, 0.5, 0.07, Math.random() < .5 ? st.c : st.c2); } } }); }
+{ const _t = tele; tele = function (t) { _t.apply(this, arguments); try { windup(t); } catch (e) {} }; }
+// ---- момент удара
+function fireFx(t) { const st = { fl: 'spark', c: '#ff3e5e', c2: '#ffd0d8' }, hit = inTele(t, P.x, P.y), sh = hit && t.dmg ? 6 : 2.5;
+  if (t.shape === 'circle') { V.vRing(t.x, t.y, t.r, st, 0.5, 1.6); V.vDisc(t.x, t.y, t.r, st, 0.4, 0.6); V.spk(t.x, t.y, 0.4, 18, t.r * 2.4, st); V.vFlashSpr(t.x, t.y, 0.6, st, t.r * 0.5, 0.18); }
+  else if (t.shape === 'cone') { for (let i = 0; i < 7; i++) { const a = t.a - t.ang / 2 + t.ang * i / 6; V.vBeam(t.x, t.y, 0.9, t.x + Math.cos(a) * t.len, t.y + Math.sin(a) * t.len, 0.5, st, 0.22, 0.9); } V.spk(t.x + Math.cos(t.a) * t.len * 0.6, t.y + Math.sin(t.a) * t.len * 0.6, 0.6, 16, 6, st); V.vFlashSpr(t.x + Math.cos(t.a), t.y + Math.sin(t.a), 0.9, st, 0.9, 0.16); }
+  else if (t.shape === 'line') { if (t.dmg) { V.vBeam(t.x, t.y, 0.9, t.x + Math.cos(t.a) * t.len, t.y + Math.sin(t.a) * t.len, 0.9, st, 0.35, 1.8); V.vFlashSpr(t.x + Math.cos(t.a) * 0.8, t.y + Math.sin(t.a) * 0.8, 0.9, st, 0.8, 0.16); for (let i = 0; i < 8; i++) { const u = rr(0, t.len); V.spk(t.x + Math.cos(t.a) * u, t.y + Math.sin(t.a) * u, 0.8, 1, 3, st); } } else { V.vRing(t.x, t.y, 1.6, st, 0.35, 1); V.spk(t.x, t.y, 0.6, 12, 5, st); } }
+  V.shake(sh, hit && t.dmg ? 0.05 : 0); if (window.SFX) SFX.play(hit && t.dmg ? 'boomHit' : 'boom'); }
+// ---- фазы, подмога, рывок, статус боссов
+{ const _b = bossUpdate; bossUpdate = function (m) { const ph = m.phase, sm = m.summoned; const r = _b.apply(this, arguments);
+    try { if (ph != null && m.phase > ph) { const st = { fl: 'ember', c: '#ff3e5e', c2: '#ffd0d8' }; V.vPillar(m.x, m.y, 1.3, 9, st, 0.7); V.vRing(m.x, m.y, 5, st, 0.8, 2); V.spk(m.x, m.y, 0.8, 34, 8, st); V.shake(11, 0.1); V.flash(0.3, '#ff3e5e'); if (window.SFX) SFX.play('phase'); }
+      if (m.summoned > sm) { const st = { c: '#b07cff', c2: '#efe3ff' }; for (let i = 0; i < 4; i++) { const a = i / 4 * TAU, x = m.x + Math.cos(a) * 2.5, y = m.y + Math.sin(a) * 2.5; V.vRing(x, y, 1.2, st, 0.5, 1); V.spk(x, y, 0.3, 8, 3, { fl: 'spark', c: '#b07cff', c2: '#fff' }); } if (window.SFX) SFX.play('summon'); } } catch (e) {} return r; }; }
+let tk = 0, lastN = 0;
+{ const _u = update; update = function (dt) { const before = S.teles.slice(); _u.apply(this, arguments); if (!S.started) return;
+    try { for (const t of before) if (t.done) fireFx(t);
+      for (const m of S.mobs) { if (m.dead || dist(m.x, m.y, P.x, P.y) > 14) continue; const big = m.d && (m.d.boss || m.d.elite || m.dboss);
+        if (m.act === 'charge' || m.act === 'lunge') { const st = { c: '#ff3ea5', c2: '#ffd0ee' }; V.vp(m.x, m.y, rr(.2, 1.2), 0, 0, 0, 0.4, rr(.12, .22), Math.random() < .5 ? st.c : st.c2, { dr: 2 }); if (Math.random() < 0.5 * V.q) V.vp(m.x, m.y, 0.1, rr(-1, 1), rr(-1, 1), rr(.5, 2), 0.5, 0.2, '#3a3350', { k: 'smoke' }); } }
+      tk += dt; if (tk > 0.1) { tk = 0;
+        for (const m of S.mobs) { if (m.dead || dist(m.x, m.y, P.x, P.y) > 14) continue; const h = (m.d && m.d.r || 0.5) * 1.3 + 0.4;
+          if (m.d && m.d.boss) { if (m.cool > 0) V.vp(m.x + rr(-.5, .5), m.y + rr(-.5, .5), h, 0, 0, rr(1, 2.4), 0.8, rr(.15, .28), '#9ff7f9', { k: 'smoke' }); else if (m.phase === 3) V.vp(m.x + rr(-.5, .5), m.y + rr(-.5, .5), rr(.2, h), 0, 0, rr(1, 3), 0.7, 0.09, Math.random() < .5 ? '#ff3e5e' : '#ffb547', { g: -.8 }); else if (m.phase === 2 && Math.random() < .4) V.vp(m.x + rr(-.5, .5), m.y + rr(-.5, .5), rr(.2, h), 0, 0, rr(.5, 1.5), 0.6, 0.07, '#ffb547', { g: -.5 }); }
+          if (m.d && m.d.shielded && m.shield) V.vp(m.x + rr(-.5, .5), m.y + rr(-.5, .5), rr(.2, h), 0, 0, rr(.3, 1), 0.5, 0.06, '#2de2e6'); }
+        for (const hz of S.hazards || []) if (dist(hz.x, hz.y, P.x, P.y) < 14) { const a = rr(0, TAUu), q = Math.sqrt(Math.random()) * hz.r; V.vp(hz.x + Math.cos(a) * q, hz.y + Math.sin(a) * q, 0.05, 0, 0, rr(.8, 2.2), 0.6, 0.06, Math.random() < .5 ? '#9dff5a' : '#d8ff9a', { g: -.4 }); }
+        // снаряды мобов: след и вспышка выстрела
+        const pr = (S.projs || []).filter(p => p.from === 'mob'); for (const p of pr) V.vp(p.x, p.y, p.z || 0.8, 0, 0, 0, 0.3, 0.1, p.col || '#ff5a7a', { dr: 2 }); if (pr.length > lastN) { const p = pr[pr.length - 1]; V.vFlashSpr(p.x, p.y, p.z || 0.8, { c2: p.col || '#ff5a7a' }, 0.4, 0.1); } lastN = pr.length; } } catch (e) { console.warn('vfx tele', e.message); } }; }
+}
+</script>
+<script>
+/* ============ ЗВУК: синтез WebAudio (без файлов) — эффекты, интерфейс, музыка ============ */
+const SFX = (() => {
+  const LS = 'tw_snd', cfg = { sfx: 1, mus: 1, vol: 0.7 }; try { Object.assign(cfg, JSON.parse(localStorage.getItem(LS) || '{}')); } catch (e) {}
+  let ac = null, master, gS, gM, nb, started = false; const last = {};
+  const save = () => { try { localStorage.setItem(LS, JSON.stringify(cfg)); } catch (e) {} };
+  function init() { if (ac) return ac; const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; try { ac = new C(); } catch (e) { return null; }
+    master = ac.createGain(); master.gain.value = cfg.vol; const cp = ac.createDynamicsCompressor(); master.connect(cp); cp.connect(ac.destination);
+    gS = ac.createGain(); gS.gain.value = cfg.sfx ? 1 : 0; gS.connect(master); gM = ac.createGain(); gM.gain.value = cfg.mus ? 0.55 : 0; gM.connect(master);
+    nb = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return ac; }
+  function unlock() { const a = init(); if (!a) return; if (a.state !== 'running') a.resume(); if (!started) { started = true; music.start(); } }
+  ['pointerdown', 'touchstart', 'keydown'].forEach(ev => document.addEventListener(ev, unlock, { passive: true }));
+  document.addEventListener('visibilitychange', () => { if (!ac) return; if (document.hidden) ac.suspend(); else ac.resume(); });
+  // ---- примитивы
+  function tone(f, d, o = {}) { if (!ac) return; const t = ac.currentTime + (o.delay || 0), os = ac.createOscillator(), g = ac.createGain(); os.type = o.type || 'sine'; os.frequency.setValueAtTime(f, t); if (o.slide) os.frequency.exponentialRampToValueAtTime(Math.max(20, f + o.slide), t + d);
+    const v = o.v == null ? 0.2 : o.v, a = o.a || 0.004; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + d); os.connect(g); g.connect(o.out || gS); os.start(t); os.stop(t + d + 0.05); }
+  function noise(d, o = {}) { if (!ac) return; const t = ac.currentTime + (o.delay || 0), s = ac.createBufferSource(), fl = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = nb; s.loop = true; s.playbackRate.value = 0.8 + Math.random() * 0.4; fl.type = o.type || 'lowpass'; fl.frequency.setValueAtTime(o.f || 2000, t); if (o.f2) fl.frequency.exponentialRampToValueAtTime(Math.max(30, o.f2), t + d); fl.Q.value = o.q || 1;
+    const v = o.v == null ? 0.2 : o.v; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + (o.a || 0.004)); g.gain.exponentialRampToValueAtTime(0.0001, t + d); s.connect(fl); fl.connect(g); g.connect(o.out || gS); s.start(t); s.stop(t + d + 0.05); }
+  const arp = (notes, step, o = {}) => notes.forEach((f, i) => tone(f, o.d || 0.25, { type: o.type || 'triangle', v: o.v || 0.16, delay: i * step })), boomA = (v = 1, d = 0.35) => { tone(95, d, { slide: -55, v: 0.5 * v, type: 'sine' }); noise(d, { f: 1600, f2: 140, v: 0.35 * v }); };
+  // ---- рецепты звуков
+  const R = {
+    hit: () => { noise(0.08, { f: 1800, f2: 300, v: 0.22 }); tone(130, 0.09, { slide: -60, v: 0.26, type: 'triangle' }); },
+    crit: () => { R.hit(); tone(880, 0.14, { type: 'square', v: 0.07 }); noise(0.1, { type: 'highpass', f: 6000, v: 0.12 }); },
+    swing: () => { noise(0.16, { type: 'bandpass', f: 700, f2: 2600, q: 1.5, v: 0.16 }); },
+    shot: () => { noise(0.07, { type: 'highpass', f: 3000, v: 0.16 }); tone(190, 0.11, { slide: -110, type: 'sawtooth', v: 0.13 }); },
+    hurt: () => { tone(210, 0.16, { slide: -130, type: 'sawtooth', v: 0.18 }); noise(0.12, { f: 900, f2: 200, v: 0.18 }); },
+    hurtBig: () => { R.hurt(); boomA(0.8, 0.4); },
+    dodge: () => noise(0.26, { type: 'bandpass', f: 400, f2: 3200, q: 2, v: 0.17 }),
+    shield: () => { tone(1250, 0.3, { v: 0.1 }); tone(1870, 0.3, { v: 0.07, delay: 0.03 }); },
+    die: () => { tone(420, 0.9, { slide: -340, type: 'sawtooth', v: 0.22 }); noise(0.8, { f: 1300, f2: 90, v: 0.22 }); },
+    win: () => { arp([523, 659, 784, 1047, 1319], 0.11, { d: 0.5, v: 0.17 }); tone(2093, 0.6, { v: 0.05, delay: 0.5 }); },
+    level: () => arp([392, 523, 659, 784, 1047], 0.08, { d: 0.35, v: 0.15 }),
+    tele: () => { tone(660, 0.12, { type: 'square', v: 0.08 }); tone(880, 0.12, { type: 'square', v: 0.08, delay: 0.16 }); },
+    boom: () => boomA(0.8), boomHit: () => { boomA(1.1, 0.45); tone(58, 0.6, { v: 0.4 }); },
+    phase: () => { tone(55, 1.3, { type: 'sawtooth', v: 0.3, slide: 25 }); tone(110, 1.1, { type: 'square', v: 0.07, slide: -30 }); noise(1.2, { f: 700, f2: 120, v: 0.25 }); },
+    summon: () => { tone(300, 0.35, { slide: 700, type: 'square', v: 0.09 }); noise(0.3, { type: 'bandpass', f: 800, f2: 2500, v: 0.1 }); },
+    kill: () => tone(520, 0.09, { slide: -220, type: 'triangle', v: 0.1 }),
+    bossDie: () => { boomA(1.2, 0.7); arp([523, 392, 330, 262, 196], 0.14, { d: 0.5, v: 0.15, type: 'sawtooth' }); },
+    click: () => tone(1500, 0.035, { type: 'square', v: 0.04 }),
+    coin: () => { tone(1568, 0.07, { type: 'square', v: 0.05 }); tone(2093, 0.12, { type: 'square', v: 0.05, delay: 0.06 }); },
+    loot: () => arp([880, 1320, 1760], 0.07, { d: 0.2, v: 0.1 }),
+    ult: () => { tone(80, 1, { type: 'sawtooth', v: 0.3, slide: 120 }); boomA(1.2, 0.6); arp([392, 587, 784, 1175], 0.06, { d: 0.4, v: 0.1 }); },
+    gacha0: () => { tone(200, 0.8, { type: 'sawtooth', slide: 900, v: 0.15 }); arp([523, 659, 784, 1047, 1568], 0.09, { d: 0.9, v: 0.15 }); noise(0.9, { type: 'highpass', f: 5000, v: 0.06 }); },
+    gacha1: () => arp([523, 784, 1047], 0.09, { d: 0.5, v: 0.13 }), gacha2: () => arp([440, 659], 0.08, { d: 0.3, v: 0.1 }), gacha3: () => tone(660, 0.12, { v: 0.07 }),
+    // формы умений
+    s_arc: () => { noise(0.22, { type: 'bandpass', f: 600, f2: 3500, q: 1.5, v: 0.24 }); tone(270, 0.16, { slide: -130, type: 'sawtooth', v: 0.12 }); },
+    s_cross: () => { R.s_arc(); setTimeout(() => ac && noise(0.18, { type: 'bandpass', f: 900, f2: 3800, q: 1.5, v: 0.2 }), 90); },
+    s_slam: () => { boomA(1, 0.5); noise(0.4, { f: 500, f2: 100, v: 0.25, delay: 0.05 }); },
+    s_whirl: o => { const n = Math.min(10, Math.round((o.dur || 2) * 5)); for (let i = 0; i < n; i++) noise(0.14, { type: 'bandpass', f: 600, f2: 2000, q: 1.5, v: 0.12, delay: i * 0.2 }); },
+    s_beam: o => { tone(180, o.life || 0.5, { type: 'sawtooth', v: 0.12, slide: 200 }); noise(o.life || 0.5, { type: 'highpass', f: 2500, v: 0.07 }); },
+    s_crack: () => { noise(0.5, { f: 400, f2: 70, v: 0.3 }); },
+    s_nova: () => { boomA(0.9, 0.4); tone(1600, 0.25, { slide: -900, v: 0.07 }); },
+    s_dash: () => noise(0.2, { type: 'bandpass', f: 500, f2: 4000, q: 1.2, v: 0.2 }),
+    s_buff: () => arp([440, 554, 659, 880], 0.06, { d: 0.45, type: 'sine', v: 0.1 }),
+    s_dome: () => { tone(300, 0.45, { slide: 400, v: 0.1 }); tone(900, 0.5, { v: 0.05, delay: 0.05 }); },
+    s_pillar: () => { boomA(1.3, 0.7); tone(900, 0.6, { slide: -750, v: 0.1 }); },
+    s_meteor: o => { tone(1400, o.delay || 0.45, { slide: -1000, v: 0.1 }); noise(o.delay || 0.45, { type: 'highpass', f: 3000, f2: 800, v: 0.05 }); setTimeout(() => ac && boomA(1.3, 0.7), (o.delay || 0.45) * 1000); },
+    s_rain: o => noise(Math.min(1.8, o.dur || 1), { type: 'highpass', f: 4000, v: 0.09, a: 0.1 }),
+    s_chain: o => { for (let i = 0; i < Math.min(4, o.n || 3); i++) { noise(0.12, { type: 'bandpass', f: 3500, q: 4, v: 0.14, delay: i * 0.08 }); tone(1900, 0.1, { slide: -1300, type: 'square', v: 0.06, delay: i * 0.08 }); } },
+    s_link: () => { for (let i = 0; i < 3; i++) noise(0.07, { type: 'highpass', f: 5000, v: 0.12, delay: i * 0.05 }); tone(250, 0.2, { type: 'square', v: 0.06 }); },
+    s_vortex: o => { tone(120, o.dur || 0.9, { slide: 220, type: 'triangle', v: 0.14 }); noise(o.dur || 0.9, { type: 'bandpass', f: 400, f2: 1400, v: 0.1 }); },
+    s_glyph: () => { tone(660, 0.7, { v: 0.09 }); tone(990, 0.7, { v: 0.06, delay: 0.08 }); },
+    s_muzzle: o => { for (let i = 0; i < (o.n || 1); i++) setTimeout(() => ac && R.shot(), i * (o.gap || 90)); },
+    s_fan: () => { noise(0.18, { type: 'highpass', f: 2500, v: 0.2 }); boomA(0.5, 0.25); },
+    s_summon: () => R.summon(),
+    s_serpent: () => { tone(200, 0.55, { type: 'sawtooth', slide: 700, v: 0.12 }); setTimeout(() => ac && boomA(1.2, 0.6), 450); },
+    s_souls: () => { tone(600, 0.9, { slide: -400, v: 0.12 }); boomA(1, 0.5); },
+    s_drain: () => tone(300, 0.4, { slide: 600, type: 'triangle', v: 0.1 })
+  };
+  const GAP = { hit: 0.05, crit: 0.05, swing: 0.08, shot: 0.06, kill: 0.04, click: 0.03, coin: 0.1, tele: 0.2, boom: 0.06, hurt: 0.08 };
+  function play(name, o) { if (!ac || !cfg.sfx || ac.state !== 'running') return; const f = R[name]; if (!f) return; const t = ac.currentTime, g = GAP[name] == null ? 0.03 : GAP[name]; if (last[name] && t - last[name] < g) return; last[name] = t; try { f(o || {}); } catch (e) {} }
+  // ---- музыка: процедурная, пентатоника ре минор, два настроения
+  const music = (() => { const SC = [146.83, 174.61, 196, 220, 261.63, 293.66, 349.23, 392, 440, 523.25, 587.33], BASS = [73.42, 87.31, 98, 110, 73.42, 98, 87.31, 110]; let timer = null, next = 0, step = 0, mood = 'calm', md = null, fb = null, melo = 5;
+    const dur = () => 60 / (mood === 'battle' ? 124 : 84) / 2;
+    function pluck(f, t, v) { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.45); o.connect(g); g.connect(gM); if (fb) g.connect(fb); o.start(t); o.stop(t + 0.5); }
+    function pad(f, t, len) { for (const dt of [-6, 6]) { const o = ac.createOscillator(), g = ac.createGain(), fl = ac.createBiquadFilter(); o.type = 'sawtooth'; o.frequency.value = f; o.detune.value = dt; fl.type = 'lowpass'; fl.frequency.value = 600; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.035, t + 0.8); g.gain.setValueAtTime(0.035, t + len - 0.6); g.gain.linearRampToValueAtTime(0.0001, t + len); o.connect(fl); fl.connect(g); g.connect(gM); o.start(t); o.stop(t + len + 0.1); } }
+    function sched(s, t) { const bar = (s / 8) | 0, ch = BASS[bar % 8], st = s % 8, battle = mood === 'battle';
+      if (st === 0) { pad(ch * 2, t, dur() * 8 + 0.4); pad(ch * 3, t, dur() * 8 + 0.4); if (battle || bar % 2 === 0) tone(ch, dur() * 4, { type: 'sine', v: 0.16, out: gM, a: 0.02 }); }
+      if (battle && st % 2 === 0 || !battle && st === 4) tone(ch, dur() * 1.5, { type: 'sine', v: 0.12, out: gM });
+      const p = battle ? 0.75 : 0.45; if (Math.random() < p && (battle || st % 2 === 0)) { melo = Math.max(0, Math.min(SC.length - 1, melo + ((Math.random() * 5 | 0) - 2))); pluck(SC[melo], t, battle ? 0.07 : 0.06); }
+      if (battle) { if (st === 0 || st === 4) tone(130, 0.18, { slide: -90, v: 0.3, out: gM }); if (st === 2 || st === 6) noise(0.12, { type: 'bandpass', f: 1800, v: 0.09, out: gM }); noise(0.04, { type: 'highpass', f: 7000, v: 0.04, out: gM }); } }
+    function tick() { if (!ac || ac.state !== 'running') { next = ac ? ac.currentTime + 0.1 : 0; return; } if (!cfg.mus) { next = ac.currentTime + 0.2; return; } while (next < ac.currentTime + 0.4) { sched(step, Math.max(next, ac.currentTime)); next += dur(); step++; } }
+    function moodCheck() { if (typeof S === 'undefined' || !S.started) return; let b = false; try { if (!P.dead) for (const m of S.mobs) { if (!m.dead && m.aggro && dist(m.x, m.y, P.x, P.y) < 12) { b = true; break; } } if (S.teles && S.teles.length) b = true; } catch (e) {} mood = b ? 'battle' : 'calm'; }
+    return { start() { if (timer || !ac) return; fb = ac.createDelay(1); fb.delayTime.value = 0.32; const fg = ac.createGain(); fg.gain.value = 0.3; fb.connect(fg); fg.connect(fb); fb.connect(gM); next = ac.currentTime + 0.2; timer = setInterval(tick, 110); md = setInterval(moodCheck, 1000); } }; })();
+  // ---- настройки
+  const label = k => (k === 'sfx' ? 'Звуки: ' : 'Музыка: ') + (cfg[k] ? 'вкл' : 'выкл');
+  function bind() { const a = document.getElementById('sndSfx'), m = document.getElementById('sndMus'), v = document.getElementById('sndVol'); if (a) a.onclick = () => { cfg.sfx = cfg.sfx ? 0 : 1; if (gS) gS.gain.value = cfg.sfx; a.textContent = label('sfx'); save(); if (cfg.sfx) play('click'); };
+    if (m) m.onclick = () => { cfg.mus = cfg.mus ? 0 : 1; if (gM) gM.gain.value = cfg.mus ? 0.55 : 0; m.textContent = label('mus'); save(); };
+    if (v) v.oninput = () => { cfg.vol = v.value / 100; if (master) master.gain.value = cfg.vol; save(); }; }
+  return { play, cfg, label, bind, unlock, names: Object.keys(R), get ready() { return !!ac; } };
+})();
+window.SFX = SFX;
+// ---- подключение к игре
+{ const SH = VFX.SH; for (const nm of Object.keys(SH)) { const f = SH[nm]; SH[nm] = function (c, o) { try { SFX.play('s_' + nm, o || {}); } catch (e) {} return f.apply(this, arguments); }; } }
+{ const _d = dealDamage; dealDamage = function (m, mult, opts) { const r = _d.apply(this, arguments); try { const o = opts || {}; if (m && !o.dot) { const t = S.texts[S.texts.length - 1], crit = !!(t && typeof t.t === 'string' && t.t[0] === '✦' && Math.abs(t.x - m.x) < 0.5); if (dist(m.x, m.y, P.x, P.y) < 14) SFX.play(crit ? 'crit' : 'hit'); } } catch (e) {} return r; }; }
+{ const _b = basicAttack; basicAttack = function (m) { const had = P.aCd > 0; const r = _b.apply(this, arguments); try { if (m && !had) SFX.play(CLS[P.cls].range > 2.5 ? 'shot' : 'swing'); } catch (e) {} return r; }; }
+{ const _k = killMob; killMob = function (m) { const was = m && m.dead; const r = _k.apply(this, arguments); try { if (m && !was && dist(m.x, m.y, P.x, P.y) < 14) SFX.play(m.d && (m.d.boss || m.dboss) ? 'bossDie' : 'kill'); } catch (e) {} return r; }; }
+{ const _c = addCoins; addCoins = function (n) { const r = _c.apply(this, arguments); try { if (n > 0) SFX.play('coin'); } catch (e) {} return r; }; }
+{ const _g = addGear; addGear = function (g) { const r = _g.apply(this, arguments); try { SFX.play('loot'); } catch (e) {} return r; }; }
+{ const _r = smRoll; smRoll = function () { const t = _r.apply(this, arguments); try { SFX.play(t && t.ww ? 'gacha0' : 'gacha' + (t ? t.t : 3)); } catch (e) {} return t; }; }
+{ const _u = castUlt; castUlt = function () { const r = _u.apply(this, arguments); try { if (r) SFX.play('ult'); } catch (e) {} return r; }; }
+document.addEventListener('click', e => { if (e.target.closest && e.target.closest('button, .btnN, .skrow, .tab, [data-hi], [data-st]')) SFX.play('click'); }, true);
 </script>
 </body>
 </html>
