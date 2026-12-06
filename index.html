@@ -1507,7 +1507,7 @@ const Q = [
     end: [['Мира', 'Духи — наполовину машина, наполовину дух. Этот теперь твой. Он будет бить твоих врагов сам.']], reward: () => { giveBot('ryo'); P.cells += 15; log('Получен Дух Лун-1 и 15 энергоячеек'); } },
   { t: 'Дух в крови', type: 'kill', mob: 'hound', n: 1, lvl: 8, zone: 'dump', d: q => `Победи элитного дрона «Гончая» ${q.c}/1`,
     start: [['Мира', 'При переходе к каждому цепляется дух. Не бойся, он теперь часть тебя. Дерись — и он станет сильнее.'], ['Ты', 'А твой где?'], ['Мира', '…У меня другой случай. Пошли, станция сама себя не зачистит.']],
-    onStart: () => { P.yokai = true; P.ult = 1; log('Пробудился Демон'); }, hint: 'Розовая кнопка 妖 — ульта Демона (R). Заряд копится от умений.' },
+    onStart: () => { P.yokai = true; P.ci = Math.max(P.ci || 0, 100); log('Пробудился Демон'); }, hint: 'Розовая кнопка 妖 — ульта Демона (R). Заряд — шкала Ци: копится от ударов и умений.' },
   { t: 'Пустая станция', type: 'kill', mob: 'cond', n: 1, lvl: 9, zone: 'rift', d: q => `Пройди Разлом и победи Кондуктора MS-01 ${q.c}/1`,
     hint: 'Щит Кондуктора падает от ульты Демона — или сам на пару секунд каждые 6 с.',
     end: [['', 'На стене вагона объявление из будущего: «Имплант — обязанность гражданина». Мира срывает его молча.']],
@@ -1765,7 +1765,6 @@ function castSkill(slot, aim) {
     for (const o of S.mobs) if (!o.dead && dist(o.x, o.y, cx, cy) < tp.r) dealDamage(o, tp.mult * skDmgK(sid), { col });
     S.fx.push({ type: 'ring', x: cx, y: cy, r: 0, max: tp.r, col, life: 0.45, t: 0 });
   }
-  if (P.yokai) P.ult = Math.min(1, P.ult + 1 / 8);
   P.skillCount++; if (P.cls === 'mage' && resonance() === 3 && P.skillCount % 5 === 0) { P.sk[sid] = 0; floatText(P.x, P.y, 'ПОВТОР', '#8a5cff'); }
   return true;
 }
@@ -1773,8 +1772,8 @@ function castUlt() {
   if (!P.yokai || P.ult < 1 || P.dead) return false;
   let m = P.target && !P.target.dead ? P.target : nearestMob(8);
   if (m && dist(m.x, m.y, P.x, P.y) > 8) m = null;
-  if (!m) { P.ult = 0; for (const o of S.mobs) if (!o.dead && dist(o.x, o.y, P.x, P.y) < 3.2) dealDamage(o, ykU().m * 0.5, { col: ykU().c, breakShield: true }); if (ykU().slow) o.slowT = ykU().slow; S.fx.push({ type: 'yokai', x: P.x, y: P.y, life: 1.0, t: 0 }); S.fx.push({ type: 'ring', x: P.x, y: P.y, r: 0, max: 3.2, col: '#ff3ea5', life: 0.6, t: 0 }); return true; }
-  P.ult = 0; P.target = m; P.attackIntent = true;
+  if (!m) { ciSpend(ykCost()); P.ultN = (P.ultN || 0) + 1; for (const o of S.mobs) if (!o.dead && dist(o.x, o.y, P.x, P.y) < 3.2) dealDamage(o, ykU().m * 0.5, { col: ykU().c, breakShield: true }); if (ykU().slow) o.slowT = ykU().slow; S.fx.push({ type: 'yokai', x: P.x, y: P.y, life: 1.0, t: 0 }); S.fx.push({ type: 'ring', x: P.x, y: P.y, r: 0, max: 3.2, col: '#ff3ea5', life: 0.6, t: 0 }); return true; }
+  ciSpend(ykCost()); P.ultN = (P.ultN || 0) + 1; P.target = m; P.attackIntent = true;
   const U = ykU(); dealDamage(m, U.m, { col: U.c, breakShield: true }); if (U.slow && !m.d.boss) m.slowT = U.slow;
   for (const o of S.mobs) if (!o.dead && o !== m && dist(o.x, o.y, m.x, m.y) < U.r) { dealDamage(o, U.a, { col: U.c }); if (U.slow) o.slowT = U.slow; }
   S.fx.push({ type: 'yokai', x: m.x, y: m.y, life: 1.0, t: 0 }); S.fx.push({ type: 'ring', x: m.x, y: m.y, r: 0, max: 3, col: '#ff3ea5', life: 0.6, t: 0 });
@@ -2338,7 +2337,7 @@ function echoFire(m) {
   if (el === 'volt' || el === 'plasma') dealDamage(m, 2, { col });
   else if (el === 'cryo') for (const o of S.mobs) { if (!o.dead && dist(o.x, o.y, m.x, m.y) < 2.5) o.slowT = 3; }
   else if (el === 'steel') { P.shield = Math.max(P.shield, P.maxHp * 0.15); P.shieldT = 5; }
-  else if (el === 'ki' && P.yokai) P.ult = Math.min(1, P.ult + 0.25);
+  else if (el === 'ki' && P.yokai) ciAdd(25);
   floatText(P.x, P.y, 'Эхо', col);
 }
 function upFace(i) { const f = P.aura.faces[i]; if (!f) return; const cost = f.plus + 1; if (f.plus >= 15) return; if (P.shards < cost) return toast('Нужно осколков Ки: ' + cost, 1.8); P.shards -= cost; f.plus++; recalc(); renderHunter(); }
@@ -2561,7 +2560,7 @@ const dashAim = { on: false, dx: 0, dy: 0, len: 0 };
 $('btnDash').addEventListener('pointerdown', e => { e.preventDefault(); $('btnDash').setPointerCapture(e.pointerId); dashAim.on = true; dashAim.sx = e.clientX; dashAim.sy = e.clientY; dashAim.dx = 0; dashAim.dy = 0; dashAim.len = 0; });
 $('btnDash').addEventListener('pointermove', e => { if (!dashAim.on) return; dashAim.dx = e.clientX - dashAim.sx; dashAim.dy = e.clientY - dashAim.sy; dashAim.len = Math.hypot(dashAim.dx, dashAim.dy); });
 $('btnDash').addEventListener('pointerup', () => { if (!dashAim.on) return; dashAim.on = false; if (dashAim.len > 12) { const [wx, wy] = screenDirToWorld(dashAim.dx, dashAim.dy); doDash(wx, wy); } else { const k = keyDir(); doDash(k ? k[0] : Math.cos(P.face), k ? k[1] : Math.sin(P.face)); } });
-$('btnUlt').onclick = () => { if (!P.yokai) toast('Демон ещё спит. Он пробудится по сюжету.', 2); else if (P.ult < 1) toast('Заряд Демона копится от умений', 1.5); else castUlt(); };
+$('btnUlt').onclick = () => { if (!P.yokai) toast('Демон ещё спит. Он пробудится по сюжету.', 2); else if (P.ult < 1) toast(`Нужно Ци: ${ykCost()} (сейчас ${Math.floor(P.ci || 0)}). Копится от ударов и умений`, 2); else castUlt(); };
 $('btnAuto').onclick = () => { S.auto = !S.auto; if (!S.auto) S.autoQuest = false; renderAuto(); renderQuest(); };
 $('btnTarget').onclick = switchTarget;
 $('yokai2').onclick = () => toast('Второй слот Демона откроется позже', 2);
@@ -3081,7 +3080,7 @@ function adminBoost() {
   giveEcho(); P.aura.echo.lvl = 50;
   for (let j = 0; j < 3; j++) { giveFace(true); const f = P.faceBag.pop(); f.plus = 15; const sk = Object.keys(SUBST); f.subs = sk.slice(j, j + 3).map(k => ({ k, v: SUBST[k].v * 1.2 })); P.aura.faces[j] = f; }
   // Демоны: все, 5★, 100 ур.
-  P.yokai = true; P.ult = 1;
+  P.yokai = true; P.ci = 399; P.awk = 11;
   for (const id in YK) { giveYk(id); Object.assign(P.yk[id], { lv: 100, st: 5, sh: 0 }); }
   P.ykMain = 'oni'; P.ykSup = 'yuki';
   // Знак: во всех гнёздах +10 и запас
@@ -3972,9 +3971,9 @@ dealDamage = function (m, mult, opts) {
   return r;
 };
 const _castSkillO = castSkill; let zenN = 0;
-castSkill = function (slot, aim) { const ok = _castSkillO(slot, aim); if (ok) { if (P.yokai) P.ult = Math.min(1, P.ult + (1 / 8) * ofudaStats().ult / 100); const z = setLv('zen'); if (z && ++zenN >= (z === 2 ? 3 : 4)) { zenN = 0; P.sk[P.slots[slot]] = 0; floatText(P.x, P.y - .6, 'ДЗЭН', '#9ff7f9'); } } return ok; };
+castSkill = function (slot, aim) { const ok = _castSkillO(slot, aim); if (ok) { ciAdd(10); const z = setLv('zen'); if (z && ++zenN >= (z === 2 ? 3 : 4)) { zenN = 0; P.sk[P.slots[slot]] = 0; floatText(P.x, P.y - .6, 'ДЗЭН', '#9ff7f9'); } } return ok; };
 const _castUltO = castUlt; castUlt = function () { const ok = _castUltO(); if (setLv('spirit') === 2) P.hp = Math.min(P.maxHp, P.hp + P.maxHp * 0.1); return ok; };
-const _killMobO = killMob; killMob = function (m) { _killMobO(m); const sp = setLv('spirit'); if (sp && P.yokai) P.ult = Math.min(1, P.ult + (sp === 2 ? 0.1 : 0.05)); };
+const _killMobO = killMob; killMob = function (m) { _killMobO(m); const sp = setLv('spirit'); if (sp) ciAdd(sp === 2 ? 10 : 5); };
 // урон по герою: физ. (ближний бой) → защита, маг. (выстрелы, лучи, зоны) → маг. защита; стойкость режет криты врагов
 let wardT = 0, undyT = 0;
 hurtPlayer = function (dmg, src) {
@@ -9154,7 +9153,7 @@ const RIDE_LOCK = 5;
 function rideDismount(why) { S.combatT = S.time; if (!S.bikeOn) return; S.bikeOn = false; toast(why === 'hit' ? 'Тебя атакуют — транспорт убран' : 'Бой — транспорт убран', 1.6); try { renderHud(); } catch (e) {} }
 { const _ba = basicAttack; basicAttack = function (m) { rideDismount('atk'); return _ba.apply(this, arguments); }; }
 { const _cs = castSkill; castSkill = function () { const r = _cs.apply(this, arguments); if (r) rideDismount('atk'); return r; }; }
-{ const _cu = castUlt; castUlt = function () { const was = P.ult; const r = _cu.apply(this, arguments); if (P.ult !== was) rideDismount('atk'); return r; }; }
+{ const _cu = castUlt; castUlt = function () { const was = P.ultN || 0; const r = _cu.apply(this, arguments); if ((P.ultN || 0) !== was) rideDismount('atk'); return r; }; }
 { const _hp = hurtPlayer; hurtPlayer = function (dmg, src) { const hit = !P.dead && P.inv <= 0 && dmg > 0; const r = _hp.apply(this, arguments); if (hit) rideDismount('hit'); return r; }; }
 function rideLockLeft() { return S.combatT == null ? 0 : Math.max(0, RIDE_LOCK - (S.time - S.combatT)); }
 { const b = $('btnBike'), _on = b.onclick; b.onclick = () => { const l = rideLockLeft(); if (P.ride && !S.bikeOn && l > 0) return toast(`В бою транспорт недоступен · ${Math.ceil(l)} с`, 1.6); _on(); }; }
@@ -9484,7 +9483,7 @@ const TUT_FEATS = [
   { id: 'dash', n: 'Рывок', g: '➜', when: () => qi >= 5 || P.lvl >= 7, sel: ['#btnDash', '#dashN'], steps: [{ el: '#btnDash', t: 'Рывок — уход от атак и ловушек. Тапни — рывок вперёд, потяни — выбери направление.', ev: 'dash' }] },
   { id: 'auto', n: 'Автобой', g: '自', when: () => qi >= 6 || P.lvl >= 8, sel: ['#btnAuto', '#btnTarget'], steps: [{ el: '#btnAuto', t: 'АВТО — герой сам дерётся и жмёт умения. Включи.', ev: 'auto' }] },
   { id: 'siki', n: 'Духи', g: '灵', when: () => qi >= 8 || P.lvl >= 10, nav: ['Духи'], steps: TUT_MENU('Духи', 'Открой «Духи» — здесь твой дрон-напарник. Он бьёт врагов сам и растёт вместе с тобой.') },
-  { id: 'ult', n: 'Демон', g: '妖', when: () => !!P.yokai, sel: ['#btnUlt'], steps: [{ el: '#btnUlt', t: 'Пробудился Демон! Розовая кнопка 妖 — ульта. Заряд копится от умений. Нажми, когда заряжена.', ev: 'ult' }] },
+  { id: 'ult', n: 'Демон', g: '妖', when: () => !!P.yokai, sel: ['#btnUlt'], steps: [{ el: '#btnUlt', t: 'Пробудился Демон! Розовая кнопка 妖 — ульта. Заряд — шкала Ци: копится от ударов и умений. Нажми, когда хватает Ци.', ev: 'ult' }] },
   { id: 'map', n: 'Карта', g: '图', when: () => qi >= 10 || P.lvl >= 12, steps: [{ el: '#btnWorld', t: 'Карта района: маршруты, NPC и задания. Нажми «Мир» под мини-картой.', ev: 'map' }] },
   { id: 'bike', n: 'Транспорт', g: '车', when: () => !!P.ride, sel: ['#btnBike'], steps: [{ el: '#btnBike', t: 'Электросамокат! Быстрее бегать вне боя. Атакуешь или бьют тебя — он убирается сам.', ev: 'bike' }] },
   { id: 'modes', n: 'Режимы', g: '戦', when: () => S.dgOpen || qi >= 13 || P.lvl >= 15, sel: ['#btnModes'], steps: [{ el: '#btnModes', t: 'Режимы: подземелья, PvP и события. Нажми — там Склад Хэйхэ.', ev: 'panel:Режимы' }] },
@@ -9562,7 +9561,7 @@ document.addEventListener('click', e => { if (!tutCur) return; const st = tutF(t
 // ---- события из игры
 { const _ba = basicAttack; basicAttack = function () { tutEv('atk'); return _ba.apply(this, arguments); }; }
 { const _cs = castSkill; castSkill = function () { const r = _cs.apply(this, arguments); if (r) tutEv('skill'); return r; }; }
-{ const _cu = castUlt; castUlt = function () { const w = P.ult, r = _cu.apply(this, arguments); if (P.ult !== w) tutEv('ult'); return r; }; }
+{ const _cu = castUlt; castUlt = function () { const w = P.ultN || 0, r = _cu.apply(this, arguments); if ((P.ultN || 0) !== w) tutEv('ult'); return r; }; }
 { const _dd = doDash; doDash = function () { const r = _dd.apply(this, arguments); tutEv('dash'); return r; }; }
 { const _eq = equip; equip = function () { const r = _eq.apply(this, arguments); tutEv('equip'); return r; }; }
 { const _om = openMap; openMap = function () { const r = _om.apply(this, arguments); tutEv('map'); return r; }; }
@@ -10755,6 +10754,7 @@ const SFX = (() => {
   function bind() { const a = document.getElementById('sndSfx'), m = document.getElementById('sndMus'), v = document.getElementById('sndVol'); if (a) a.onclick = () => { cfg.sfx = cfg.sfx ? 0 : 1; if (gS) gS.gain.value = cfg.sfx; a.textContent = label('sfx'); save(); if (cfg.sfx) play('click'); };
     if (m) m.onclick = () => { cfg.mus = cfg.mus ? 0 : 1; if (gM) gM.gain.value = cfg.mus ? 0.55 : 0; m.textContent = label('mus'); save(); };
     if (v) v.oninput = () => { cfg.vol = v.value / 100; if (master) master.gain.value = cfg.vol; save(); }; }
+  R.flare = () => { tone(150, 0.9, { type: 'sawtooth', v: 0.25, slide: 500 }); boomA(1.2, 0.6); arp([659, 880, 1175, 1568], 0.06, { d: 0.5, v: 0.12 }); noise(0.7, { type: 'highpass', f: 4000, v: 0.06 });};
   return { play, cfg, label, bind, unlock, names: Object.keys(R), get ready() { return !!ac; } };
 })();
 window.SFX = SFX;
@@ -10768,6 +10768,79 @@ window.SFX = SFX;
 { const _r = smRoll; smRoll = function () { const t = _r.apply(this, arguments); try { SFX.play(t && t.ww ? 'gacha0' : 'gacha' + (t ? t.t : 3)); } catch (e) {} return t; }; }
 { const _u = castUlt; castUlt = function () { const r = _u.apply(this, arguments); try { if (r) SFX.play('ult'); } catch (e) {} return r; }; }
 document.addEventListener('click', e => { if (e.target.closest && e.target.closest('button, .btnN, .skrow, .tab, [data-hi], [data-st]')) SFX.play('click'); }, true);
+</script>
+<script>
+/* ============ ЦИ (氣) и ВСПЫШКА ЦИ: шкала 0–399, ульта Ёкая и Вспышка тратят из одной шкалы ============
+   Набор: удар +4, умение +10, убийство +3, получение урона +2 (× бонус Офуды «ульта»). Не убывает.
+   Ульта Ёкая: 100 / 150 / 200 Ци (R / SR / SSR). Вспышка: ур.1 — 100, ур.2 — 200, ур.3 — 300 Ци.
+   Вспышка: Пробуждение I — ур.1, III — ур.2, V — ур.3 + выбор красной / синей. */
+const CI_MAX = 399, AWK_LV = [95, 120, 150, 200, 250, 300, 350, 400, 430, 465, 500], RN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'];
+const FL_COST = [0, 100, 200, 300], FL_CD = 3;
+const FLV = { // ур.1–2 нейтральные; ур.3 — красная / синяя
+  n1: { n: 'Вспышка Ци', m: 6, r: 3.6, fa: 0.15, t: 6, c: '#2de2e6', c2: '#d8ffff', d: 'Взрыв вокруг героя 600%. Атака +15% на 6 с.' },
+  n2: { n: 'Вспышка Ци II', m: 12, r: 4.6, fa: 0.25, fs: 0.10, t: 8, slow: 2, c: '#2de2e6', c2: '#d8ffff', d: 'Взрыв 1200% в радиусе 4,6. Атака +25%, скорость атаки +10% на 8 с. Замедляет врагов на 2 с.' },
+  r3: { n: 'Красная вспышка', m: 15, r: 5.4, fa: 0.20, fs: 0.60, ls: 0.12, t: 10, slow: 3, c: '#ff3e5e', c2: '#ffd0d8', d: 'Взрыв 1500%. На 10 с: скорость атаки +60%, атака +20%, вампиризм 12% от урона. Замедляет врагов на 3 с.' },
+  b3: { n: 'Синяя вспышка', m: 19, r: 5.4, fa: 0.50, heal: 0.15, inv: 5, t: 10, slow: 3, c: '#3d8bff', c2: '#d6e6ff', d: 'Взрыв 1900%. Неуязвимость 5 с, лечение 15% макс. ОЗ, атака +50% на 10 с. Замедляет врагов на 3 с.' } };
+function flv() { const a = P.awk || 0; return a >= 5 ? 3 : a >= 3 ? 2 : a >= 1 ? 1 : 0; }
+function flKey() { const l = flv(); return l === 3 ? (P.fl && P.fl.col === 'b' ? 'b3' : P.fl && P.fl.col === 'r' ? 'r3' : null) : l ? 'n' + l : null; }
+function ykCost() { const id = P.ykMain && P.yk && P.yk[P.ykMain] ? P.ykMain : 'hinoko'; return { R: 100, SR: 150, SSR: 200 }[YK[id].rar] || 100; }
+function ciRef() { const c = ykCost(); P.ult = Math.min(1, (P.ci || 0) / c); }
+function ciAdd(n) { if (!n || P.dead) return; const k = typeof ofudaStats === 'function' ? (ofudaStats().ult || 100) / 100 : 1; P.ci = Math.min(CI_MAX, (P.ci || 0) + n * k); ciRef(); }
+function ciSpend(n) { P.ci = Math.max(0, (P.ci || 0) - n); ciRef(); }
+// ---- набор Ци
+{ const _b = basicAttack; basicAttack = function (m) { const had = P.aCd > 0; const r = _b.apply(this, arguments); if (m && !had && P.aCd > 0) ciAdd(4); const v = skBV('fs'); if (v && !had && P.aCd > 0) P.aCd /= 1 + v; return r; }; }
+{ const _k = killMob; killMob = function (m) { const was = m && m.dead; const r = _k.apply(this, arguments); if (m && !was && !m.noCi) ciAdd(3); return r; }; }
+{ const _h = hurtPlayer; hurtPlayer = function () { const hp0 = P.hp; const r = _h.apply(this, arguments); if (!P.dead && P.hp < hp0) ciAdd(2); return r; }; }
+{ const _d = dealDamage; dealDamage = function (m, mult, opts) { if (m && !m.dead && !(opts && opts.dot)) { const a = skBV('fa'); if (a) mult *= 1 + a; } const r = _d.call(this, m, mult, opts); const ls = skBV('ls'); if (ls && m && !(opts && opts.dot) && !P.dead) { const h = Math.max(1, Math.round(P.atk * mult * ls)); P.hp = Math.min(P.maxHp, P.hp + h); } return r; }; }
+// ---- Вспышка Ци
+function flareCast() { if (P.dead || !S.started) return false; const l = flv(); if (!l) { toast('Вспышка Ци откроется после Пробуждения I', 2.5); return false; }
+  const key = flKey(); if (!key) { toast('Выбери цвет Вспышки: красная или синяя', 2.5); flareWin(); return false; }
+  if (S.time < (P.flCd || 0)) return false; const need = FL_COST[l]; if ((P.ci || 0) < need) { toast(`Нужно Ци: ${need} (сейчас ${Math.floor(P.ci || 0)})`, 2); return false; }
+  const F = FLV[key]; ciSpend(need); P.flCd = S.time + FL_CD; P.flC = { c: key[0], u: S.time + F.t };
+  for (const o of S.mobs) if (!o.dead && dist(o.x, o.y, P.x, P.y) < F.r + ((o.d && o.d.r) || 0.3) * 0.5) { dealDamage(o, F.m, { col: F.c, breakShield: true }); if (F.slow && !(o.d && o.d.boss)) o.slowT = Math.max(o.slowT || 0, F.slow); }
+  if (F.fa) skBuff('fa', F.t, F.fa); if (F.fs) skBuff('fs', F.t, F.fs); if (F.ls) skBuff('ls', F.t, F.ls);
+  if (F.inv) P.inv = Math.max(P.inv || 0, F.inv); if (F.heal) { const h = Math.round(P.maxHp * F.heal); P.hp = Math.min(P.maxHp, P.hp + h); floatText(P.x, P.y - 0.4, '+' + h, '#3ddc84'); }
+  floatText(P.x, P.y - 0.9, F.n.toUpperCase(), F.c, true); P.hrAnim = { k: 'skill', slot: 5, t0: S.time, dur: 0.7 }; if (typeof rideDismount === 'function') rideDismount('atk');
+  try { const st = { fl: 'spark', c: F.c, c2: F.c2 }; VFX.SH.nova({ st, x: P.x, y: P.y }, { self: 1, r: F.r, n: 40, sh: 9, hs: 0.07, fl: 0.3 }); VFX.vPillar(P.x, P.y, 0.9, 9, st, 0.6); VFX.vRing(P.x, P.y, F.r * 0.6, { c: F.c2, c2: '#fff' }, 0.45, 1); if (F.inv) VFX.vDome(P.x, P.y, 1.7, st, F.inv, true); SFX.play('flare'); } catch (e) {}
+  if (typeof tutEv === 'function') tutEv('flare'); ciUi(true); return true; }
+// ---- аура активной вспышки
+{ const _u = update; let t = 0; update = function (dt) { _u.apply(this, arguments); if (!S.started) return; if (P.ci === undefined) { P.ci = P.ult >= 1 ? 100 : Math.round((P.ult || 0) * 100); } if (P.awk === undefined) P.awk = 0;
+    ciRef(); t += dt; if (t > 0.1) { t = 0; ciUi(); const f = P.flC; if (f && f.u > S.time && !P.dead && window.VFX) { const col = { n: '#2de2e6', r: '#ff3e5e', b: '#3d8bff' }[f.c]; for (let i = 0; i < 2; i++) VFX.vp(P.x + VFX.rr(-.4, .4), P.y + VFX.rr(-.4, .4), VFX.rr(0, 1.4), 0, 0, VFX.rr(1, 2.6), 0.6, 0.07, Math.random() < .5 ? col : '#fff', { g: -.6 }); if (f.c === 'r') VFX.vp(P.x - Math.cos(P.face) * 0.5, P.y - Math.sin(P.face) * 0.5, VFX.rr(.3, 1.2), -Math.cos(P.face) * 3, -Math.sin(P.face) * 3, 0, 0.3, 0.05, '#ffd0d8', { k: 'streak' }); } } }; }
+// ---- интерфейс: кристаллы Ци и кнопка Вспышки
+let fb = null, cb = null;
+function ciMake() { if (cb) return; const c = document.getElementById('combat'); if (!c) return;
+  cb = document.createElement('div'); cb.id = 'ciBar'; cb.innerHTML = '<i></i><i></i><i></i><i class="x"></i><b></b>'; c.appendChild(cb); cb.onclick = () => ciWin();
+  fb = document.createElement('button'); fb.id = 'btnFlare'; fb.className = 'cbtn hidden'; fb.innerHTML = '<span><b>氣</b><i>Вспышка</i></span>'; c.appendChild(fb); fb.onclick = () => flareCast();
+  const st = document.createElement('style'); st.textContent = `#ciBar{position:absolute;right:62px;bottom:56px;width:112px;height:14px;display:flex;gap:2px;align-items:stretch;pointer-events:auto;cursor:pointer}
+#ciBar i{flex:1;border:1px solid rgba(45,226,230,.55);background:rgba(6,10,24,.85);transform:skewX(-18deg);position:relative;overflow:hidden}#ciBar i::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#2de2e6,#d8ffff);transform-origin:left;transform:scaleX(var(--f,0))}
+#ciBar i.x{flex:.45;border-color:rgba(255,181,71,.6)}#ciBar i.x::after{background:linear-gradient(90deg,#ffb547,#fff1cf)}#ciBar i.full{box-shadow:0 0 8px #2de2e6}
+#ciBar b{position:absolute;left:2px;top:-12px;font-size:9px;color:#9ff7f9;font-weight:700;text-shadow:0 0 4px #000}
+#btnFlare{right:2px;bottom:134px;width:54px;height:54px;padding:3px;border:none;box-shadow:0 0 14px rgba(45,226,230,.7)}
+#btnFlare>span{width:100%;height:100%;border-radius:50%;background:#071a1c;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#btnFlare b{font-size:20px;color:#9ff7f9;line-height:1;font-weight:400}#btnFlare i{font-style:normal;font-size:8.5px;color:#d8ffff}
+#btnFlare.locked{opacity:.4;box-shadow:none}#btnFlare.ready{animation:flglow .9s infinite}@keyframes flglow{50%{box-shadow:0 0 26px var(--fc,#2de2e6),0 0 6px #fff}}
+.ci-card{border:1px solid rgba(45,226,230,.35);background:rgba(8,16,28,.8);padding:8px;margin:6px 0;font-size:12px;line-height:1.4}.ci-card b{color:#d8ffff}.ci-card.sel{border-color:var(--fc);box-shadow:0 0 10px var(--fc)}
+.ci-big{display:flex;gap:4px;margin:6px 0}.ci-big i{flex:1;height:18px;border:1px solid rgba(45,226,230,.6);transform:skewX(-18deg);position:relative;overflow:hidden;background:#06101c}.ci-big i::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#2de2e6,#d8ffff);transform-origin:left;transform:scaleX(var(--f,0))}.ci-big i.x{flex:.45;border-color:rgba(255,181,71,.7)}.ci-big i.x::after{background:linear-gradient(90deg,#ffb547,#fff1cf)}`; document.head.appendChild(st); }
+function ciFill(el, ci) { const it = el.querySelectorAll('i'); const f = [Math.min(1, ci / 100), Math.min(1, Math.max(0, ci - 100) / 100), Math.min(1, Math.max(0, ci - 200) / 100), Math.min(1, Math.max(0, ci - 300) / 99)]; it.forEach((e, k) => { e.style.setProperty('--f', f[k]); e.classList.toggle('full', k < 3 && f[k] >= 1); }); }
+function ciUi() { ciMake(); if (!cb) return; const show = S.started && (P.yokai || flv() > 0); cb.style.display = show ? 'flex' : 'none'; const ci = P.ci || 0; ciFill(cb, ci); cb.querySelector('b').textContent = 'Ци ' + Math.floor(ci);
+  const l = flv(); fb.classList.toggle('hidden', !(S.started && l > 0)); if (l) { const key = flKey(), need = FL_COST[l], F = key ? FLV[key] : null; fb.classList.toggle('ready', !!key && ci >= need && S.time >= (P.flCd || 0)); fb.classList.toggle('locked', !key || ci < need); fb.style.setProperty('--fc', F ? F.c : '#2de2e6'); fb.style.background = `conic-gradient(${F ? F.c : '#2de2e6'} 0 ${Math.min(100, ci / need * 100)}%, rgba(45,226,230,.15) ${Math.min(100, ci / need * 100)}% 100%)`; fb.querySelector('i').textContent = key === 'r3' ? 'Красная' : key === 'b3' ? 'Синяя' : 'Вспышка ' + l; } }
+// ---- окно «Ци и Вспышка»
+function ciWin() { const l = flv(), key = flKey(), ci = Math.floor(P.ci || 0), yid = P.ykMain && P.yk && P.yk[P.ykMain] ? P.ykMain : 'hinoko', y = YK[yid];
+  const gates = [[1, 'Вспышка Ци, ур.1 (100 Ци)'], [3, 'Вспышка ур.2 (200 Ци)'], [5, 'Вспышка ур.3 (300 Ци) и выбор красной / синей']];
+  let h = `<div class="kt-h">Шкала Ци: ${ci} / 399</div><div class="ci-big" id="ciBig"><i></i><i></i><i></i><i class="x"></i></div><p class="hk-note">Ци копится от <b>ударов (+4)</b>, <b>умений (+10)</b>, <b>убийств (+3)</b> и <b>полученного урона (+2)</b>. Не убывает. Три кристалла по 100 — это Вспышка и Ёкай; четвёртая полоска (до 399) — запас, остаток после траты сохраняется.</p>`;
+  h += `<div class="ci-card"><b>Ульта Ёкая — ${y.n}</b> (${y.rar}): <b>${ykCost()} Ци</b><br><span style="color:#9aa0b8">Ёкай R — 100, SR — 150, SSR — 200.</span></div>`;
+  h += `<div class="kt-h" style="margin-top:8px">Вспышка Ци ${l ? 'ур. ' + l : '— закрыта'}</div>`;
+  if (!l) h += `<div class="ci-card">Откроется после <b>Пробуждения I</b>.</div>`; else { const k1 = l === 3 ? null : 'n' + l; if (k1) h += `<div class="ci-card" style="--fc:${FLV[k1].c}"><b>${FLV[k1].n}</b> · ${FL_COST[l]} Ци<br>${FLV[k1].d}</div>`;
+    if (l === 3) for (const kk of ['r3', 'b3']) h += `<div class="ci-card ${key === kk ? 'sel' : ''}" style="--fc:${FLV[kk].c}"><b style="color:${FLV[kk].c}">${FLV[kk].n}</b> · 300 Ци ${key === kk ? '· <b>выбрана</b>' : ''}<br>${FLV[kk].d}<div class="hk-act" style="margin-top:6px"><button class="btnN ${key === kk ? '' : 'gold'}" data-flc="${kk[0]}">${key === kk ? 'Выбрана' : 'Выбрать'}</button></div></div>`; }
+  h += `<div class="kt-h" style="margin-top:8px">Пробуждения</div>`;
+  const a = P.awk || 0; h += AWK_LV.map((lv, i) => { const g = gates.find(x => x[0] === i + 1); return `<div class="skrow" style="${i < a ? '' : 'opacity:.6'}"><div class="ic">${i < a ? '✓' : RN[i]}</div><div class="tx"><b>Пробуждение ${RN[i]}</b> · ${lv} ур.${g ? `<br><span style="color:#9ff7f9">${g[1]}</span>` : ''}</div></div>`; }).join('');
+  if (a < 11) h += `<p class="hk-note" style="margin-top:6px">Пробуждения пока заглушка: реальные задания добавим позже. Для теста можно открыть следующее, если хватает уровня (${AWK_LV[a]}).</p><div class="hk-act"><button class="btnN" id="awkTest" ${P.lvl >= AWK_LV[a] ? '' : 'disabled style="opacity:.4"'}>Пройти Пробуждение ${RN[a]} (тест)</button></div>`;
+  openPanel('氣 Ци и Вспышка', h); const b = document.getElementById('ciBig'); if (b) ciFill(b, ci);
+  document.querySelectorAll('[data-flc]').forEach(e => e.onclick = () => { P.fl = { col: e.dataset.flc }; toast(FLV[e.dataset.flc + '3'].n + ' выбрана', 1.8); ciWin(); ciUi(); });
+  const t = document.getElementById('awkTest'); if (t) t.onclick = () => { if (P.lvl < AWK_LV[P.awk || 0]) return; P.awk = (P.awk || 0) + 1; const n = P.awk; toast(`Пробуждение ${RN[n - 1]} пройдено` + (n === 1 ? ': открыта Вспышка Ци!' : n === 3 ? ': Вспышка ур.2!' : n === 5 ? ': Вспышка ур.3, выбери цвет!' : ''), 3); recalc(); ciWin(); ciUi(); }; }
+function flareWin() { ciWin(); }
+document.addEventListener('keydown', e => { if (e.key === 'f' || e.key === 'F') if (S.started && !/INPUT|TEXTAREA/.test((e.target || {}).tagName || '')) flareCast(); });
+window.flareCast = flareCast; window.ciWin = ciWin;
 </script>
 </body>
 </html>
