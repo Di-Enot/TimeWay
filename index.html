@@ -3958,7 +3958,7 @@ function mobEva(m) { return m.dboss || m.d.boss ? 12 : m.d.elite ? 10 : 6; }
 const _ddO = dealDamage;
 dealDamage = function (m, mult, opts) {
   opts = opts || {}; if (!m || m.dead) return 0; const o = ofudaStats();
-  if (!opts.dot && !setLv('hawk')) { const miss = Math.max(0, mobEva(m) - o.acc / 5); if (Math.random() * 100 < miss) { floatText(m.x, m.y, 'промах', '#9aa0b8'); return 0; } }
+  if (!opts.dot && !opts.noMiss && !setLv('hawk')) { const miss = Math.max(0, mobEva(m) - o.acc / 5); if (Math.random() * 100 < miss) { floatText(m.x, m.y, 'промах', '#9aa0b8'); return 0; } }
   if (setLv('focus') && m.ofTag !== 1) { m.ofTag = 1; P.critNext = true; }
   if (m.d.boss || m.dboss) mult *= 1 + o.boss / 100;
   const rg = setLv('rage'); if (rg) mult *= 1 + Math.min(rg * 20, (1 - P.hp / P.maxHp) * 20 * rg) / 100;
@@ -10797,7 +10797,7 @@ function flareCast() { if (P.dead || !S.started) return false; const l = flv(); 
   const key = flKey(); if (!key) { toast('Выбери путь культивации: Мо (демон) или Сянь (небожитель)', 2.5); flareWin(); return false; }
   if (S.time < (P.flCd || 0)) return false; const need = FL_COST[l]; if ((P.ci || 0) < need) { toast(`Нужно Ци: ${need} (сейчас ${Math.floor(P.ci || 0)})`, 2); return false; }
   const F = FLV[key]; ciSpend(need); P.flCd = S.time + FL_CD; P.flC = { c: key[0], u: S.time + F.t };
-  for (const o of S.mobs) if (!o.dead && dist(o.x, o.y, P.x, P.y) < F.r + ((o.d && o.d.r) || 0.3) * 0.5) { dealDamage(o, F.m, { col: F.c, breakShield: true }); if (F.slow && !(o.d && o.d.boss)) o.slowT = Math.max(o.slowT || 0, F.slow); }
+  for (const o of S.mobs) if (!o.dead && dist(o.x, o.y, P.x, P.y) < F.r + ((o.d && o.d.r) || 0.3) * 0.5) { dealDamage(o, F.m, { col: F.c, breakShield: true, noMiss: true }); if (F.slow && !(o.d && o.d.boss)) o.slowT = Math.max(o.slowT || 0, F.slow); }
   if (F.fa) skBuff('fa', F.t, F.fa); if (F.fs) skBuff('fs', F.t, F.fs); if (F.ls) skBuff('ls', F.t, F.ls);
   if (F.inv) P.inv = Math.max(P.inv || 0, F.inv); if (F.heal) { const h = Math.round(P.maxHp * F.heal); P.hp = Math.min(P.maxHp, P.hp + h); floatText(P.x, P.y - 0.4, '+' + h, '#3ddc84'); }
   floatText(P.x, P.y - 0.9, F.n.toUpperCase(), F.c, true); P.hrAnim = { k: 'skill', slot: 5, t0: S.time, dur: 0.7 }; if (typeof rideDismount === 'function') rideDismount('atk');
