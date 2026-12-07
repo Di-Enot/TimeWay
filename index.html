@@ -3381,6 +3381,7 @@ function kzSharp() {
   h += `<div class="kz-box"><div class="kz-big" style="border-color:${RAR[g.rar].c}"><span class="g" style="color:${RAR[g.rar].c}">${gG(g)}</span>${enTag(g, 'big')}</div><div style="text-align:center;margin:4px 0"><b>${g.name}</b></div>
     <div class="kz-arrow">${l ? `<span class="en ${enC(l)}">+${l}</span>` : '+0'} ➜ <span class="en ${enC(t)}">+${t}</span></div>
     <div class="row"><span>Статы вещи</span><b>+${enchPct(l)}% ➜ <span style="color:#3ddc84">+${enchPct(t)}%</span></b></div>
+    ${[['Атака', 'atk'], ['ОЗ', 'hp'], ['Защита', 'def']].filter(([, k]) => g[k]).map(([n, k]) => { const a0 = Math.round(g[k] * enchK(g)), b0 = Math.round(g[k] * (1 + enchPct(t) / 100)); return `<div class="row"><span>${n}</span><b>${a0} ➜ <span style="color:#3ddc84">${b0} (+${b0 - a0})</span></b></div>`; }).join('')}
     <div class="row"><span>Шанс успеха</span><b style="color:${ch >= 60 ? '#3ddc84' : ch >= 25 ? '#ffb547' : '#ff5470'}">${ch}%${(g.heat || 0) >= 100 ? ' (жар — гарантия)' : kzUse.fate ? ' (Искра)' : kzUse.cata && t > 5 ? ' (×2)' : ''}</b></div>
     <div class="row"><span>Жар горна</span><b><span class="kz-heat"><i style="width:${Math.min(100, g.heat || 0)}%"></i></span> ${Math.min(100, g.heat || 0)}/100</b></div>
     <div class="row"><span>Материал</span><b style="color:${STEEL[mt][1]}">${STEEL[mt][0]} ${P.steel[mt]}/${mq}</b></div>
@@ -3708,6 +3709,8 @@ function renderDgHall() {
     const loot = (typeof dhDun !== 'undefined' && dhDun === 'office' ? [['weapon', 'legend'], ['neck', 'legend'], ['ring', 'epic'], ['weapon', 'epic']] : [['helm', 'legend'], ['weapon', 'legend'], ['armor', 'epic'], ['gloves', 'rare']]).map(([s, r]) => `<div class="dh-lt" style="border-color:${RAR[r].c};color:${RAR[r].c}">${s === 'weapon' ? ico(WPN_ICO[P.cls][P.sub != null ? P.sub : 0]) : SLOT_G[s]}<small>Р4</small></div>`).join('')
       + `<div class="dh-lt" style="border-color:#ffb547;color:#ffb547"><span>${TROPHY[dhSel].g}</span><small>трофей</small></div><div class="dh-lt" style="border-color:#9ff7f9;color:#9ff7f9"><span>◆</span><small>сталь</small></div>`;
     h += `<div class="kt-h" style="text-align:center">Возможная добыча</div><div class="dh-loot">${loot}</div>`;
+    { const tr = dhSel, lg = 4 + tr * 1.2, ep = 22 + tr * 2, rr = Math.max(0, 100 - lg - ep), f1 = v => (Math.round(v * 10) / 10).toString().replace('.', ',');
+      h += `<div class="hk-note" style="text-align:center;margin:2px 0 6px">Шанс редкости: <b style="color:${RAR.legend.c}">легенд. ${f1(lg)}%</b> · <b style="color:${RAR.epic.c}">эпик ${f1(ep)}%</b> · <b style="color:${RAR.rare.c}">редк. ${f1(rr)}%</b></div>`; }
     h += '<div class="dh-grid">' + DBOSS.map(([bn, bl], i) => `<div class="dh-card ${dhSel === i ? 'on' : ''}" data-dsel="${i}">${dhPortrait(i)}<div><b style="color:${bl > P.lvl + 4 ? '#ff7a7a' : '#e9ecff'}">${bn}</b><small>${bl} ур.</small>${dhStatus(i)}</div></div>`).join('') + '</div>';
     h += `<div class="dh-floors"><button class="on">Этаж 1</button><button disabled>Этаж 2 🔒</button><button disabled>Этаж 3 🔒</button></div>`;
   }
@@ -4871,6 +4874,7 @@ kzSharp = function () {
   h += `<div class="kz-box"><div class="kz-big" style="border-color:${RAR[g.rar].c}"><span class="g" style="color:${RAR[g.rar].c}">${gG(g)}</span>${enTag(g, 'big')}</div><div style="text-align:center;margin:4px 0"><b>${g.name}</b></div>
     <div class="kz-arrow">${l ? `<span class="en ${enC(l)}">+${l}</span>` : '+0'} ➜ <span class="en ${enC(t)}">+${t}</span></div>
     <div class="row"><span>Статы вещи</span><b>+${enchPct(l)}% ➜ <span style="color:#3ddc84">+${enchPct(t)}%</span></b></div>
+    ${[['Атака', 'atk'], ['ОЗ', 'hp'], ['Защита', 'def']].filter(([, k]) => g[k]).map(([n, k]) => { const a0 = Math.round(g[k] * enchK(g)), b0 = Math.round(g[k] * (1 + enchPct(t) / 100)); return `<div class="row"><span>${n}</span><b>${a0} ➜ <span style="color:#3ddc84">${b0} (+${b0 - a0})</span></b></div>`; }).join('')}
     <div class="row"><span>Успех</span><b style="color:#3ddc84">100% — гарантия</b></div>
     ${cost.map(([k, n]) => { const R = resName(k), hv = resHave(k); return `<div class="row"><span>${R.n}</span><b style="color:${hv >= n ? R.c : '#ff5470'}">${hv}/${n}</b></div>`; }).join('')}
     <div class="row"><span>Кредиты</span><b style="color:${P.coins >= coins ? '#e9ecff' : '#ff5470'}">💰 ${coins}</b></div>
@@ -5401,7 +5405,7 @@ function alliesUpdate(dt) {
     if (m) { const an = Math.atan2(a.y - m.y, a.x - m.x); tx = m.x + Math.cos(an) * rng * 0.9; ty = m.y + Math.sin(an) * rng * 0.9; a.face = Math.atan2(m.y - a.y, m.x - a.x); }
     const d = dist(a.x, a.y, tx, ty); if (a.manual) {} else if (d > 16) { a.x = P.x; a.y = P.y; } else if (d > 0.2) { const sp = Math.min(d, 5.2 * dt), nx = a.x + (tx - a.x) / d * sp, ny = a.y + (ty - a.y) / d * sp; if (canStand(nx, a.y, 0.2)) a.x = nx; if (canStand(a.x, ny, 0.2)) a.y = ny; a.walk += dt * 10; }
     a.cd -= dt; if (m && a.cd <= 0 && dist(a.x, a.y, m.x, m.y) < rng + 0.6) { a.cd = 1.1; const dmg = Math.max(1, Math.round(P.atk * R.k * rnd(0.85, 1.15) * (IR && IR.allyK || 1)));
-      m.hp -= dmg; m.hurtT = 0.12; m.aggro = true; floatText(m.x + rnd(-.3, .3), m.y, dmg, R.c);
+      m.hp -= dmg; m.hurtT = 0.12; m.aggro = true; floatText(m.x + rnd(-.3, .3), m.y, dmg, R.c); if (window.DMGST) DMGST.add(a.name, dmg);
       if (a.role === 'dps' || a.role === 'heal') S.fx.push({ type: 'ring', x: m.x, y: m.y, r: 0, max: 0.8, col: R.c, life: 0.25, t: 0 }); else S.fx.push({ type: 'slash', x: m.x, y: m.y, a: a.face, col: R.c, life: 0.18, t: 0 });
       if (m.hp <= 0) killMob(m); }
     if (a.role === 'heal') { a.hcd -= dt; if (a.hcd <= 0 && P.hp < P.maxHp * 0.85 && !P.dead) { a.hcd = 4; const h = Math.round(P.maxHp * 0.12); P.hp = Math.min(P.maxHp, P.hp + h); floatText(P.x, P.y, '+' + h, '#3ddc84'); } }
@@ -11117,7 +11121,7 @@ body.noanim *,body.noanim *::before,body.noanim *::after{animation:none!importan
 /* ===== Конструктор интерфейса (07.12): перетаскивание и размер кнопок, раскладка хранится на устройстве ===== */
 (function () {
   const LS = 'tw_hud';
-  const IDS = { profile: 'Профиль', topbtns: 'Верхние кнопки', mmWrap: 'Миникарта', events: 'События и клан', rightcol: 'Режимы', btnStronger: 'Стать сильнее', quest: 'Задания', hintBar: 'Подсказка',
+  const IDS = { profile: 'Профиль', topbtns: 'Верхние кнопки', mmWrap: 'Миникарта', events: 'События и клан', rightcol: 'Режимы', btnStronger: 'Стать сильнее', quest: 'Задания', hintBar: 'Подсказка', dmgStat: 'Статистика урона',
     btnEye: 'Скрыть интерфейс', btnBike: 'Байк', btnFriends: 'Друзья (кнопка)', btnOrient: 'Ориентация', btnAuto: 'АВТО', btnTarget: 'Смена цели', btnDash: 'Рывок', btnUlt: 'Ульта Ёкая',
     sk0: 'Умение 1', sk1: 'Умение 2', sk2: 'Умение 3', btnAtk: 'Удар', btnFlare: 'Вспышка Ци', chat: 'Чат', tabs: 'Нижние вкладки' };
   const $$ = id => document.getElementById(id);
@@ -11291,6 +11295,37 @@ body.noanim #handHint .hh-h{animation:none}
     const iv = setInterval(() => { n++; if (n > 40) return clearInterval(iv); if (typeof tutCur !== 'undefined' && tutCur || S.dialog || S.panel) return; clearInterval(iv); awayShow(ms); }, 700);
   }
   window.FEEL = { bmPop, awayShow, hh: HH, hhCur: () => cur, hhHide, mute: muteNow };
+})();
+</script>
+<script>
+/* ===== Статистика урона в групповых режимах (07.12) ===== */
+(function () {
+  const $$ = id => document.getElementById(id);
+  const css = document.createElement('style'); css.textContent = `
+#dmgStat{position:absolute;left:0;top:262px;width:128px;z-index:20;background:rgba(10,12,26,.82);border:1px solid rgba(45,226,230,.45);border-left:0;border-radius:0 8px 8px 0;font:9.5px/1.25 system-ui,sans-serif;color:#e8ecff;pointer-events:auto}
+#dmgStat .ds-h{display:flex;justify-content:space-between;padding:3px 6px;color:#9ff7f9;font-weight:700;cursor:pointer}
+#dmgStat .ds-r{position:relative;padding:2px 6px;display:flex;justify-content:space-between;gap:4px;overflow:hidden}
+#dmgStat .ds-r i{position:absolute;left:0;top:0;bottom:0;background:rgba(45,226,230,.22);z-index:0}
+#dmgStat .ds-r.me i{background:rgba(255,181,71,.32)}
+#dmgStat .ds-r span,#dmgStat .ds-r b{position:relative;z-index:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#dmgStat .ds-r b{color:#ffd58a;font-weight:600}
+#dmgStat.min .ds-b{display:none}`;
+  document.head.appendChild(css);
+  let T = {}, on = false, min = false; try { min = localStorage.getItem('tw_dmgst') === '1'; } catch (e) {}
+  const K = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace('.', ',') + 'M' : n >= 1e3 ? (n / 1e3).toFixed(1).replace('.', ',') + 'K' : String(Math.round(n));
+  function box() { let e = $$('dmgStat'); if (!e) { e = document.createElement('div'); e.id = 'dmgStat'; e.className = 'hud-x'; e.innerHTML = '<div class="ds-h"><span>Статистика урона</span><span id="dsA">‹</span></div><div class="ds-b" id="dsB"></div>'; $$('ui').appendChild(e);
+    e.querySelector('.ds-h').onclick = () => { min = !min; try { localStorage.setItem('tw_dmgst', min ? '1' : '0'); } catch (x) {} draw(); }; if (window.HUDED) HUDED.apply(); } return e; }
+  function draw() {
+    const e = box(); e.classList.toggle('min', min); { const q = $$('quest'), u = $$('ui'); if (q && u && u.offsetWidth) { const r = q.getBoundingClientRect(), ur = u.getBoundingClientRect(), k = ur.width / u.offsetWidth || 1; e.style.top = Math.round((r.bottom - ur.top) / k + 4) + 'px'; } } $$('dsA').textContent = min ? '›' : '‹';
+    const L = Object.entries(T).sort((a, b) => b[1] - a[1]).slice(0, 5), top = L.length ? L[0][1] : 1, tot = Object.values(T).reduce((s, v) => s + v, 0) || 1;
+    $$('dsB').innerHTML = L.map(([n, v]) => `<div class="ds-r ${n === P.name ? 'me' : ''}"><i style="width:${Math.max(3, Math.round(v / top * 100))}%"></i><span>${String(n).replace(/</g, '')}</span><b>${K(v)} · ${Math.round(v / tot * 100)}%</b></div>`).join('');
+  }
+  function stop() { on = false; const e = $$('dmgStat'); if (e) e.remove(); }
+  const _dd = dealDamage; dealDamage = function () { const r = _dd.apply(this, arguments); if (on && r > 0) T[P.name] = (T[P.name] || 0) + r; return r; };
+  const _is = irStart; irStart = function (o) { const r = _is.apply(this, arguments); T = {}; on = !!(o && o.party && o.party.length); if (on) { T[P.name] = 0; for (const p of o.party) T[p.name] = 0; draw(); } return r; };
+  const _ie = irEnd; irEnd = function () { stop(); return _ie.apply(this, arguments); };
+  setInterval(() => { if (on) { if (!IR) stop(); else draw(); } }, 600);
+  window.DMGST = { add(n, d) { if (on && d > 0) T[n] = (T[n] || 0) + d; }, get on() { return on; }, totals: () => T };
 })();
 </script>
 </body>
