@@ -9517,6 +9517,7 @@ const TUT_FEATS = [
   { id: 'dash', n: 'Рывок', g: '➜', when: () => qi >= 5 || P.lvl >= 7, sel: ['#btnDash', '#dashN'], steps: [{ el: '#btnDash', t: 'Рывок — уход от атак и ловушек. Тапни — рывок вперёд, потяни — выбери направление.', ev: 'dash' }] },
   { id: 'auto', n: 'Автобой', g: '自', when: () => qi >= 6 || P.lvl >= 8, sel: ['#btnAuto', '#btnTarget'], steps: [{ el: '#btnAuto', t: 'АВТО — герой сам дерётся и жмёт умения. Включи.', ev: 'auto' }] },
   { id: 'siki', n: 'Духи', g: '灵', when: () => qi >= 8 || P.lvl >= 10, nav: ['Духи'], steps: TUT_MENU('Духи', 'Открой «Духи» — здесь твой дрон-напарник. Он бьёт врагов сам и растёт вместе с тобой.') },
+  { id: 'ci', n: 'Ци', g: '氣', when: () => !!(P.awk >= 1 || P.ci >= 100), sel: ['#ciBar', '#btnFlare'], steps: [{ el: '#ciBar', t: 'Это Ци 氣 под полоской здоровья. Копится от ударов, умений, убийств и полученного урона. Тап по шкале — подробности.', ok: 1 }, { el: '#btnFlare', t: 'Кнопка 氣 — Вспышка Ци: мощный взрыв вокруг героя. Жми вручную, когда хватает Ци. Автобой её не использует.', ev: 'flare' }] },
   { id: 'ult', n: 'Демон', g: '妖', when: () => !!P.yokai, sel: ['#btnUlt'], steps: [{ el: '#btnUlt', t: 'Пробудился Демон! Розовая кнопка 妖 — ульта. Заряд — шкала Ци: копится от ударов и умений. Нажми, когда хватает Ци.', ev: 'ult' }] },
   { id: 'map', n: 'Карта', g: '图', when: () => qi >= 10 || P.lvl >= 12, steps: [{ el: '#btnWorld', t: 'Карта района: маршруты, NPC и задания. Нажми «Мир» под мини-картой.', ev: 'map' }] },
   { id: 'bike', n: 'Транспорт', g: '车', when: () => !!P.ride, sel: ['#btnBike'], steps: [{ el: '#btnBike', t: 'Электросамокат! Быстрее бегать вне боя. Атакуешь или бьют тебя — он убирается сам.', ev: 'bike' }] },
@@ -11326,6 +11327,107 @@ body.noanim #handHint .hh-h{animation:none}
   const _ie = irEnd; irEnd = function () { stop(); return _ie.apply(this, arguments); };
   setInterval(() => { if (on) { if (!IR) stop(); else draw(); } }, 600);
   window.DMGST = { add(n, d) { if (on && d > 0) T[n] = (T[n] || 0) + d; }, get on() { return on; }, totals: () => T };
+})();
+</script>
+<script>
+/* ===== Календарь событий (07.12): всё по расписанию в одном окне + советы при загрузке ===== */
+(function () {
+  const $$ = id => document.getElementById(id);
+  const css = document.createElement('style'); css.textContent = `
+.cal-tabs{display:flex;gap:6px;margin:4px 0 8px}.cal-tabs .btnN{flex:1;padding:6px 4px;font-size:11.5px}.cal-tabs .btnN.on{border-color:#ffb547;color:#ffd58a}
+.cal-r{display:flex;align-items:center;gap:8px;padding:7px 8px;margin-bottom:6px;border-radius:8px;background:rgba(255,255,255,.04);border-left:3px solid var(--cc,#2de2e6)}
+.cal-r.lk{opacity:.5}.cal-r.on{background:rgba(93,255,143,.1);box-shadow:0 0 10px rgba(93,255,143,.25)}.cal-r.done{opacity:.45}
+.cal-ic{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;border:1px solid var(--cc);color:var(--cc);flex:none}
+.cal-tx{flex:1;min-width:0}.cal-tx b{display:block;font-size:12px}.cal-tx small{display:block;color:#9aa0b8;font-size:10px}
+.cal-st{font-size:10.5px;text-align:right;white-space:nowrap;color:#9ff7f9}.cal-st.g{color:#5dff8f;font-weight:700}.cal-st.d{color:#7b7f95}.cal-st.l{color:#ffb547}
+.cal-day{margin:8px 0 3px;font:700 11px 'Russo One',system-ui,sans-serif;color:#ffd58a}.cal-day.me{color:#5dff8f}
+.cal-ch{display:inline-block;margin:2px 4px 2px 0;padding:2px 6px;border-radius:6px;border:1px solid var(--cc);font-size:10px;color:#e8ecff}
+.lg-tip{margin-top:8px;color:#7fe8ea;font-size:11px;line-height:1.3;text-shadow:0 0 4px #000}`;
+  document.head.appendChild(css);
+  const WD = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'], WDN = ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'], ORD = [1, 2, 3, 4, 5, 6, 0];
+  const hm = (h, m) => String(h).padStart(2, '0') + ':' + String(m || 0).padStart(2, '0');
+  const dur = ms => { const t = Math.max(0, Math.round(ms / 60000)), d = Math.floor(t / 1440), h = Math.floor(t % 1440 / 60), m = t % 60; return d ? d + ' д ' + h + ' ч' : h ? h + ' ч ' + m + ' мин' : m + ' мин'; };
+  const mskDay = () => new Date(Date.now() + 3 * 3600e3).getUTCDay();
+  function events() {
+    const L = [];
+    try { GU_EV.forEach(e => L.push({ id: e.id, n: e.n, ic: e.ic, c: e.c, days: e.days, h: e.h, m: e.m, dur: e.dur, need: 'clan', d: e.d })); } catch (e) {}
+    try { const D = EP_DAYS, lv = EP_LV; [['Осколки', 11, 0, 300], ['Гавани', 16, 0, 300], ['Города', 21, 0, 180]].forEach((p, i) => L.push({ id: 'ew' + i, n: 'Война Эпох · ' + p[0], ic: '刻', c: '#ff3c5a', days: D, h: p[1], m: p[2], dur: p[3], need: 'lvl', lv, d: 'Сервер против сервера. Вход: Режимы → Межсерверное.' })); } catch (e) {}
+    return L;
+  }
+  function lock(e) { if (e.need === 'clan' && !P.clan) return 'нужен клан'; if (e.need === 'lvl' && P.lvl < e.lv && !P.admin) return 'с ' + e.lv + ' ур.'; return ''; }
+  function row(e, s, lk) {
+    const now = Date.now(), end = s + e.dur * 60e3; let st = '', cl = '';
+    if (now >= end) { st = 'завершено'; cl = 'd'; } else if (now >= s) { st = 'идёт · ещё ' + dur(end - now); cl = 'g'; } else { st = 'через ' + dur(s - now); }
+    return `<div class="cal-r ${lk ? 'lk' : ''} ${cl === 'g' && !lk ? 'on' : ''} ${cl === 'd' ? 'done' : ''}" style="--cc:${e.c}"><div class="cal-ic">${e.ic}</div><div class="cal-tx"><b>${e.n}</b><small>${hm(e.h, e.m)}–${hm(...endHM(e))}${lk ? ' · ' + lk : ''}</small></div><div class="cal-st ${lk ? 'l' : cl}">${lk ? '🔒' : st}</div></div>`; }
+  const endHM = e => { const t = e.h * 60 + e.m + e.dur; return [Math.floor(t / 60) % 24, t % 60]; };
+  let tab = 'today';
+  function html() {
+    const E = events(), wd = mskDay(); let h = `<div id="calRoot"><div class="cal-tabs"><button class="btnN ${tab === 'today' ? 'on' : ''}" data-cal="today">Сегодня</button><button class="btnN ${tab === 'week' ? 'on' : ''}" data-cal="week">Неделя</button></div>`;
+    if (tab === 'today') {
+      const T = E.filter(e => e.days.includes(wd)).sort((a, b) => a.h * 60 + a.m - b.h * 60 - b.m);
+      h += `<div class="cal-day me">Сегодня · ${WDN[wd]} · МСК</div>` + (T.length ? T.map(e => row(e, mskStart(0, e.h, e.m), lock(e))).join('') : '<p class="hk-note">Сегодня событий по расписанию нет.</p>');
+      const nx = []; for (let k = 1; k <= 7 && nx.length < 3; k++) { const d = (wd + k) % 7; E.filter(e => e.days.includes(d)).sort((a, b) => a.h * 60 + a.m - b.h * 60 - b.m).forEach(e => { if (nx.length < 3) nx.push({ e, k, s: mskStart(k, e.h, e.m) }); }); }
+      if (!T.every(e => Date.now() > mskStart(0, e.h, e.m) + e.dur * 60e3) || !T.length) { /* ещё есть что ждать сегодня */ }
+      h += `<div class="cal-day">Ближайшие в другие дни</div>` + nx.map(o => `<div class="cal-r ${lock(o.e) ? 'lk' : ''}" style="--cc:${o.e.c}"><div class="cal-ic">${o.e.ic}</div><div class="cal-tx"><b>${o.e.n}</b><small>${o.k === 1 ? 'Завтра' : WDN[(wd + o.k) % 7]} · ${hm(o.e.h, o.e.m)}</small></div><div class="cal-st">через ${dur(o.s - Date.now())}</div></div>`).join('');
+      h += `<p class="hk-note" style="margin-top:8px">Ежедневный сброс в 00:00 МСК: активность, попытки, Война Эпох (владение).</p>`;
+    } else {
+      ORD.forEach(d => { const T = E.filter(e => e.days.includes(d)).sort((a, b) => a.h * 60 + a.m - b.h * 60 - b.m); h += `<div class="cal-day ${d === wd ? 'me' : ''}">${WDN[d]}${d === wd ? ' · сегодня' : ''}</div>` + (T.length ? T.map(e => `<span class="cal-ch" style="--cc:${e.c}">${hm(e.h, e.m)} ${e.n}</span>`).join('') : '<small style="color:#7b7f95">нет событий</small>'); });
+    }
+    return h + '</div>';
+  }
+  function bind() {
+    document.querySelectorAll('[data-cal]').forEach(b => b.onclick = () => { tab = b.dataset.cal; open(); });
+    const back = $$('calBack'); if (back) back.onclick = () => renderModes();
+  }
+  function open() { const st = $$('panelBody') ? $$('panelBody').scrollTop : 0; openPanel('刻 Календарь событий', html()); $$('panelBody').scrollTop = st; bind(); }
+  setInterval(() => { if ($$('calRoot') && S.panel) { const st = $$('panelBody').scrollTop; const r = $$('calRoot'); r.outerHTML = html(); $$('panelBody').scrollTop = st; bind(); } }, 30000);
+  const _rm = renderModes; renderModes = function () { _rm.apply(this, arguments); const t = document.querySelector('.md-top'); if (t && !$$('mdCal')) { const b = document.createElement('button'); b.className = 'btnN'; b.id = 'mdCal'; b.textContent = '刻 Календарь'; t.appendChild(b); b.onclick = () => { tab = 'today'; open(); }; } };
+  window.CAL = { open, html, events };
+  /* событие Вспышки для обучения */
+  { const _fc = flareCast; flareCast = function () { const r = _fc.apply(this, arguments); try { tutEv('flare'); } catch (e) {} return r; }; }
+  /* кольцо быстрых иконок в «Охотнике → Досье» */
+  const rcss = document.createElement('style'); rcss.textContent = `.hr-ring{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}.hr-t{padding:7px 2px 5px;border-radius:10px;border:1px solid rgba(45,226,230,.4);background:rgba(255,255,255,.04);text-align:center;cursor:pointer;color:#e8ecff}.hr-t b{display:block;font:700 18px 'Russo One',system-ui,sans-serif;color:#9ff7f9;line-height:1.1}.hr-t span{display:block;font-size:10.5px;margin-top:2px}.hr-t small{display:block;font-size:9px;color:#9aa0b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 2px}`; document.head.appendChild(rcss);
+  const _hd = hDossier; hDossier = function () {
+    const sk = (typeof SKINS !== 'undefined' && SKINS[P.skin]) ? SKINS[P.skin].n : 'нет', ti = (typeof TITLES !== 'undefined' && P.title && TITLES[P.title]) ? TITLES[P.title].n : 'нет', dl = typeof dopLvl === 'function' ? dopLvl() : 0;
+    return `<div class="hr-ring"><div class="hr-t" data-hr="skin"><b>装</b><span>Облик</span><small>${sk}</small></div><div class="hr-t" data-hr="title"><b>称</b><span>Титул</span><small>${ti}</small></div><div class="hr-t" data-hr="dop"><b>位</b><span>Допуск</span><small>уровень ${dl}</small></div><div class="hr-t" data-hr="kao"><b>顔</b><span>Репутация</span><small>3 фракции</small></div></div>` + _hd.apply(this, arguments); };
+  const _rhn = renderHunter; renderHunter = function () { _rhn.apply(this, arguments); const b = $$('panelBody'); if (!b) return;
+    b.querySelectorAll('[data-hr]').forEach(x => x.onclick = () => { const k = x.dataset.hr; if (k === 'skin') renderWardrobe('char'); else if (k === 'title') pickPopup('title'); else if (k === 'dop') renderDop(); else if (typeof renderKao === 'function') renderKao(); }); };
+
+  /* ---------- Советы при загрузке ---------- */
+  const TIPS = [
+    'Ци копится от ударов, умений и полученного урона. Вспышка (氣) и ульта Ёкая тратят её из одной шкалы.',
+    'Ульта Ёкая и Вспышка Ци применяются только вручную: автобой их не нажимает.',
+    'Первый выбор пути Мо или Сянь бесплатный, смена стоит 1399 💎.',
+    'Тренировка копит награды, пока тебя нет в игре. Копилка вмещает до 14 часов.',
+    'Допуск 1 бесплатный: 7 дней входа подряд или конец первой главы.',
+    'Вход 7 дней: пропуск дня не сбрасывает цикл, награда просто ждёт тебя.',
+    'С 60 уровня Мира даёт 10 поручений в день, в конце сундук с сюрпризом.',
+    'Заточка без шанса: собрал ресурсы, и уровень гарантирован.',
+    'Печать кузнеца защищает заточку от потери уровня.',
+    'Босс клана каждый день в 18:30 по Москве: весь клан бьёт одного босса.',
+    'Битва за районы по вторникам: ставки в 13:00, бои в 20:00.',
+    'Война Эпох по понедельникам, средам и пятницам: сервер против сервера, с 100 уровня.',
+    'В Дуэлях решают статы, а не БМ: слабый по БМ соперник может проиграть.',
+    'Кнопка «Пропустить» в Дуэлях открывается с Допуска 2, пропуск боя целиком с Допуска 4.',
+    'Выносливость Склада восстанавливается сама: одно очко каждые 3 часа.',
+    'В Хронопетле в группе опыт каждому растёт на 10–40%.',
+    'В Налёте нужна группа от двух. Не нашёл напарника за 2 минуты, подставят ботов.',
+    'Свалка даёт ресурсы только для транспорта.',
+    'В Тренировке «Ярость» растёт за каждое поражение на этапе, до +50% урона.',
+    'Рекомендуемая БМ босса в Зале боссов подсказывает, готов ли ты к бою.',
+    'Сеты Офуды работают с 3 и с 6 чипов одной школы.',
+    'Лавка осколков продаёт то же, что Магазин, но вдвое дороже. Копи осколки на нужное.',
+    'Уровни, ранги и Пробуждения за деньги не продаются.',
+    'Интерфейс можно расставить самому: Настройки → Основные → Конструктор интерфейса.',
+    'Телефон греется? В Настройках → Графика снизь частоту кадров и свечение.',
+    'Красные зоны боссов отключить нельзя: они показывают, куда не стоять.',
+    'Чудо-оружие можно скрыть на герое в настройках.',
+    'Все события по расписанию собраны в Режимы → Календарь.'
+  ];
+  window.TW_TIPS = TIPS;
+  const lv = $$('lgView');
+  if (lv) { const addTip = () => { const L = lv.querySelector('.lg-load'); if (L && !L.querySelector('.lg-tip')) { const d = document.createElement('div'); d.className = 'lg-tip'; d.textContent = 'Совет: ' + TIPS[Math.floor(Math.random() * TIPS.length)]; L.appendChild(d); } };
+    new MutationObserver(addTip).observe(lv, { childList: true, subtree: true }); addTip(); }
 })();
 </script>
 </body>
