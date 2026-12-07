@@ -2613,7 +2613,7 @@ function resize() {
   const st = $('stage'); st.style.width = w + 'px'; st.style.height = h + 'px';
   let sc = S.landscape ? clamp(Math.min(w / 1180, h / 680), 0.5, 1.3) : Math.min(w / 390, h / 800); sc = clamp(sc, 0.45, 1.6);
   const ui = $('ui'); ui.style.width = (w / sc) + 'px'; ui.style.height = (h / sc) + 'px'; ui.style.transform = `scale(${sc})`;
-  DPR = Math.min(2, devicePixelRatio || 1); W = w; H = h; cv.width = w * DPR; cv.height = h * DPR;
+  DPR = Math.min(typeof GFX_CAP === 'function' ? GFX_CAP() : 2, devicePixelRatio || 1); W = w; H = h; cv.width = w * DPR; cv.height = h * DPR;
 }
 addEventListener('resize', () => resize());
 let last = performance.now(), hudT = 0;
@@ -3175,7 +3175,7 @@ function markMob(m) { const p = proj(m.x, m.y, 0.05); ctx.strokeStyle = '#ff3ea5
   const m = document.createElement('div'); m.id = 'profMenu'; m.className = 'hidden'; $('hud').appendChild(m);
   function fill() { m.innerHTML = `<div class="pm-h"><div class="pm-ava" style="border-color:${CLS[P.cls].color};color:${CLS[P.cls].color}">${P.name[0].toUpperCase()}</div><div><b>${P.name}</b><br><span>${CLS[P.cls].name} · ${P.gender === 'f' ? '♀' : '♂'} · ${P.lvl} ур.</span><br><span style="color:#ffb547">БМ ${P.bm.toLocaleString('ru-RU')}</span></div></div>
     <button class="pm-b" id="pmSet">⚙ Настройки</button><button class="pm-b warn" id="pmExit">⏏ Выход в меню игры</button>`;
-    $('pmSet').onclick = () => { m.classList.add('hidden'); openPanel('⚙ Настройки', `<div class="kt-h">Сохранение</div><p class="hk-note">Игра сама сохраняется каждые 15 секунд, после заданий и при сворачивании.</p><div class="hk-act"><button class="btnN gold" id="svNow">Сохранить сейчас</button><button class="btnN" id="svWipe" style="border-color:#ff5470;color:#ff7a8f">Удалить сохранение</button></div><div class="kt-h" style="margin-top:12px">Отображение</div><div class="hk-act"><button class="btnN" id="wwHide">${typeof SM === 'function' && SM().wh ? 'Показать чудо-оружие' : 'Скрыть чудо-оружие'}</button></div><div class="kt-h" style="margin-top:12px">Звук</div><div class="hk-act"><button class="btnN" id="sndSfx">${window.SFX ? SFX.label('sfx') : ''}</button><button class="btnN" id="sndMus">${window.SFX ? SFX.label('mus') : ''}</button></div><div style="padding:6px 2px;font-size:11px;color:#9aa0b8">Громкость <input type="range" id="sndVol" min="0" max="100" value="${window.SFX ? Math.round(SFX.cfg.vol * 100) : 70}" style="width:60%;vertical-align:middle"></div><div class="kt-h" style="margin-top:12px">Скоро</div>${['Графика и FPS', 'Управление: джойстик и прицел', 'Уведомления', 'Аккаунт и сервер', 'Язык'].map(t => `<div class="skrow" style="opacity:.6"><div class="ic">⚙</div><div class="tx"><b>${t}</b><br><span style="color:#9aa0b8">скоро</span></div></div>`).join('')}`); $('svNow').onclick = () => saveGame(); if (window.SFX) SFX.bind(); $('wwHide').onclick = () => { const q = SM(); q.wh = !q.wh; $('wwHide').textContent = q.wh ? 'Показать чудо-оружие' : 'Скрыть чудо-оружие'; }; let w = false; $('svWipe').onclick = () => { if (!w) { w = true; $('svWipe').textContent = 'Точно удалить?'; return; } wipeSave(); toast('Сохранение удалено. До выхода в меню игра не сохраняется.', 3); S.noSave = true; }; };
+    $('pmSet').onclick = () => { m.classList.add('hidden'); openSettings(); };
     $('pmExit').onclick = () => { m.classList.add('hidden'); openPanel('Выход в меню', '<p>Выйти на экран выбора персонажа?</p><p class="hk-note">Прогресс сохранится — на старте нажми «Продолжить».</p><div class="hk-act"><button class="btnN gold" id="pmYes">Выйти</button><button class="btnN" id="pmNo">Остаться</button></div>'); $('pmYes').onclick = () => { saveGame(true); location.reload(); }; $('pmNo').onclick = closePanel; };
   }
   $('profile').addEventListener('click', e => { e.stopPropagation(); if (!S.started) return; fill(); m.classList.toggle('hidden'); });
@@ -9389,12 +9389,12 @@ function lgVidBind() { const v = $('lgVid'); if (!v) return; v.muted = true; v.d
   const off = () => { const w = $('lgView'); if (w) w.classList.add('novid'); v.remove(); lgSetMode(); }; v.addEventListener('error', off); if (v.error) off(); lgVidPlay(); }
 const LG_VIEWS = {
   title: () => `<video class="lg-vid" id="lgVid" src="title.mp4" poster="title.jpg" autoplay muted loop playsinline webkit-playsinline preload="auto" disablepictureinpicture></video><div class="lg-shade"></div>${lgLogo()}<div class="lg-tap">Коснись экрана, чтобы начать</div><div class="lg-load hidden"><div class="lg-bar"><i></i></div><small></small></div>
-    <div class="lg-foot"><span>прототип v3.7</span><span>16+</span></div>`,
+    <div class="lg-foot"><span>прототип v3.8</span><span>16+</span></div>`,
   start: () => { const s = lgSrv(), n = lgChars(s.id).filter(Boolean).length;
     return `<div class="lg-top"><button class="lg-chip" id="lgAcc">👤 ${LG.acc}</button><button class="lg-ib" id="lgNews" aria-label="Объявления">公<i></i></button><button class="lg-ib" id="lgAdm" aria-label="Режим админа">⚙</button></div>
     ${lgLogo(true)}
     <div class="lg-bottom"><button class="lg-srv" id="lgSrvBtn"><span class="lg-sid">${s.id}</span><b>${s.n}</b><span class="lg-st">${lgStDot(s)}</span><small>${n ? 'персонажей: ' + n : 'нет персонажей'}</small><em>Сменить ›</em></button>
-    <button class="lg-go" id="lgGo">Начать игру</button><div class="lg-foot"><span>прототип v3.7</span><span>16+</span></div></div>`; },
+    <button class="lg-go" id="lgGo">Начать игру</button><div class="lg-foot"><span>прототип v3.8</span><span>16+</span></div></div>`; },
   servers: () => { const mine = LG_SERVERS.filter(s => lgChars(s.id).some(Boolean));
     const card = s => { const ch = lgChars(s.id).filter(Boolean), off = s.st === 'soon';
       return `<button class="lg-sc ${s.id === LG.srv ? 'on' : ''}" data-srv="${s.id}" ${off ? 'disabled' : ''}><span class="lg-sid">${s.id}</span><div class="lg-sci"><b>${s.n}${s.rec ? '<em class="lg-rec">реком.</em>' : ''}</b><small>${lgStDot(s)} · открыт: ${s.open}</small></div>
@@ -10544,7 +10544,7 @@ const _ba0 = basicAttack; basicAttack = function (m) { _ba0.apply(this, argument
     const e = smWE(); if (e && e.id === 2 && !m.dead) for (let i = 0; i < n_(4); i++) vp(m.x, m.y, rr(.5, 1.2), (P.x - m.x) * 2.2 + rr(-1, 1), (P.y - m.y) * 2.2 + rr(-1, 1), 0, 0.45, 0.09, i % 2 ? '#3ddc84' : '#caffdc', { dr: 0.3 }); } catch (e) {} };
 const _cu0 = castUlt; castUlt = function () { const r = _cu0.apply(this, arguments); if (r) { shake(10, 0.08); flash(0.3, '#ff3ea5'); const m = P.target; const x = m ? m.x : P.x, y = m ? m.y : P.y, st = { c: '#ff3ea5', c2: '#ffd0ee', fl: 'ember' }; vPillar(x, y, 1.2, 10, st, 0.7); vRing(x, y, 3.5, st, 0.7, 2); spk(x, y, 0.6, 30, 7, st); } return r; };
 // ---- шаг: обновление частиц, статусов, дрожания
-const _up0 = update; update = function (dt) { V.avg += (dt - V.avg) * 0.05; V.q = V.avg > 0.034 ? 0.5 : (V.avg < 0.024 ? 1 : V.q); let d = dt; if (V.hs > 0) { V.hs -= dt; d = dt * 0.1; } _up0(d); step(dt); };
+const _up0 = update; update = function (dt) { V.avg += (dt - V.avg) * 0.05; const _hi = window.GFX_FPS === 30 ? 0.045 : 0.034, _lo = window.GFX_FPS === 30 ? 0.037 : 0.024; V.qa = window.GFX_ADAPT === false ? 1 : (V.avg > _hi ? 0.5 : (V.avg < _lo ? 1 : (V.qa || 1))); V.q = V.qa * (V.qm == null ? 1 : V.qm); let d = dt; if (V.hs > 0) { V.hs -= dt; d = dt * 0.1; } _up0(d); step(dt); };
 function step(dt) { if (!S.started) return;
   for (let i = V.p.length - 1; i >= 0; i--) { const p = V.p[i]; p.t += dt; if (p.t >= p.life) { V.p.splice(i, 1); continue; } if (p.dr) { const k = Math.max(0, 1 - p.dr * dt); p.vx *= k; p.vy *= k; } p.vz -= p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt;
     if (p.z < 0) { if (p.land || p.k === 'streak' && p.vz < -8) { if (p.land) for (let j = 0; j < n_(2); j++) vp(p.x, p.y, 0.05, rr(-1, 1), rr(-1, 1), rr(1, 2.5), 0.25, 0.05, p.col, { g: 8 }); V.p.splice(i, 1); continue; } p.z = 0; p.vz *= -0.3; p.vx *= 0.6; p.vy *= 0.6; } }
@@ -10668,12 +10668,12 @@ let tk = 0, lastN = 0;
 <script>
 /* ============ ЗВУК: синтез WebAudio (без файлов) — эффекты, интерфейс, музыка ============ */
 const SFX = (() => {
-  const LS = 'tw_snd', cfg = { sfx: 1, mus: 1, vol: 0.7 }; try { Object.assign(cfg, JSON.parse(localStorage.getItem(LS) || '{}')); } catch (e) {}
+  const LS = 'tw_snd', cfg = { sfx: 1, mus: 1, vol: 0.7, sfxV: 1, musV: 1, ui: 1 }; try { Object.assign(cfg, JSON.parse(localStorage.getItem(LS) || '{}')); } catch (e) {}
   let ac = null, master, gS, gM, nb, started = false; const last = {};
   const save = () => { try { localStorage.setItem(LS, JSON.stringify(cfg)); } catch (e) {} };
   function init() { if (ac) return ac; const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; try { ac = new C(); } catch (e) { return null; }
     master = ac.createGain(); master.gain.value = cfg.vol; const cp = ac.createDynamicsCompressor(); master.connect(cp); cp.connect(ac.destination);
-    gS = ac.createGain(); gS.gain.value = cfg.sfx ? 1 : 0; gS.connect(master); gM = ac.createGain(); gM.gain.value = cfg.mus ? 0.55 : 0; gM.connect(master);
+    gS = ac.createGain(); gS.gain.value = cfg.sfx ? cfg.sfxV : 0; gS.connect(master); gM = ac.createGain(); gM.gain.value = cfg.mus ? 0.55 * cfg.musV : 0; gM.connect(master);
     nb = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return ac; }
   function unlock() { const a = init(); if (!a) return; if (a.state !== 'running') a.resume(); if (!started) { started = true; music.start(); } }
   ['pointerdown', 'touchstart', 'keydown'].forEach(ev => document.addEventListener(ev, unlock, { passive: true }));
@@ -10755,7 +10755,8 @@ const SFX = (() => {
     if (m) m.onclick = () => { cfg.mus = cfg.mus ? 0 : 1; if (gM) gM.gain.value = cfg.mus ? 0.55 : 0; m.textContent = label('mus'); save(); };
     if (v) v.oninput = () => { cfg.vol = v.value / 100; if (master) master.gain.value = cfg.vol; save(); }; }
   R.flare = () => { tone(150, 0.9, { type: 'sawtooth', v: 0.25, slide: 500 }); boomA(1.2, 0.6); arp([659, 880, 1175, 1568], 0.06, { d: 0.5, v: 0.12 }); noise(0.7, { type: 'highpass', f: 4000, v: 0.06 });};
-  return { play, cfg, label, bind, unlock, names: Object.keys(R), get ready() { return !!ac; } };
+  function apply() { if (gS) gS.gain.value = cfg.sfx ? cfg.sfxV : 0; if (gM) gM.gain.value = cfg.mus ? 0.55 * cfg.musV : 0; if (master) master.gain.value = cfg.vol; save(); }
+  return { play, cfg, label, bind, unlock, apply, names: Object.keys(R), get ready() { return !!ac; } };
 })();
 window.SFX = SFX;
 // ---- подключение к игре
@@ -10767,7 +10768,7 @@ window.SFX = SFX;
 { const _g = addGear; addGear = function (g) { const r = _g.apply(this, arguments); try { SFX.play('loot'); } catch (e) {} return r; }; }
 { const _r = smRoll; smRoll = function () { const t = _r.apply(this, arguments); try { SFX.play(t && t.ww ? 'gacha0' : 'gacha' + (t ? t.t : 3)); } catch (e) {} return t; }; }
 { const _u = castUlt; castUlt = function () { const r = _u.apply(this, arguments); try { if (r) SFX.play('ult'); } catch (e) {} return r; }; }
-document.addEventListener('click', e => { if (e.target.closest && e.target.closest('button, .btnN, .skrow, .tab, [data-hi], [data-st]')) SFX.play('click'); }, true);
+document.addEventListener('click', e => { if (SFX.cfg.ui !== 0 && e.target.closest && e.target.closest('button, .btnN, .skrow, .tab, [data-hi], [data-st]')) SFX.play('click'); }, true);
 </script>
 <script>
 /* ============ ЦИ (氣) и ВСПЫШКА ЦИ: шкала 0–399, ульта Ёкая и Вспышка тратят из одной шкалы ============
@@ -10847,6 +10848,238 @@ function ciWin() { const l = flv(), key = flKey(), ci = Math.floor(P.ci || 0), y
 function flareWin() { ciWin(); }
 document.addEventListener('keydown', e => { if (e.key === 'f' || e.key === 'F') if (S.started && !/INPUT|TEXTAREA/.test((e.target || {}).tagName || '')) flareCast(); });
 window.flareCast = flareCast; window.ciWin = ciWin;
+</script>
+<script>
+/* ============ НАСТРОЙКИ: Основные · Графика · Звук и вибрация · Гайды (07.12.2026) ============ */
+(function () {
+  const LSG = 'tw_gfx', LSH = 'tw_hap', LSN = 'tw_ntf', TITLE = '⚙ Настройки', VER = 'прототип v3.8';
+  const ld = (k, d) => { try { return Object.assign({}, d, JSON.parse(localStorage.getItem(k) || '{}')); } catch (e) { return Object.assign({}, d); } };
+  const sv = (k, o) => { try { localStorage.setItem(k, JSON.stringify(o)); } catch (e) {} };
+  const $$ = id => document.getElementById(id);
+
+  /* ---------- графика ---------- */
+  const PRE = {
+    low: { aa: 0, glow: 0, fx: 0, shake: 0, flash: 0, hitstop: 0, nums: 1 },
+    mid: { aa: 1, glow: 1, fx: 1, shake: 1, flash: 1, hitstop: 1, nums: 2 },
+    high: { aa: 2, glow: 2, fx: 2, shake: 1, flash: 1, hitstop: 1, nums: 2 } };
+  const PRE_K = ['aa', 'glow', 'fx', 'shake', 'flash', 'hitstop', 'nums'];
+  const PRE_N = { low: 'Низкое', mid: 'Среднее', high: 'Высокое' };
+  function devPre() { const c = navigator.hardwareConcurrency || 4, m = navigator.deviceMemory || 4; if (m <= 2 || c <= 4) return 'low'; if (m >= 6 && c >= 8) return 'high'; return 'mid'; }
+  const G = ld(LSG, Object.assign({ q: 'auto', fps: 60, adapt: 1, fpsShow: 0, anim: 1 }, PRE.mid));
+  if (G.q === 'auto') Object.assign(G, PRE[devPre()]);
+  let shK = 1;
+  const pd = Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, 'shadowBlur');
+  Object.defineProperty(ctx, 'shadowBlur', { get() { return pd.get.call(this); }, set(v) { pd.set.call(this, v * shK); }, configurable: true });
+  window.GFX_CAP = () => [1, 2, 3][G.aa] || 2;
+  window.GFX = G;
+  let fpsEl = null, fT = 0, fN = 0;
+  function fpsBox() { if (!fpsEl) { fpsEl = document.createElement('div'); fpsEl.id = 'fpsBox'; $$('hud').appendChild(fpsEl); } fpsEl.style.display = G.fpsShow ? 'block' : 'none'; }
+  function apply() {
+    shK = [0, 0.5, 1][G.glow]; if (typeof VFX !== 'undefined') VFX.qm = [0.15, 0.5, 1][G.fx];
+    window.GFX_ADAPT = !!G.adapt; window.GFX_FPS = G.fps; document.body.classList.toggle('noanim', !G.anim); fpsBox(); resize(); }
+  { const _rs = resize; resize = function () { _rs.apply(this, arguments); try { ctx.imageSmoothingEnabled = G.aa > 0; ctx.imageSmoothingQuality = ['low', 'medium', 'high'][G.aa] || 'medium'; } catch (e) {} }; }
+  { const _fr = frame; let lf = 0; frame = function (now) { const cap = G.fps; if (cap && now - lf < 1000 / cap - 2) { requestAnimationFrame(frame); return; } lf = now;
+      if (G.fpsShow) { fN++; if (now - fT > 500) { if (fpsEl) fpsEl.textContent = Math.round(fN * 1000 / (now - fT)) + ' FPS' + (typeof VFX !== 'undefined' ? ' · эфф ' + Math.round(VFX.q * 100) + '%' : ''); fN = 0; fT = now; } }
+      _fr(now); }; }
+  { const _u = update; update = function () { const r = _u.apply(this, arguments); if (typeof VFX !== 'undefined') { if (!G.shake) { VFX.sh = 0; VSH.x = 0; VSH.y = 0; } if (!G.flash) VFX.fl = 0; if (!G.hitstop) VFX.hs = 0; } return r; }; }
+  { const _ft = floatText; floatText = function (x, y, t, col, big) { const n = G.nums; if (n === 0) return; if (n === 1 && !big && /^\d+$/.test(String(t))) return; return _ft.apply(this, arguments); }; }
+  const gSave = () => sv(LSG, G);
+  const isCustom = () => G.q === 'custom';
+
+  /* ---------- вибрация ---------- */
+  const H = ld(LSH, { on: 1, lvl: 1, hit: 1, ult: 1, boss: 1, die: 1, ui: 0 });
+  let hLast = 0;
+  function buzz(kind, force) {
+    if (!H.on && !force) return; if (kind !== 'die' && kind !== 'boss' && !force) { const t = performance.now(); if (t - hLast < 140) return; hLast = t; }
+    const tg = window.Telegram && Telegram.WebApp && Telegram.WebApp.HapticFeedback, L = H.lvl;
+    try { if (tg) { if (kind === 'die') tg.notificationOccurred('error'); else if (kind === 'boss') tg.notificationOccurred('success'); else tg.impactOccurred(['light', 'medium', 'heavy'][L]); return; } } catch (e) {}
+    try { if (navigator.vibrate) { const b = [15, 30, 55][L]; navigator.vibrate(kind === 'die' ? [b * 2, 40, b * 2] : kind === 'boss' ? [b, 30, b, 30, b * 2] : b); } } catch (e) {} }
+  window.HAP = { buzz, cfg: H };
+  { const _h = hurtPlayer; hurtPlayer = function () { const hp0 = P.hp; const r = _h.apply(this, arguments); if (H.hit && !P.dead && P.hp < hp0) buzz('hit'); return r; }; }
+  { const _d = die; die = function () { const r = _d.apply(this, arguments); if (H.die) buzz('die'); return r; }; }
+  { const _k = killMob; killMob = function (m) { const was = m && m.dead; const r = _k.apply(this, arguments); if (H.boss && m && !was && m.d && (m.d.boss || m.dboss)) buzz('boss'); return r; }; }
+  { const _c = castUlt; castUlt = function () { const r = _c.apply(this, arguments); if (r && H.ult) buzz('ult'); return r; }; }
+  { const _f = flareCast; flareCast = function () { const r = _f.apply(this, arguments); if (r && H.ult) buzz('ult'); return r; }; window.flareCast = flareCast; }
+  document.addEventListener('click', e => { if (H.ui && e.target.closest && e.target.closest('button, .btnN, .tab')) buzz('ui'); }, true);
+
+  /* ---------- уведомления ---------- */
+  const N = ld(LSN, { all: 1, daily: 1, events: 1, social: 1, idle: 1 });
+
+  /* ---------- аккаунт ---------- */
+  const accId = () => (String(LG.acc).match(/\d+/) || ['0'])[0];
+  const charId = () => { if (!P.cid) P.cid = 1000000 + Math.floor(Math.random() * 9000000); return P.cid; };
+  const srvName = () => { const s = typeof lgSrv === 'function' ? lgSrv() : null; return s ? s.id + ' ' + s.n : '—'; };
+  const mailKey = () => 'tw_mail_' + accId();
+  const getMail = () => { try { return localStorage.getItem(mailKey()) || ''; } catch (e) { return ''; } };
+  const diag = () => `ТаймВей · ${VER}\nАккаунт: ${accId()} (${LG.acc})\nПерсонаж: ${P.name} · ID ${charId()} · ${CLS[P.cls].name} · ${P.lvl} ур.\nСервер: ${srvName()}\nГрафика: ${isCustom() ? 'своя' : PRE_N[G.q] || 'авто'} · кадры ${G.fps || 'макс'} · сглаживание ${G.aa}\nУстройство: ${navigator.userAgent}\nЭкран: ${innerWidth}x${innerHeight} @${devicePixelRatio || 1}`;
+  function copy(t) { try { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t).then(() => toast('Скопировано', 1.5), () => fb()); return; } } catch (e) {} fb();
+    function fb() { const a = document.createElement('textarea'); a.value = t; a.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); toast('Скопировано', 1.5); } catch (e) { toast('Не удалось скопировать', 2); } a.remove(); } }
+
+  /* ---------- гайды ---------- */
+  const GD = [
+    ['🧭', 'Старт и управление', 'Левая половина экрана — невидимый джойстик: опусти палец и веди. Правая — поворот камеры. Щипок двумя пальцами — зум. Тап по заданию в списке — герой сам бежит к цели. Внизу справа: удар, три умения, рывок, АВТО. Зажми умение — на земле появится прицел, потяни палец, отпусти. Мобы в городе не нападают, пока их не ударишь.'],
+    ['📜', 'Задания и новые функции', 'Сюжет и уровень открывают игру по частям: Умения — 5 ур., Кузня — 8, Режимы — 15, События (ежедневные дела) — 17, Импланты — 18, Клан — 30, Небесные врата — 35, Экзоскелет — 100, Зодиак — 110. Каждую новую вещь показывает обучение с подсветкой, за него дают 500 кредитов. Обучение можно пропустить.'],
+    ['⚔️', 'Бой, АВТО и умения', 'Шесть умений открываются на 1 / 5 / 10 / 18 / 26 / 35 уровне, на панель встают любые три. Окно «Ката» → галочки «АВТО» решают, какие умения жмёт автобой. Умения бьют на месте, без цели. Усиливай их гербами Мон (урон, откат, сила эффекта): гнёзда открываются с 15 и 30 ур., три одинаковых Мон сливаются в один уровнем выше.'],
+    ['氣', 'Ци и Вспышка Ци', 'Шкала Ци 0–399 (три кристалла по 100 и запас). Копится от ударов (+4), умений (+10), убийств (+3) и полученного урона (+2), не убывает. Ци тратится на ульту Ёкая (R 100 / SR 150 / SSR 200) и на Вспышку Ци (100 / 200 / 300). Вспышка открывается Пробуждениями I, III и V. На 3 уровне выбор пути: Мо 魔 (скорость атаки, вампиризм) или Сянь 仙 (сила, лечение, неуязвимость 5 с). Смена пути — 1399 💎. И ульта, и Вспышка — только вручную.'],
+    ['妖', 'Ёкай (Демон)', 'Кнопка 妖 — ульта: сильный удар по цели и вокруг. Основной Ёкай даёт ульту и 100% статов, вспомогательный — 30% статов и пассивный бонус. Ульта тратит Ци. Усиление — за кристаллы ёки (их дают элита, боссы подземелий), ★ звёзды — за осколки из дублей. Ёкаев получают в сюжете, Разломах, событиях и Сёкане.'],
+    ['🛤️', 'Путь (подкласс) и Перерождение', 'С 25 уровня открывается цепочка «Путь»: Мира → Наставник → 30 мобов и 5 Хроносплава → Арена пробы. На Арене можно бесплатно пробовать оба пути и мерить урон по манекену, потом подтвердить выбор и получить эпическое оружие пути. Позже смена: путь 💎1299, класс 💎1699, облик (с полом) 💎499 — через «Перерождение» в «Охотник» → Досье.'],
+    ['🛡️', 'Снаряжение, ранги и качество', 'Ранги Р1–Р15. Р1–Р3 дают квесты, Р4 выбивается в подземельях, Р5 и выше открываются Пробуждениями (I — Р5, III — Р7, XI — Р15). Качество внутри ранга: обычное, синее, фиолетовое, оранжевое. «Надеть лучшее» в «Снаряжении» подбирает вещи сам. Оружие у каждого пути своё, чужое надеть нельзя; броня у ♀ и ♂ разная.'],
+    ['🔨', 'Кузня', 'Закалка — +4% статов слота за уровень (предел — ранг × 10), слот помнит закалку при смене вещи. Переплавка — три вещи одного ранга в одну нужного слота. Заточка — до +33, без шанса: набрал ресурсы — уровень твой (на +33 вещь сильнее на 144%). Ресурсы заточки падают с подземелий, Разломов и продаются в Такаре с недельным лимитом.'],
+    ['🔓', 'Пробуждения', 'Пробуждения I–XI открывают ранги снаряжения и Вспышку Ци. Уровни: I — 95, II — 120, III — 150, IV — 200, V — 250, VI — 300, VII — 350, VIII — 400, IX — 430, X — 465, XI — 500. Задания растут по сложности: от убить 10 мобов до финальной цепочки. С IV по XI уровень не растёт, пока не пройдено пробуждение. В прототипе задания ещё в разработке.'],
+    ['🏚️', 'Подземелья и боссы', 'Склад Курогавы и Офис MorningStar открываются сюжетом. Зал боссов: 10 боссов на этаже, выносливость 7, кнопка «Начать бой» сама ведёт к боссу. 1-й этаж — сюжетный и без траты выносливости (лут Р4), дальше этажи открываются уровнем, лут Р4–Р15. Режимы боя: Мир, Клан, ПВП. Выпавшее видно над боссом, в чате и в Журнале трофеев.'],
+    ['🔁', 'Опыт и групповые режимы', 'Хронопетля (с 15 ур.) — фарм опыта. Свалка — ресурсы транспорта, соло или группа до 5. Налёт (с 25 ур.) — групповой данж на 2–5 игроков, награда за первые 2 захода в день, при нехватке игроков подключаются боты. Опыт растёт кубически, потолок уровня — 500.'],
+    ['🤖', 'Сикигами', 'Мини-роботы стихий Плазма, Крио, Ток, Сталь, Ки. В бою два, в поддержке пять. Вкладки: Ядро (уровень, корм), Апгрейд (звёзды, 4 модуля), Сеть (поддержка), Ангар, Вылазки (отправка за наградой). «Сборка» крутится за 💠 осколки или купоны, не за 💎: каждые 10 — минимум SR, на 800 резонанса SSR по выбору.'],
+    ['芯', 'Импланты', 'Чипы вживляются в 6 зон тела, до 24 слотов (3-й слот зоны с 20 ур., 4-й с 40). Школы не привязаны к классу, сеты школ меняют стиль боя. Девять характеристик: урон, крит. урон, меткость, шанс крита, здоровье, защита, маг. защита, уклонение, стойкость. Кибердека — центральный слот (💎1980), прокачка до 100 уровня только за 💎.'],
+    ['甲', 'Экзоскелет', 'Внешний каркас с модами, не пересекается с имплантами. Вкладки по рангам: Р1 открывается на 100 ур., дальше 200, 300, 350, 400, 450, 500. В каждой по 8 модов (5 падают с мобов Войны Эпох, 3 — в Магазине Эпохи). Качество растёт слиянием: 3 золотых дают красный, дальше нужны Ядра эпохи. Сыворотки дают навсегда +атака, +ОЗ, +меткость, +защита.'],
+    ['🎡', 'Колесо удачи', 'Открывается со 100 уровня, при первом заходе дарят 3 ключа. Пять колёс по уровню (100 / 200 / 300 / 400 / 500), ×1 и ×10. Бесплатный поиск раз в день, дальше ключи или 💎. «Удача сервера» (0–500) повышает шанс оранжевого кольца и обнуляется, когда кто-то на сервере его выбил. Веха даёт гарантированное кольцо. Чудо-оружие можно скрыть: «Настройки» → «Графика».'],
+    ['🌐', 'Война Эпох', 'С 100 уровня. Сервер против сервера: Осколки → Гавани → Нефритовый город. Расписание по МСК: 11:00 — Осколки, 16:00 — Гавани, 21:00 — Город, в 00:00 владение сбрасывается. В неделю идёт рейтинг очков (мобы + убийства игроков), топ-10 получает награды, топ-3 — сундук и титул. Моды Экзоскелета падают именно здесь.'],
+    ['👥', 'Клан, друзья и союз', 'Друзья и Отряд — с 12 ур. Клан создаётся с 30 ур. (💠500): должности Мастер, Заместитель, Капитан, Участник, база с NPC, ежедневные задания клана, казна и древо. Вступить можно по списку или заявке, после выхода 24 часа до вступления в другой. Ещё есть Союз (Эн) — пара, и Сэмпай — наставник и ученик.'],
+    ['💎', 'Валюты и Такара', '💎 хронокристаллы — донат, тратятся в Магазине Такары. 💠 хроноосколки — ивенты, тратятся в Лавке осколков (те же товары в 2 раза дороже). Кредиты и металлолом — игровые. Честный донат: уровни, ранги снаряжения и пробуждения не продаются, буст опыта ×2 — не более 2 раз в день.'],
+    ['🚀', 'Как стать сильнее (чек-лист)', '1) Надень лучшее и закали слоты в Кузне. 2) Держи три умения на панели, вставь Мон. 3) Копи Ци: ульта Ёкая в окно босса, Вспышка — на толпу. 4) Бей боссов подземелья своего ранга за снаряжение. 5) Проходи Пробуждения — они открывают новые ранги. 6) Ставь импланты, Сикигами и экзоскелет. 7) Заходи в «События» за ежедневными делами.'],
+    ['❓', 'Частые вопросы', '«Пропал прогресс?» Игра сохраняется на этом устройстве каждые 15 с, облачное сохранение в планах. Не чисти данные приложения и не удаляй сохранение вручную. «Лагает?» «Настройки» → «Графика»: поставь Низкое качество, 30 кадров, выключи свечение и дрожание. «Не нашёл функцию?» Она может открыться позже по уровню: смотри «Задания и новые функции». Остальное — «Основные» → «Поддержка».'] ];
+
+  /* ---------- интерфейс ---------- */
+  let tab = 'main';
+  const chips = (g, k, opts, cur) => `<div class="st-chs">${opts.map(([v, l]) => `<button class="st-ch ${String(cur) === String(v) ? 'on' : ''}" data-st="ch" data-g="${g}" data-k="${k}" data-v="${v}">${l}</button>`).join('')}</div>`;
+  const sw = (g, k, on) => `<button class="st-sw ${on ? 'on' : ''}" data-st="tg" data-g="${g}" data-k="${k}" aria-pressed="${on ? 'true' : 'false'}"><i></i></button>`;
+  const row = (t, s, c) => `<div class="st-row"><div class="st-l"><b>${t}</b>${s ? `<span>${s}</span>` : ''}</div><div class="st-c">${c}</div></div>`;
+  const rowV = (t, s, c) => `<div class="st-rowv"><div class="st-l"><b>${t}</b>${s ? `<span>${s}</span>` : ''}</div>${c}</div>`;
+  const sl = (g, k, v) => `<input type="range" class="st-rg" min="0" max="100" value="${Math.round(v * 100)}" data-st="rg" data-g="${g}" data-k="${k}">`;
+  const SECT = t => `<div class="kt-h" style="margin-top:12px">${t}</div>`;
+
+  function tMain() {
+    const mail = getMail(), wh = typeof SM === 'function' && SM().wh;
+    return SECT('Аккаунт и персонаж') +
+      row('ID аккаунта', LG.acc, `<span class="st-id">${accId()}</span><button class="st-mini" data-st="act" data-a="copyAcc">⧉</button>`) +
+      row('ID персонажа', `${P.name} · ${CLS[P.cls].name} · ${P.lvl} ур.`, `<span class="st-id">${charId()}</span><button class="st-mini" data-st="act" data-a="copyChar">⧉</button>`) +
+      row('Сервер', 'где играет персонаж', `<span class="st-id">${srvName()}</span>`) +
+      rowV('Почта', mail ? 'Привязана (подтверждение — в релизе)' : 'Для восстановления аккаунта', `<div class="st-mail"><input id="stMail" type="email" placeholder="name@example.com" value="${mail.replace(/"/g, '')}"><button class="btnN gold" data-st="act" data-a="mail">Сохранить</button></div>`) +
+      SECT('Уведомления') +
+      row('Уведомления', 'Придут через Telegram-бота, подключим к релизу', sw('n', 'all', N.all)) +
+      (N.all ? row('Таймеры и награды', 'выносливость, ежедневные награды, вылазки', sw('n', 'daily', N.daily)) + row('События', 'Война Эпох, ивенты, акции', sw('n', 'events', N.events)) + row('Клан и друзья', 'приглашения, сообщения, заявки', sw('n', 'social', N.social)) + row('Накопленное', 'додзё и Сикигами: пора забрать', sw('n', 'idle', N.idle)) : '') +
+      SECT('Игра') +
+      row('Язык', 'другие языки — позже', '<span class="st-id">Русский</span>') +
+      row('Чудо-оружие', 'показывать на герое', sw('g', 'ww', !wh)) +
+      row('Сохранение', 'авто каждые 15 с, после заданий и при сворачивании', '<button class="btnN gold" data-st="act" data-a="save">Сохранить</button>') +
+      row('Удалить сохранение', 'нельзя отменить', '<button class="btnN" id="stWipe" style="border-color:#ff5470;color:#ff7a8f" data-st="act" data-a="wipe">Удалить</button>') +
+      SECT('Поддержка') +
+      `<details class="st-det"><summary>🛟 Нужна помощь?</summary><div class="st-dd"><p class="hk-note">Сначала загляни в «Гайды»: там ответы на частые вопросы. Если не помогло — скопируй данные и напиши боту игры, мы увидим версию, сервер и ID.</p><div class="hk-act"><button class="btnN" data-st="act" data-a="guides">Открыть гайды</button><button class="btnN gold" data-st="act" data-a="diag">Скопировать данные</button><button class="btnN" data-st="act" data-a="bot">Написать боту</button></div><textarea id="stRep" class="st-ta" placeholder="Опиши проблему или идею…" maxlength="600"></textarea><div class="hk-act"><button class="btnN" data-st="act" data-a="report">Сохранить сообщение</button></div><p class="hk-note">В прототипе сообщение остаётся на устройстве, отправка заработает в релизе.</p></div></details>` +
+      `<div class="st-ver">${VER} · аккаунт ${accId()} · персонаж ${charId()}</div>` +
+      `<div class="hk-act" style="margin-top:12px"><button class="btnN warn" id="stExit" data-st="act" data-a="exit" style="width:100%;border-color:#ff5470;color:#ff7a8f">⏏ Выйти к выбору персонажа</button></div>`;
+  }
+  function tGfx() {
+    const qn = G.q === 'auto' ? `Авто · подобрано «${PRE_N[devPre()]}»` : isCustom() ? 'Своя настройка' : '';
+    return SECT('Качество') +
+      rowV('Качество графики', qn || 'Один тап — набор настроек ниже', chips('g', 'q', [['auto', 'Авто'], ['low', 'Низкое'], ['mid', 'Среднее'], ['high', 'Высокое']], G.q)) +
+      rowV('Частота кадров', 'Ниже — меньше нагрев и расход заряда', chips('g', 'fps', [[30, '30'], [60, '60'], [0, 'Макс']], G.fps)) +
+      rowV('Сглаживание', 'Чёткость картинки: выше — ровнее края, но тяжелее для видеочипа', chips('g', 'aa', [[0, 'Выкл'], [1, 'Обычное'], [2, 'Высокое']], G.aa)) +
+      SECT('Эффекты') +
+      rowV('Эффекты умений', 'Частицы, кольца и вспышки от умений', chips('g', 'fx', [[0, 'Минимум'], [1, 'Упрощённые'], [2, 'Полные']], G.fx)) +
+      rowV('Свечение', 'Неоновое сияние героя, мобов и умений — самый тяжёлый эффект', chips('g', 'glow', [[0, 'Выкл'], [1, 'Мало'], [2, 'Полное']], G.glow)) +
+      rowV('Числа урона', 'Упрощённые: только крит, лечение и особые', chips('g', 'nums', [[0, 'Выкл'], [1, 'Упрощённые'], [2, 'Все']], G.nums)) +
+      row('Дрожание экрана', 'при мощных ударах', sw('g', 'shake', G.shake)) +
+      row('Вспышки экрана', 'яркие вспышки на весь экран', sw('g', 'flash', G.flash)) +
+      row('Замирание при ударе', 'короткая пауза на сильных ударах', sw('g', 'hitstop', G.hitstop)) +
+      row('Анимации интерфейса', 'пульсации и плавные переходы кнопок', sw('g', 'anim', G.anim)) +
+      SECT('Производительность') +
+      row('Авто-снижение эффектов', 'если кадров не хватает, эффекты временно упрощаются', sw('g', 'adapt', G.adapt)) +
+      row('Показывать FPS', 'счётчик кадров вверху экрана', sw('g', 'fpsShow', G.fpsShow)) +
+      `<p class="hk-note" style="margin-top:10px">Красные зоны и предупреждения боссов (телеграфы) отключить нельзя: они влияют на бой. Настройки графики хранятся на этом устройстве.</p>`;
+  }
+  function tSnd() {
+    const c = SFX.cfg;
+    return SECT('Звук') +
+      row('Звуки эффектов', 'удары, умения, добыча', sw('a', 'sfx', c.sfx)) +
+      row('Музыка', 'фоновая, меняется в бою', sw('a', 'mus', c.mus)) +
+      row('Звуки интерфейса', 'щелчки кнопок', sw('a', 'ui', c.ui !== 0)) +
+      rowV('Общая громкость', '', sl('a', 'vol', c.vol)) +
+      rowV('Громкость музыки', '', sl('a', 'musV', c.musV == null ? 1 : c.musV)) +
+      rowV('Громкость эффектов', '', sl('a', 'sfxV', c.sfxV == null ? 1 : c.sfxV)) +
+      `<div class="hk-act"><button class="btnN" data-st="act" data-a="testSnd">▶ Проверить звук</button></div>` +
+      SECT('Вибрация') +
+      row('Вибрация', 'отклик на удары и события', sw('h', 'on', H.on)) +
+      (H.on ? rowV('Сила', '', chips('h', 'lvl', [[0, 'Слабая'], [1, 'Средняя'], [2, 'Сильная']], H.lvl)) +
+        row('При получении урона', '', sw('h', 'hit', H.hit)) + row('При ульте и Вспышке', '', sw('h', 'ult', H.ult)) + row('При победе над боссом', '', sw('h', 'boss', H.boss)) + row('При смерти', '', sw('h', 'die', H.die)) + row('При нажатии кнопок', '', sw('h', 'ui', H.ui)) +
+        `<div class="hk-act"><button class="btnN" data-st="act" data-a="testHap">▶ Проверить вибрацию</button></div>` : '') +
+      `<p class="hk-note" style="margin-top:10px">На iPhone вибрация работает через Telegram; в обычном браузере iPhone вибрацию не поддерживает.</p>`;
+  }
+  function tGuide() {
+    return `<input id="stQ" class="st-q" placeholder="Поиск по гайдам…" autocomplete="off"><div id="stGl">` + GD.map((g, i) => `<details class="st-g" data-t="${(g[1] + ' ' + g[2]).toLowerCase().replace(/"/g, '')}"${i === 0 ? ' open' : ''}><summary><span class="st-gi">${g[0]}</span>${g[1]}</summary><p>${g[2]}</p></details>`).join('') + `</div><div id="stNo" class="hk-note" style="display:none;text-align:center">Ничего не найдено</div>`;
+  }
+  const TABS = [['main', 'Основные'], ['gfx', 'Графика'], ['snd', 'Звук и вибро'], ['guide', 'Гайды']];
+  function render(keep) {
+    const b = $$('panelBody'); if (S.panel !== TITLE) return; const st = keep ? b.scrollTop : 0;
+    b.innerHTML = `<div class="st-tabs">${TABS.map(([k, l]) => `<button class="st-t ${tab === k ? 'on' : ''}" data-st="tab" data-k="${k}">${l}</button>`).join('')}</div><div class="st-body">${{ main: tMain, gfx: tGfx, snd: tSnd, guide: tGuide }[tab]()}</div>`;
+    b.scrollTop = st; }
+  window.openSettings = function (t) { if (t) tab = t; openPanel(TITLE, ''); render(); };
+
+  /* ---------- обработчики ---------- */
+  const pb = $$('panelBody');
+  function setG(k, v) {
+    if (k === 'ww') { const q = SM(); q.wh = !q.wh; return; }
+    if (k === 'q') { G.q = v; if (v === 'auto') Object.assign(G, PRE[devPre()]); else Object.assign(G, PRE[v]); }
+    else { G[k] = v; if (PRE_K.includes(k)) G.q = 'custom'; }
+    gSave(); apply(); }
+  pb.addEventListener('click', e => {
+    const el = e.target.closest && e.target.closest('[data-st]'); if (!el || S.panel !== TITLE) return; const t = el.dataset.st, g = el.dataset.g, k = el.dataset.k;
+    if (t === 'tab') { tab = k; render(); return; }
+    if (t === 'ch') { const v = isNaN(+el.dataset.v) ? el.dataset.v : +el.dataset.v;
+      if (g === 'g') setG(k, v); else if (g === 'h') { H[k] = v; sv(LSH, H); buzz('hit', true); }
+      render(true); return; }
+    if (t === 'tg') {
+      if (g === 'g') { const cur = k === 'ww' ? !(SM().wh) : !!G[k]; setG(k, k === 'ww' ? 0 : cur ? 0 : 1); }
+      else if (g === 'h') { H[k] = H[k] ? 0 : 1; sv(LSH, H); if (k === 'on' && H.on) buzz('hit', true); }
+      else if (g === 'n') { N[k] = N[k] ? 0 : 1; sv(LSN, N); }
+      else if (g === 'a') { const c = SFX.cfg; c[k] = k === 'ui' ? (c.ui === 0 ? 1 : 0) : (c[k] ? 0 : 1); SFX.apply(); if (k === 'sfx' && c.sfx) SFX.play('click'); }
+      render(true); return; }
+    if (t === 'act') {
+      const a = el.dataset.a;
+      if (a === 'copyAcc') copy(accId()); else if (a === 'copyChar') copy(String(charId()));
+      else if (a === 'save') { saveGame(); }
+      else if (a === 'wipe') { if (!el.dataset.arm) { el.dataset.arm = 1; el.textContent = 'Точно удалить?'; return; } wipeSave(); toast('Сохранение удалено. До выхода в меню игра не сохраняется.', 3); S.noSave = true; el.textContent = 'Удалено'; }
+      else if (a === 'exit') { if (!el.dataset.arm) { el.dataset.arm = 1; el.textContent = 'Точно выйти? Прогресс сохранится'; return; } saveGame(true); location.reload(); }
+      else if (a === 'mail') { const v = ($$('stMail').value || '').trim(); if (v && !/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(v)) return toast('Проверь адрес почты', 2); try { localStorage.setItem(mailKey(), v); } catch (e2) {} toast(v ? 'Почта сохранена' : 'Почта удалена', 2); render(true); }
+      else if (a === 'guides') { tab = 'guide'; render(); }
+      else if (a === 'diag') copy(diag());
+      else if (a === 'bot') { try { const w = window.Telegram && Telegram.WebApp; if (w && w.openTelegramLink) w.openTelegramLink('https://t.me/TimeWay_bot'); else window.open('https://t.me/TimeWay_bot', '_blank'); } catch (e2) {} }
+      else if (a === 'report') { const v = ($$('stRep').value || '').trim(); if (!v) return toast('Напиши, что случилось', 2); let L = []; try { L = JSON.parse(localStorage.getItem('tw_reports') || '[]'); } catch (e2) {} L.push({ t: Date.now(), acc: accId(), ch: charId(), text: v }); try { localStorage.setItem('tw_reports', JSON.stringify(L.slice(-20))); } catch (e2) {} $$('stRep').value = ''; toast('Сохранено на устройстве', 2); }
+      else if (a === 'testSnd') { SFX.unlock(); SFX.play('coin'); setTimeout(() => SFX.play('ult'), 250); }
+      else if (a === 'testHap') buzz('boss', true); } });
+  pb.addEventListener('input', e => {
+    const el = e.target; if (S.panel !== TITLE) return;
+    if (el.dataset && el.dataset.st === 'rg') { SFX.cfg[el.dataset.k] = el.value / 100; SFX.apply(); }
+    if (el.id === 'stQ') { const q = el.value.trim().toLowerCase(); let n = 0; document.querySelectorAll('#stGl .st-g').forEach(d => { const ok = !q || d.dataset.t.includes(q); d.style.display = ok ? '' : 'none'; if (ok) n++; if (q && ok) d.open = true; }); $$('stNo').style.display = n ? 'none' : 'block'; } });
+
+  /* ---------- стили ---------- */
+  const st = document.createElement('style');
+  st.textContent = `#fpsBox{position:absolute;left:50%;top:2px;transform:translateX(-50%);z-index:60;font:700 10px 'Exo 2',monospace;color:#9ff7f9;background:rgba(0,0,0,.55);padding:1px 6px;border-radius:6px;pointer-events:none;display:none}
+.st-tabs{display:flex;gap:4px;position:sticky;top:0;z-index:5;background:#080b18;padding:2px 0 6px}
+.st-t{flex:1;padding:8px 2px;font:700 11px 'Exo 2',sans-serif;color:#9aa0b8;background:rgba(10,18,32,.9);border:1px solid rgba(45,226,230,.22);cursor:pointer;clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%)}
+.st-t.on{color:#06101c;background:linear-gradient(180deg,#2de2e6,#18a9c0);border-color:#2de2e6}
+.st-row,.st-rowv{padding:9px 2px;border-bottom:1px solid rgba(45,226,230,.1)}
+.st-row{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.st-l{flex:1;min-width:0}.st-l b{display:block;font-size:12.5px;color:#e8f4ff;font-weight:600}.st-l span{display:block;font-size:10.5px;color:#8a90a8;line-height:1.35;margin-top:1px}
+.st-c{display:flex;align-items:center;gap:6px;flex:none}
+.st-id{font:700 11.5px 'Exo 2',monospace;color:#9ff7f9}
+.st-mini{background:rgba(45,226,230,.12);border:1px solid rgba(45,226,230,.4);color:#9ff7f9;width:26px;height:26px;cursor:pointer}
+.st-sw{width:42px;height:22px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:#1a1d30;position:relative;cursor:pointer;padding:0;transition:background .15s}
+.st-sw i{position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#7a8099;transition:left .15s,background .15s}
+.st-sw.on{background:rgba(45,226,230,.28);border-color:#2de2e6}.st-sw.on i{left:22px;background:#2de2e6;box-shadow:0 0 8px #2de2e6}
+.st-chs{display:flex;gap:4px;margin-top:6px}
+.st-ch{flex:1;padding:7px 2px;font:600 11px 'Exo 2',sans-serif;color:#aab;background:rgba(10,18,32,.9);border:1px solid rgba(255,255,255,.14);cursor:pointer}
+.st-ch.on{color:#06101c;background:#2de2e6;border-color:#2de2e6}
+.st-rg{width:100%;margin-top:6px;accent-color:#2de2e6}
+.st-mail{display:flex;gap:6px;margin-top:6px}.st-mail input,.st-q,.st-ta{flex:1;width:100%;box-sizing:border-box;background:#0a1020;border:1px solid rgba(45,226,230,.3);color:#e8f4ff;padding:8px;font:12px 'Exo 2',sans-serif}
+.st-ta{min-height:64px;margin-top:8px;resize:vertical}.st-q{margin:2px 0 8px}
+.st-det{margin-top:6px;border:1px solid rgba(45,226,230,.25);background:rgba(8,16,28,.7)}.st-det summary,.st-g summary{padding:10px;font-size:12.5px;font-weight:700;color:#d8ffff;cursor:pointer;list-style:none}
+.st-dd{padding:0 10px 10px}
+.st-g{border:1px solid rgba(45,226,230,.22);background:rgba(8,16,28,.75);margin:5px 0}.st-g[open]{border-color:#2de2e6}.st-g p{margin:0;padding:0 11px 11px;font-size:12px;line-height:1.5;color:#c8d4e6}
+.st-gi{display:inline-block;width:26px;text-align:center;margin-right:6px;color:#2de2e6}
+.st-ver{text-align:center;font-size:10px;color:#6b7390;margin-top:14px}
+body.noanim *,body.noanim *::before,body.noanim *::after{animation:none!important;transition:none!important}`;
+  document.head.appendChild(st);
+  apply();
+})();
 </script>
 </body>
 </html>
