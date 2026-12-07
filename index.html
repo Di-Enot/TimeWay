@@ -9713,13 +9713,13 @@ const DL_TASKS = [
 const DL_CHEST = [20, 40, 60, 80, 100];
 // награды: k — что выдать (см. dlGive)
 const DL_CHEST_R = [[['cr', 3000], ['cells', 15]], [['gem', 10], ['scrap', 50]], [['cr', 6000], ['rose', 2]], [['gem', 20], ['x15', 1]], [['box', 1], ['gem', 30]]];
-const DL_LOGIN = [[['cr', 5000]], [['rose', 3]], [['gem', 30]], [['x15', 1]], [['cells', 30], ['cr', 10000]], [['buq', 1]], [['gem', 100], ['x2', 1], ['rose', 5]]];
+const DL_LOGIN = [[['cr', 5000]], [['rose', 3]], [['gem', 30], ['bigbuq', 1], ['x2', 1]], [['x15', 1]], [['cells', 30], ['cr', 10000]], [['buq', 1]], [['gem', 150], ['x2', 2], ['rose', 5], ['bigbuq', 2], ['scrap', 500]]];
 // случайный сундук: [вес, награда]
 const DL_BOX = [[25, ['rose', 5]], [12, ['buq', 1]], [25, ['x15', 1]], [8, ['x2', 1]], [10, ['gem', 50]], [10, ['cells', 30]], [8, ['scrap', 200]], [2, ['bigbuq', 1]]];
 const DL_NAME = { cr: ['💰', 'кредитов'], gem: ['💎', ''], cells: ['⚡', 'энергоячеек'], scrap: ['🔩', 'стали'], rose: ['🌹', 'Неоновая роза'], buq: ['💐', 'Букет неоновых роз'], bigbuq: ['🎀', 'Большой букет'],
   x15: ['🧪', 'Банка опыта ×1,5 (30 мин)'], x2: ['⚗️', 'Банка опыта ×2 (30 мин)'], box: ['🎁', 'Сундук с сюрпризом'] };
 const dlCr = n => Math.round(n * (1 + P.lvl / 50));
-const dlTxt = ([k, n]) => { const d = DL_NAME[k]; return k === 'cr' ? `${d[0]} ${dlCr(n).toLocaleString('ru-RU')}` : k === 'gem' ? `💎 ${n}` : `${d[0]} ${d[1]}${n > 1 ? ' ×' + n : ''}`; };
+const dlTxt = ([k, n]) => { if (k === 'skin') return '衣 Облик «' + SKINS[n].n + '»'; if (k === 'bot') return '🤖 SSR Сикигами «' + BOTS[n].name + '»'; const d = DL_NAME[k]; return k === 'cr' ? `${d[0]} ${dlCr(n).toLocaleString('ru-RU')}` : k === 'gem' ? `💎 ${n}` : `${d[0]} ${d[1]}${n > 1 ? ' ×' + n : ''}`; };
 
 function DL() { const d = P.dl || (P.dl = { d: '', pr: {}, got: [], sec: 0, f0: null, login: { last: '', n: 0 }, jars: { x15: 0, x2: 0 }, jar: null, ch: null });
   if (d.d !== DL_DAY()) { d.d = DL_DAY(); d.pr = {}; d.got = []; d.sec = 0; d.f0 = dlForge(); }
@@ -9728,6 +9728,8 @@ function dlForge() { let s = 0; for (const k of SLOTS) { s += (P.temper && P.tem
 function dlGive(r, silent) { const [k, n] = r, R = P.roses || (P.roses = { rose: 0, buq: 0, bigbuq: 0 }), J = DL().jars;
   if (k === 'cr') P.coins += dlCr(n); else if (k === 'gem') P.gems = (P.gems || 0) + n; else if (k === 'cells') P.cells += n; else if (k === 'scrap') P.scrap = (P.scrap || 0) + n;
   else if (k in R) R[k] += n; else if (k === 'x15' || k === 'x2') J[k] += n; else if (k === 'box') return dlBox(silent);
+  else if (k === 'skin') { grantSkin(n); return `衣 Облик «${SKINS[n].n}»`; }
+  else if (k === 'bot') { if (!P.bots[n]) { giveBot(n); return `🤖 ${BOTS[n].rar} Сикигами «${BOTS[n].name}»`; } P.gems = (P.gems || 0) + 300; return '💎 300 (питомец уже есть)'; }
   return dlTxt(r); }
 function dlBox() { let t = DL_BOX.reduce((a, b) => a + b[0], 0), r = Math.random() * t; for (const [w, it] of DL_BOX) { r -= w; if (r <= 0) return '🎁 → ' + dlGive(it); } return dlGive(DL_BOX[0][1]); }
 function dlPts() { const d = DL(); return DL_TASKS.reduce((a, t) => a + (t.ok() && (d.pr[t.id] || 0) >= t.need ? t.pts : 0), 0); }
@@ -9797,9 +9799,16 @@ setInterval(() => { if (!S.started) return; const d = DL(), f = dlForge(); if (f
 // ---- окно «События»
 let dlTab = 'act';
 function dlDot() { const b = $('btnEvents'); if (!b || !S.started) return; const d = DL(), pts = dlPts(); const chest = DL_CHEST.some((v, i) => pts >= v && !d.got.includes(i));
-  b.classList.toggle('dl-dot', chest || dlLoginReady()); }
+  b.classList.toggle('dl-dot', chest || dlLoginReady() || scReady()); }
+// ---- стартовый календарь: один раз на персонажа, 7 дней, по одному в день
+const SC_R = [[['cr', 20000], ['cells', 50]], [['x15', 2], ['rose', 5]], [['skin', 'start']], [['gem', 100], ['scrap', 300]], [['x2', 2], ['buq', 1]], [['cells', 100], ['cr', 30000]], [['bot', 'rei']]];
+const SC = () => P.sc || (P.sc = { got: [], last: '' });
+const scLive = () => SC().got.length < 7;
+const scReady = () => S.started && scLive() && SC().last !== DL_DAY();
+function scClaim() { if (!scReady()) return; const C = SC(), i = C.got.length, got = SC_R[i].map(r => dlGive(r)); C.got.push(DL_DAY()); C.last = DL_DAY(); toast(`🎁 Старт, день ${i + 1}: ${got.join(' · ')}`, 4); dlDot(); if (!scLive()) dlTab = 'login'; dlRender(); }
+if (typeof SKINS !== 'undefined') SKINS.start = { n: 'Стартовый стиль', b: 1, src: 'календарь новичка, 3-й день', c: '#7dffb0' };
 function dlRender() { const d = DL(), pts = dlPts(), ch = dlCH(), jl = dlJarLeft();
-  let h = `<div class="ktabs dl-tabs"><button data-dlt="act" class="${dlTab === 'act' ? 'on' : ''}">Активность</button><button data-dlt="login" class="${dlTab === 'login' ? 'on' : ''}">Вход${dlLoginReady() ? ' <i class="dl-r"></i>' : ''}</button><button data-dlt="ch" class="${dlTab === 'ch' ? 'on' : ''}">Поручения</button></div>`;
+  let h = `<div class="ktabs dl-tabs"><button data-dlt="act" class="${dlTab === 'act' ? 'on' : ''}">Активность</button><button data-dlt="login" class="${dlTab === 'login' ? 'on' : ''}">Вход${dlLoginReady() ? ' <i class="dl-r"></i>' : ''}</button><button data-dlt="ch" class="${dlTab === 'ch' ? 'on' : ''}">Поручения</button>${scLive() ? `<button data-dlt="start" class="${dlTab === 'start' ? 'on' : ''}">Старт${scReady() ? ' <i class="dl-r"></i>' : ''}</button>` : ''}</div>`;
   if (jl || d.jars.x15 || d.jars.x2) h += `<div class="dl-jar">${jl ? `<b>🧪 Опыт ×${String(d.jar.k).replace('.', ',')}</b> ещё ${Math.ceil(jl / 60e3)} мин` : '<span>Банки опыта</span>'}<span class="dl-sp"></span>${d.jars.x15 ? `<button class="btnN" data-jar="x15">×1,5 · ${d.jars.x15}</button>` : ''}${d.jars.x2 ? `<button class="btnN" data-jar="x2">×2 · ${d.jars.x2}</button>` : ''}</div>`;
   if (dlTab === 'act') {
     h += `<div class="dl-bar"><div class="dl-pts"><b>${pts}</b><small>очков</small></div><div class="dl-line"><i style="width:${Math.min(100, pts)}%"></i>${DL_CHEST.map((v, i) => `<button class="dl-ch ${pts >= v ? 'ok' : ''} ${d.got.includes(i) ? 'got' : ''}" data-dlc="${i}" style="left:${v}%"><span>${d.got.includes(i) ? '✓' : i === 4 ? '🎁' : '📦'}</span><small>${v}</small></button>`).join('')}</div></div>
@@ -9810,6 +9819,10 @@ function dlRender() { const d = DL(), pts = dlPts(), ch = dlCH(), jl = dlJarLeft
     h += `<p class="hk-note" style="margin-top:0">Заходи каждый день — награда растёт к 7-му дню. Пропустил день — не страшно, цикл не сбрасывается.</p><div class="dl-cal">` + DL_LOGIN.map((rw, i) => { const got = i < cur, today = i === cur;
       return `<div class="dl-day ${got ? 'got' : ''} ${today && rd ? 'now' : ''} ${i === 6 ? 'big' : ''}"><small>День ${i + 1}</small><div>${rw.map(dlTxt).join('<br>')}</div>${got ? '<em>✓</em>' : ''}</div>`; }).join('') + '</div>';
     h += `<div class="en-acts" style="margin-top:10px"><button class="btnN gold" id="dlLogin" ${rd ? '' : 'disabled'}>${rd ? `Забрать награду дня ${cur + 1}` : 'Сегодня уже получено — приходи завтра'}</button></div>`;
+  } else if (dlTab === 'start' && scLive()) { const C = SC(), cur = C.got.length, rd = scReady();
+    h += `<p class="hk-note" style="margin-top:0">Подарки новичка: один раз на персонажа, по одному в день. На 3-й день — стиль, на 7-й — редкий SSR-питомец.</p><div class="dl-cal">` + SC_R.map((rw, i) => { const got = i < cur, today = i === cur;
+      return `<div class="dl-day ${got ? 'got' : ''} ${today && rd ? 'now' : ''} ${i === 2 || i === 6 ? 'big' : ''}"><small>День ${i + 1}</small><div>${rw.map(dlTxt).join('<br>')}</div>${got ? '<em>✓</em>' : ''}</div>`; }).join('') + '</div>';
+    h += `<div class="en-acts" style="margin-top:10px"><button class="btnN gold" id="scGo" ${rd ? '' : 'disabled'}>${rd ? `Забрать подарок дня ${cur + 1}` : 'Сегодня уже получено — приходи завтра'}</button></div>`;
   } else { if (!ch) h += `<div class="dl-lock">任<b>Поручения Миры</b><small>Откроются с ${DL_CHAIN_LV} уровня. Каждый день — 10 поручений, за каждое опыт, за все — большой опыт и сундук с сюрпризом: розы, банки опыта, 💎.</small></div>`;
     else { h += `<div class="dl-chh"><b>Поручения Миры</b><small>${ch.done ? 'На сегодня всё — новые завтра' : `шаг ${ch.st + 1} из 10 · за шаг опыт +${dlStepExp()}`}</small></div><div class="dl-steps">` + ch.plan.map((s, i) => { const st = DL_STEPS[s[0]](s[1]);
         return `<div class="dl-s ${i < ch.st || ch.done ? 'ok' : ''} ${i === ch.st && !ch.done ? 'cur' : ''}"><i>${i < ch.st || ch.done ? '✓' : i + 1}</i><span>${st.n}${i === ch.st && !ch.done ? ` · ${ch.c}/${st.need}` : ''}</span></div>`; }).join('') + '</div>';
@@ -9821,7 +9834,7 @@ function dlRender() { const d = DL(), pts = dlPts(), ch = dlCH(), jl = dlJarLeft
   B.querySelectorAll('[data-dlc]').forEach(b => b.onclick = () => { const i = +b.dataset.dlc, pts2 = dlPts(); if (d.got.includes(i)) return; if (pts2 < DL_CHEST[i]) return toast(`Нужно ${DL_CHEST[i]} очков активности · в сундуке: ${DL_CHEST_R[i].map(dlTxt).join(', ')}`, 2.5);
     d.got.push(i); const got = DL_CHEST_R[i].map(r => dlGive(r)); toast(`📦 ${got.join(' · ')}`, 3.5); dlDot(); dlRender(); });
   B.querySelectorAll('[data-dlg]').forEach(b => b.onclick = () => { const t = DL_TASKS.find(x => x.id === b.dataset.dlg); closePanel(); t.go(); });
-  const lg = $('dlLogin'); if (lg) lg.onclick = dlLoginClaim; const go = $('dlGo'); if (go) go.onclick = () => { closePanel(); dlChainGo(); }; const sk = $('dlSkip'); if (sk) sk.onclick = dlChainSkip; }
+  const lg = $('dlLogin'); if (lg) lg.onclick = dlLoginClaim; const sg = $('scGo'); if (sg) sg.onclick = scClaim; const go = $('dlGo'); if (go) go.onclick = () => { closePanel(); dlChainGo(); }; const sk = $('dlSkip'); if (sk) sk.onclick = dlChainSkip; }
 $('btnEvents').onclick = () => dlRender();
 // первый вход за день: подсказка
 { let dlHi = ''; setInterval(() => { if (!S.started || dlHi === DL_DAY() || P.lvl < 17) return; dlHi = DL_DAY(); dlDot(); if (dlLoginReady()) setTimeout(() => toast('📅 Награда за вход ждёт тебя в «События»', 3), 4000); }, 3000); }
