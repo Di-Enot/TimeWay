@@ -11202,5 +11202,96 @@ body.hudedit #hintBar:empty{display:block !important;min-width:120px;min-height:
   const bo = $$('btnOrient'); if (bo) bo.addEventListener('click', () => setTimeout(applyAll, 50));
 })();
 </script>
+<script>
+/* ===== Подача прогресса (07.12): «БМ +N», рука-подсказка, окно «Пока тебя не было» ===== */
+(function () {
+  const $$ = id => document.getElementById(id);
+  const fmt = n => Math.round(n).toLocaleString('ru-RU');
+  const css = document.createElement('style'); css.textContent = `
+.bmpop{position:absolute;left:50%;top:33%;transform:translateX(-50%);z-index:60;pointer-events:none;font:800 24px 'Russo One',system-ui,sans-serif;color:#ff5a4a;-webkit-text-stroke:1px #2a0508;text-shadow:0 0 12px rgba(255,60,60,.85),0 2px 0 #2a0508;white-space:nowrap;animation:bmUp 1.5s ease-out forwards}
+@keyframes bmUp{0%{opacity:0;transform:translate(-50%,14px) scale(.6)}15%{opacity:1;transform:translate(-50%,0) scale(1.15)}30%{transform:translate(-50%,-4px) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-46px) scale(1)}}
+body.noanim .bmpop{animation:none;opacity:1}
+#handHint{position:absolute;z-index:58;pointer-events:none;width:0;height:0}
+#handHint .hh-h{position:absolute;width:34px;height:34px;margin:-6px 0 0 -10px;animation:hhTap 1s ease-in-out infinite;filter:drop-shadow(0 0 6px rgba(45,226,230,.9))}
+#handHint .hh-t{position:absolute;width:158px;padding:6px 8px;background:rgba(10,12,26,.95);border:1px solid #2de2e6;border-radius:8px;color:#e8ecff;font:11px/1.3 system-ui,sans-serif;text-align:center;box-shadow:0 0 12px rgba(45,226,230,.4)}
+@keyframes hhTap{0%,100%{transform:translateY(0)}50%{transform:translateY(8px)}}
+body.noanim #handHint .hh-h{animation:none}
+#awayPop{position:fixed;inset:0;z-index:75;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55)}
+#awayPop .aw{width:min(300px,88vw);background:rgba(16,14,30,.97);border:1px solid #b07cff;border-radius:12px;padding:12px;color:#e8ecff;font:12px/1.35 system-ui,sans-serif;box-shadow:0 0 24px rgba(176,124,255,.4)}
+#awayPop h3{margin:0 0 2px;font:700 15px 'Russo One',system-ui,sans-serif;color:#d7b8ff;text-align:center}
+#awayPop .aw-s{text-align:center;color:#9aa0b8;margin-bottom:8px}
+#awayPop .aw-r{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid rgba(255,255,255,.07)}
+#awayPop .aw-r b{color:#ffd58a}
+#awayPop .aw-bar{height:6px;border-radius:3px;background:#241c3a;margin:8px 0 10px;overflow:hidden}#awayPop .aw-bar i{display:block;height:100%;background:linear-gradient(90deg,#7b4dff,#b07cff)}
+#awayPop .aw-b{display:flex;gap:8px}#awayPop button{flex:1;padding:9px 4px;border-radius:8px;border:1px solid #6b5cff;background:#171a38;color:#d7ccff;font-size:12.5px}
+#awayPop button.g{border-color:#ffb547;color:#ffd58a;background:#2a2010}`;
+  document.head.appendChild(css);
+  const ui = () => $$('ui');
+  const kUi = () => { const u = ui(); return u && u.offsetWidth ? (u.getBoundingClientRect().width / u.offsetWidth) || 1 : 1; };
+
+  /* ---------- 1. «БМ +N» ---------- */
+  let last = null, lastId = null, acc = 0, tmr = 0, mute = 0;
+  function bmPop(d) {
+    if (!(d >= 1) || !ui()) return; const e = document.createElement('div'); e.className = 'bmpop'; e.textContent = 'БМ +' + fmt(d); ui().appendChild(e); setTimeout(() => e.remove(), 1600); }
+  function bmWatch() {
+    if (typeof P === 'undefined' || !P || !isFinite(P.bm) || !S.started) return;
+    if (last === null || lastId !== P.cid || performance.now() < mute) { last = P.bm; lastId = P.cid; return; }
+    const d = P.bm - last; if (!d) return; last = P.bm;
+    if (d > 0 && !(window.HUDED && HUDED.on) && !P.admin) { acc += d; clearTimeout(tmr); tmr = setTimeout(() => { const a = acc; acc = 0; bmPop(a); }, 350); }
+  }
+  const _rh = renderHud; renderHud = function () { _rh.apply(this, arguments); bmWatch(); };
+  const muteNow = () => { mute = performance.now() + 1500; last = null; acc = 0; };
+  { const _lg = loadGame; loadGame = function (d) { muteNow(); const r = _lg.apply(this, arguments); muteNow(); try { awayAsk(d); } catch (e) {} return r; };
+    const _sg = startGame; startGame = function () { muteNow(); const r = _sg.apply(this, arguments); muteNow(); return r; };
+    const _ab = adminBoost; adminBoost = function () { muteNow(); const r = _ab.apply(this, arguments); muteNow(); return r; }; }
+
+  /* ---------- 2. Рука-подсказка ---------- */
+  const vis = id => { const e = $$(id); return !!(e && !e.classList.contains('hidden') && e.offsetWidth > 0); };
+  const HH = [
+    { k: 'ci', el: 'ciBar', t: 'Здесь копится Ци. Тап — подробности', when: () => P.ci >= 100 && vis('ciBar') },
+    { k: 'flare', el: 'btnFlare', t: 'Вспышка Ци: жми, когда хватает 氣', when: () => vis('btnFlare') },
+    { k: 'ult', el: 'btnUlt', t: 'Ульта Ёкая. Копится из той же Ци', when: () => P.yokai && vis('btnUlt') },
+    { k: 'dojo', el: 'btnModes', t: 'Тренировка открыта: копит награды, пока тебя нет. Заходи в «Режимы»', when: () => P.lvl >= 8 && vis('btnModes') }
+  ];
+  let cur = null, wait = 0;
+  const busy = () => !S.started || S.dialog || S.panel || S.hidden || P.dead || (typeof tutCur !== 'undefined' && tutCur) || (window.HUDED && HUDED.on) || (typeof inDungeon === 'function' && inDungeon()) || $$('awayPop');
+  function hhPlace() {
+    if (!cur) return; const t = $$(cur.el), h = $$('handHint'); if (!t || !h) return; const r = t.getBoundingClientRect(), u = ui().getBoundingClientRect(), k = kUi();
+    const cx = (r.left + r.width / 2 - u.left) / k, cy = (r.top + r.height / 2 - u.top) / k, rh = r.height / k / 2, below = cy < 380, W = 390;
+    h.style.left = cx + 'px'; h.style.top = (below ? cy + rh - 2 : cy - rh - 30) + 'px';
+    const hand = h.querySelector('.hh-h'), tx = h.querySelector('.hh-t'); hand.style.transform = below ? '' : 'rotate(180deg)';
+    tx.style.left = Math.max(4 - cx, Math.min(W - 162 - cx, -79)) + 'px'; tx.style.top = below ? '30px' : '-62px'; }
+  function hhHide(done) { const h = $$('handHint'); if (h) h.remove(); if (cur && done) { (P.hnt = P.hnt || {})[cur.k] = 1; wait = 4; } cur = null; }
+  function hhShow(c) {
+    cur = c; c.at = performance.now(); const h = document.createElement('div'); h.id = 'handHint';
+    h.innerHTML = '<svg class="hh-h" viewBox="0 0 24 24"><path d="M9 11V5a1.5 1.5 0 0 1 3 0v5.5l4.2.9a2 2 0 0 1 1.6 2L17 19a3 3 0 0 1-3 2.5H11a3 3 0 0 1-2.4-1.2L5 15.5a1.4 1.4 0 0 1 2.1-1.8L9 15z" fill="#fff" stroke="#10131f" stroke-width="1.2" stroke-linejoin="round"/></svg><div class="hh-t"></div>';
+    h.querySelector('.hh-t').textContent = c.t; ui().appendChild(h); hhPlace(); }
+  document.addEventListener('click', e => { if (cur && e.target.closest && e.target.closest('#' + cur.el)) hhHide(true); }, true);
+  setInterval(() => {
+    if (typeof P === 'undefined' || !P || !ui()) return; if (wait > 0) wait--;
+    if (cur) { if (busy() || !vis(cur.el) || performance.now() - cur.at > 9000) hhHide(!busy() && vis(cur.el)); else hhPlace(); return; }
+    if (wait > 0 || busy()) return; const s = P.hnt || (P.hnt = {});
+    for (const c of HH) { if (s[c.k]) continue; let ok = false; try { ok = c.when(); } catch (e) {} if (ok) { if (P.admin) { s[c.k] = 1; continue; } hhShow(c); break; } }
+  }, 1000);
+
+  /* ---------- 3. «Пока тебя не было» ---------- */
+  function awayShow(ms) {
+    if (typeof dojoState !== 'function') return; const d = dojoState(); if (!d.best) return; dojoTickSafe(); const B = d.bank, pct = dojoBankPct();
+    if (B.min < 5) return; const hh = Math.floor(ms / 3600000), mm = Math.floor(ms / 60000) % 60, rows = [];
+    if (B.exp >= 1) rows.push(['Опыт', fmt(B.exp)]); if (B.cr >= 1) rows.push(['Кредиты', fmt(B.cr)]); if (B.gumi >= 1) rows.push(['Печати клана', Math.floor(B.gumi)]);
+    if (B.steel) rows.push(['Хроносталь', '×' + B.steel]); if (B.cata) rows.push(['Катализатор горна', '×' + B.cata]); if (B.gear && B.gear.length) rows.push(['Снаряжение', '×' + B.gear.length]);
+    const p = document.createElement('div'); p.id = 'awayPop';
+    p.innerHTML = `<div class="aw"><h3>Пока тебя не было</h3><div class="aw-s">${hh ? hh + ' ч ' : ''}${mm} мин · Тренировка копила награды</div>${rows.map(r => `<div class="aw-r"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')}<div class="aw-bar"><i style="width:${pct}%"></i></div><div class="aw-b"><button id="awLater">Позже</button><button class="g" id="awTake">Забрать</button></div></div>`;
+    document.body.appendChild(p);
+    $$('awLater').onclick = () => p.remove();
+    $$('awTake').onclick = () => { const got = dojoCollect(); if (got.length) log('Тренировка · копилка: ' + got.join(', ')); p.remove(); if (typeof renderHud === 'function') renderHud(); };
+  }
+  function awayAsk(d) {
+    const ms = Date.now() - (d && d.t || Date.now()); if (!(ms >= 10 * 60000)) return; let n = 0;
+    const iv = setInterval(() => { n++; if (n > 40) return clearInterval(iv); if (typeof tutCur !== 'undefined' && tutCur || S.dialog || S.panel) return; clearInterval(iv); awayShow(ms); }, 700);
+  }
+  window.FEEL = { bmPop, awayShow, hh: HH, hhCur: () => cur, hhHide, mute: muteNow };
+})();
+</script>
 </body>
 </html>
