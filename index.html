@@ -1069,7 +1069,7 @@ html,body{position:fixed;inset:0;overscroll-behavior:none}
 #login{position:absolute;inset:0;z-index:70;background:#05040d;overflow:hidden;pointer-events:auto;font-family:inherit;color:#e9e6ff}
 #login.hidden{display:none}
 #lgBg{position:absolute;inset:0;width:100%;height:100%}
-#lgBgImg{position:absolute;inset:-20px;display:none;background:#05040d url(title_bg.jpg) center/cover no-repeat}#login.lg-img #lgBgImg{display:block}
+#lgBgImg{position:absolute;inset:-20px;display:none;background:linear-gradient(rgba(5,4,13,.55),rgba(5,4,13,.82)),#05040d url(title.jpg) center/cover no-repeat;filter:blur(7px)}#login.lg-img #lgBgImg{display:block}
 #lgView{position:absolute;inset:0;display:flex;flex-direction:column;padding:14px;overflow:auto}
 .lg-title{justify-content:center;align-items:center;cursor:pointer}
 #lgView.lg-title:not(.novid){justify-content:flex-end;padding-bottom:max(56px,9vh)}.lg-title:not(.novid) .lg-logo{display:none}
@@ -1086,6 +1086,11 @@ html,body{position:fixed;inset:0;overscroll-behavior:none}
 .lg-ring span{font-size:56px;color:#fff;text-shadow:0 0 16px #ff3ea5;animation:lgSpin 14s linear infinite reverse}
 @keyframes lgSpin{to{transform:rotate(360deg)}}
 .lg-logo.sm{margin-top:8vh}.lg-logo.sm .lg-ring{width:84px;height:84px}.lg-logo.sm .lg-ring span{font-size:38px}.lg-logo.sm h1{font-size:30px}
+.lg-logo img{display:block;width:min(86%,420px);margin:0 auto;filter:drop-shadow(0 0 14px rgba(120,80,255,.5));pointer-events:none;user-select:none}.lg-logo.sm img{width:min(60%,260px)}
+#lgView.lg-start{background:linear-gradient(rgba(5,4,13,.35) 0,rgba(5,4,13,0) 22%,rgba(5,4,13,0) 58%,rgba(5,4,13,.92) 100%),url(title.jpg) center top/cover no-repeat,#05040d}
+.lg-start .lg-top{position:relative;z-index:1}.lg-start .lg-chip,.lg-start .lg-ib{background:rgba(5,4,13,.72);backdrop-filter:blur(4px)}
+.lg-start .lg-srv{background:rgba(8,6,22,.82);backdrop-filter:blur(6px)}
+.lg-start .lg-foot{text-shadow:0 0 4px #000}
 .lg-tap{margin-top:16vh;color:#e9e6ff;font-size:14px;letter-spacing:1px;animation:lgBlink 1.6s ease-in-out infinite}
 @keyframes lgBlink{50%{opacity:.25}}
 .lg-load{margin-top:16vh;width:78%;text-align:center}.lg-load small{color:#9aa0b8;font-size:11px}
@@ -9418,7 +9423,7 @@ function lgBg() { const box = $('login'); if (!box || box.classList.contains('hi
 function lgShow(view) { LG.view = view; const v = $('lgView'); v.onclick = null; v.className = 'lg-v lg-' + view; v.innerHTML = LG_VIEWS[view](); (LG_BIND[view] || (() => {}))(); lgSetMode(); if (!lgRaf) lgBg(); }
 const lgSrv = () => LG_SERVERS.find(s => s.id === LG.srv);
 const lgStDot = s => `<span class="lg-dot" style="--sc:${LG_ST[s.st][1]}"></span>${LG_ST[s.st][0]}`;
-const lgLogo = small => `<div class="lg-logo ${small ? 'sm' : ''}"><div class="lg-ring"><span>时</span></div><h1>Time<em>Way</em></h1><div class="lg-tag">охотники за временем</div></div>`;
+const lgLogo = small => `<div class="lg-logo ${small ? 'sm' : ''}"><img src="timeway_logo.png" alt="TimeWay" draggable="false"></div>`;
 // заставка-видео (title.mp4 рядом с index.html; 03.12). Нет файла — обычный логотип на анимированном фоне
 function lgVidPlay() { const v = $('lgVid'); if (v && v.paused) { v.muted = true; const p = v.play(); if (p && p.catch) p.catch(() => {}); } }
 function lgVidBind() { const v = $('lgVid'); if (!v) return; v.muted = true; v.defaultMuted = true;
@@ -9428,7 +9433,6 @@ const LG_VIEWS = {
     <div class="lg-foot"><span>прототип v3.8</span><span>16+</span></div>`,
   start: () => { const s = lgSrv(), n = lgChars(s.id).filter(Boolean).length;
     return `<div class="lg-top"><button class="lg-chip" id="lgAcc">👤 ${LG.acc}</button><button class="lg-ib" id="lgNews" aria-label="Объявления">公<i></i></button><button class="lg-ib" id="lgAdm" aria-label="Режим админа">⚙</button></div>
-    ${lgLogo(true)}
     <div class="lg-bottom"><button class="lg-srv" id="lgSrvBtn"><span class="lg-sid">${s.id}</span><b>${s.n}</b><span class="lg-st">${lgStDot(s)}</span><small>${n ? 'персонажей: ' + n : 'нет персонажей'}</small><em>Сменить ›</em></button>
     <button class="lg-go" id="lgGo">Начать игру</button><div class="lg-foot"><span>прототип v3.8</span><span>16+</span></div></div>`; },
   servers: () => { const mine = LG_SERVERS.filter(s => lgChars(s.id).some(Boolean));
