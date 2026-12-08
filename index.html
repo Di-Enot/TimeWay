@@ -11470,12 +11470,15 @@ const tierOf = s => s > 10 ? 3 : s > 5 ? 2 : 1;
 const TIERC = ['', '#b56cff', '#ff4a5a', '#ffcc33'], TIERN = ['', 'фиолетовые', 'красные', 'золотые'], FORM = ['', 'Mk-I', 'Mk-II', 'Mk-III'];
 const DUP = () => P.dups || (P.dups = {});
 function starsH(s) { const t = tierOf(s), n = (s - 1) % 5 + 1; let h = ''; for (let i = 1; i <= 5; i++) h += `<span style="color:${i <= n ? TIERC[t] : '#3a3f5c'}">★</span>`; return h; }
-function fodderOf(id) { const r = BOTS[id].rar; let n = 0; for (const o in DUP()) if (o !== id && BOTS[o] && BOTS[o].rar === r) n += DUP()[o]; return n; }
-function canFuse(id) { const b = P.bots[id]; return !!b && b.stars < MAXST && (DUP()[id] || 0) >= FUSE_COPY[b.stars] && fodderOf(id) >= FUSE_FOD[b.stars]; }
+const FOD_PTS = { R: 1, SR: 2, SSR: 3 };
+function mates(id) { const el = BOTS[id].el, out = []; for (const o in DUP()) if (o !== id && BOTS[o] && BOTS[o].el === el && DUP()[o] > 0) out.push(o); return out.sort((a, b) => FOD_PTS[BOTS[a].rar] - FOD_PTS[BOTS[b].rar]); }
+const matePts = id => mates(id).reduce((n, o) => n + DUP()[o] * FOD_PTS[BOTS[o].rar], 0);
+function fusePlan(id) { const b = P.bots[id]; if (!b || b.stars >= MAXST) return null; const cp = FUSE_COPY[b.stars], fd = FUSE_FOD[b.stars], ex = Math.min(DUP()[id] || 0, cp), need = (cp - ex) * 2 + fd, have = matePts(id); return { cp, fd, ex, need, have, ok: have >= need }; }
+const canFuse = id => { const q = fusePlan(id); return !!q && q.ok; };
 function fuseBot(id, all) {
   const b = P.bots[id]; let n = 0, t0 = tierOf(b.stars);
-  while (canFuse(id)) { let f = FUSE_FOD[b.stars]; DUP()[id] -= FUSE_COPY[b.stars]; for (const o in DUP()) { if (!f) break; if (o !== id && BOTS[o] && BOTS[o].rar === BOTS[id].rar) { const t = Math.min(f, DUP()[o]); DUP()[o] -= t; f -= t; } } b.stars++; n++; if (!all) break; }
-  if (!n) return toast('Не хватает копий для слияния', 2);
+  while (canFuse(id)) { const q = fusePlan(id); DUP()[id] = (DUP()[id] || 0) - q.ex; let need = q.need; for (const o of mates(id)) { while (need > 0 && DUP()[o] > 0) { DUP()[o]--; need -= FOD_PTS[BOTS[o].rar]; } if (need <= 0) break; } b.stars++; n++; if (!all) break; }
+  if (!n) return toast('Не хватает копий и корма для слияния', 2);
   recalc(); toast(`Слияние: ${BOTS[id].name} → ${starsText(b.stars)}` + (tierOf(b.stars) > t0 ? ` · новая форма ${FORM[tierOf(b.stars)]}!` : ''), 3.5);
   if (tierOf(b.stars) > t0 && typeof rareCast === 'function') rareCast(`${BOTS[id].name} · ${FORM[tierOf(b.stars)]}`, 'Слияние Сикигами');
   renderSiki();
@@ -11490,10 +11493,16 @@ grantBot = function (id) {
 };
 
 /* ---- статы: множитель звёзд, фантом, калибровка, каталог ---- */
-function phBonus(b) {
-  if (!b || !b.ph || !P.bots[b.ph]) return { hp: 0, atk: 0, def: 0, crit: 0 };
-  const d = BOTS[b.ph], base = { R: 60, SR: 100, SSR: 145 }[d.rar], k = 1 + P.bots[b.ph].lvl * 0.02;
-  return { hp: Math.round(base * 4 * k), atk: +(base * 0.25 * k).toFixed(1), def: +(base * 0.1 * k).toFixed(1), crit: { R: 0.5, SR: 1, SSR: 2 }[d.rar] };
+const PH_K = [0, 1, 1.8, 3.2], PH_M = [0, 1, 1.35, 1.8], PH_CD = [0, 25, 21, 17], PH_REQ = [0, 0, 3, 8], PH_COST = { R: [0, 0, 12, 36], SR: [0, 0, 24, 72], SSR: [0, 0, 40, 120] }, PH_ROM = ['', 'I', 'II', 'III'];
+const phStage = o => (P.phEv && P.phEv[o]) || 1;
+function phBonusOf(o) { const d = BOTS[o], base = { R: 60, SR: 100, SSR: 145 }[d.rar], k = (1 + P.bots[o].lvl * 0.02) * PH_K[phStage(o)]; return { hp: Math.round(base * 4 * k), atk: +(base * 0.25 * k).toFixed(1), def: +(base * 0.1 * k).toFixed(1), crit: +({ R: 0.5, SR: 1, SSR: 2 }[d.rar] * PH_K[phStage(o)]).toFixed(1) }; }
+function phBonus(b) { if (!b || !b.ph || !P.bots[b.ph]) return { hp: 0, atk: 0, def: 0, crit: 0 }; return phBonusOf(b.ph); }
+function phEvolve(o) {
+  const st = phStage(o), d = BOTS[o], b = P.bots[o]; if (st >= 3) return;
+  if (b.stars < PH_REQ[st + 1]) return toast(`Для ступени ${PH_ROM[st + 1]} робот ${d.name} должен быть минимум на ${starsText(PH_REQ[st + 1])}`, 3);
+  const c = PH_COST[d.rar][st + 1]; if (P.kiCr < c) return toast(`Нужно Ки-кристаллов: ${c} (есть ${P.kiCr})`, 2.5);
+  P.kiCr -= c; (P.phEv || (P.phEv = {}))[o] = st + 1; recalc(); toast(`Фантом ${d.name}: ступень ${PH_ROM[st + 1]}!`, 3.5);
+  if (typeof rareCast === 'function' && st + 1 === 3) rareCast(`Фантом ${d.name} · ступень III`, 'Протокол-фантом'); renderSiki();
 }
 botShare = function (id) {
   const b = P.bots[id]; if (!b) return { atk: 0, hp: 0, def: 0 };
@@ -11521,7 +11530,7 @@ botSvg = function (id, size, locked) {
   let ex = '';
   if (t >= 2) ex += `<path d="M26 46 L6 34 L10 58 Z M74 46 L94 34 L90 58 Z" fill="${c}33" stroke="${c}" stroke-width="2.5"/>`;
   if (t >= 3) ex += `<circle cx="50" cy="20" r="30" fill="none" stroke="${tc}" stroke-width="2" stroke-dasharray="4 4" opacity=".9"/><path d="M38 12 L44 2 L50 10 L56 2 L62 12 Z" fill="${tc}"/>`;
-  if (b && b.ph && !locked) ex += `<circle cx="84" cy="14" r="8" fill="#141834" stroke="${c}" stroke-width="2"/><text x="84" y="18" text-anchor="middle" font-size="10" fill="${c}">${e.g}</text>`;
+  if (b && b.ph && !locked) ex += `<circle cx="84" cy="14" r="8" fill="#141834" stroke="${c}" stroke-width="2"/><text x="84" y="18" text-anchor="middle" font-size="10" fill="${c}">${e.g}</text><text x="84" y="33" text-anchor="middle" font-size="9" fill="${c}">${PH_ROM[phStage(b.ph)]}</text>`;
   return `<svg width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true">${ex}<ellipse cx="50" cy="88" rx="26" ry="5" fill="rgba(0,0,0,.5)"/><path d="M28 72 L22 86 M72 72 L78 86" stroke="${c}" stroke-width="4"/><rect x="26" y="40" width="48" height="34" rx="10" fill="#141834" stroke="${c}" stroke-width="3"/><rect x="34" y="16" width="32" height="26" rx="8" fill="#1d2244" stroke="${c}" stroke-width="3"/><circle cx="44" cy="29" r="4" fill="${c}"/><circle cx="56" cy="29" r="4" fill="${c}"/><path d="M50 16 V6" stroke="${c}" stroke-width="3"/><circle cx="50" cy="5" r="3" fill="${t >= 2 ? tc : c}"/><text x="50" y="65" text-anchor="middle" font-size="16" fill="${c}">${e.g}</text><path d="M26 52 L14 60 M74 52 L86 60" stroke="${c}" stroke-width="4"/></svg>`;
 };
 { const _db = drawBot; drawBot = function (id, bp) {
@@ -11538,7 +11547,7 @@ sikiHead = function (id) {
 };
 { const _core = sikiCore; sikiCore = function (id) {
   const b = P.bots[id], ph = b.ph ? BOTS[b.ph] : null; let h = _core(id);
-  h += `<div style="font-size:11.5px;color:#9aa0b8;margin-top:10px">Протокол-фантом</div><div class="row"><span>${ph ? ph.name + ' · ' + ph.sk[0] : 'не загружен'}</span><span>${ph ? 'каждые 25 с' : 'вкладка «Фантом»'}</span></div>`;
+  h += `<div style="font-size:11.5px;color:#9aa0b8;margin-top:10px">Протокол-фантом</div><div class="row"><span>${ph ? ph.name + ' · ' + ph.sk[0] : 'не загружен'}</span><span>${ph ? 'ступень ' + PH_ROM[phStage(b.ph)] + ' · КД ' + PH_CD[phStage(b.ph)] + ' с' : 'вкладка «Фантом»'}</span></div>`;
   const c = b.cal || {}, sum = (c.hp || 0) + (c.atk || 0) + (c.def || 0) + (c.crit || 0);
   h += `<div class="row"><span>Калибровка</span><span>${sum} ур. · вкладка «Калибровка»</span></div>`;
   if (id === 'proto' && !P.protoEl) h += `<p class="hk-note" style="color:#ffb547">Прототип — болванка. На 7-й день стартового календаря (События → Старт) ты развиваешь его в SSR любой стихии — один раз и навсегда.</p>`;
@@ -11550,11 +11559,11 @@ sikiUp = function (id) {
   h += `<div style="font-size:11.5px;color:#9aa0b8;margin-top:6px">Лестница звёзд</div>` + [1, 2, 3].map(t => `<div class="row" style="padding:2px 0"><span style="color:${TIERC[t]};min-width:92px">${FORM[t]} · ${TIERN[t]}</span><span>${[1, 2, 3, 4, 5].map(i => { const st = (t - 1) * 5 + i; return `<span style="color:${st <= s ? TIERC[t] : '#3a3f5c'}">★</span>`; }).join('')}</span></div>`).join('');
   if (last) h += `<p class="hk-note">Максимум: 5 золотых звёзд, форма Mk-III.</p>`;
   else {
-    const cp = FUSE_COPY[s], fd = FUSE_FOD[s], hv = DUP()[id] || 0, fv = fodderOf(id), ok = canFuse(id);
+    const q = fusePlan(id), cp = q.cp, fd = q.fd, hv = Math.min(DUP()[id] || 0, cp), ok = q.ok;
     h += `<div style="font-size:11.5px;color:#9aa0b8;margin-top:8px">Слияние: ${starsText(s)} → <b style="color:${TIERC[tierOf(s + 1)]}">${starsText(s + 1)}</b>${tierOf(s + 1) > tierOf(s) ? ' · <b>новая форма ' + FORM[tierOf(s + 1)] + '</b>' : ''}</div>`;
     h += `<div class="row"><span>Множитель статов</span><span>${Math.round(STM[s] * 100)}% → <b style="color:#3ddc84">${Math.round(STM[s + 1] * 100)}%</b></span></div><div class="row"><span>Потолок уровня</span><span>${10 + s * 10} → <b style="color:#3ddc84">${20 + s * 10}</b></span></div><div class="row"><span>Потолок калибровки</span><span>${calMax(b)} → <b style="color:#3ddc84">${calMax({ stars: s + 1 })}</b></span></div>`;
-    h += `<div class="row"><span>Цена</span><span><span style="color:${hv >= cp ? '#3ddc84' : '#ff7ac0'}">копии ${d.name} ${hv}/${cp}</span>${fd ? ` · <span style="color:${fv >= fd ? '#3ddc84' : '#ff7ac0'}">любые ${d.rar} ${fv}/${fd}</span>` : ''}</span></div>`;
-    h += `<div style="display:flex;gap:8px;margin:8px 0"><button class="btnN gold" id="ptFuse" ${ok ? '' : 'disabled'}>Слияние</button><button class="btnN" id="ptFuseAll" ${ok ? '' : 'disabled'}>Слить всё</button></div><p class="hk-note">Копии выпадают в Сборке. Чем выше звезда, тем больше копий и «корма» нужно; красные и золотые звёзды — долгий путь.</p>`;
+    h += `<div class="row"><span>Цена</span><span><span style="color:${hv >= cp ? '#3ddc84' : '#ff7ac0'}">копии ${d.name} ${hv}/${cp}</span> · <span style="color:${q.have >= q.need ? '#3ddc84' : '#ff7ac0'}">корм ${ELEM[d.el].n} ${q.have}/${q.need}</span></span></div>`;
+    h += `<div style="display:flex;gap:8px;margin:8px 0"><button class="btnN gold" id="ptFuse" ${ok ? '' : 'disabled'}>Слияние</button><button class="btnN" id="ptFuseAll" ${ok ? '' : 'disabled'}>Слить всё</button></div><p class="hk-note">Корм — любые роботы той же стихии: R = 1, SR = 2, SSR = 3 очка. Нехватку копий можно закрыть кормом (1 копия = 2 очка). Чем выше звезда, тем дороже; красные и золотые звёзды — долгий путь.</p>`;
   }
   h += `<div style="font-size:11.5px;color:#9aa0b8">Модули</div><div class="slotgrid" style="grid-template-columns:repeat(4,minmax(0,1fr))">${Object.entries(MODS).map(([k, m]) => `<div class="slot ${b.mods[k] ? 'full' : ''}">${m.n}<br>${b.mods[k] ? '<b>Mk-I</b>' : '<span style="color:#6b7090">пусто</span>'}</div>`).join('')}</div>`;
   const full = Object.keys(MODS).every(k => b.mods[k]);
@@ -11576,12 +11585,16 @@ function calHtml(id) {
 }
 function phHtml(id) {
   const b = P.bots[id], cur = b.ph, sel = phSel && BOTS[phSel] ? phSel : cur;
-  let h = sikiHead(id) + `<p class="hk-note">Протокол-фантом: робот загружает прошивку собранного Сикигами — получает его облик, плоский бонус к свойствам и его умение (авто, КД 25 с). Для этого нужен собранный робот.</p>`;
-  h += `<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0">${Object.keys(BOTS).filter(o => o !== id).map(o => { const own = !!P.bots[o], e = ELEM[BOTS[o].el]; return `<button data-phs="${o}" style="padding:4px;border:${o === sel ? '2px solid #2de2e6' : '1px solid rgba(138,92,255,.5)'};background:rgba(18,15,42,.8);text-align:center;opacity:${own ? 1 : .5}">${botSvg(o, 40, !own)}<div style="font-size:9.5px;color:${RAR_COL[BOTS[o].rar]}">${BOTS[o].rar}</div><div style="font-size:10px">${own ? BOTS[o].name : '🔒'}</div>${cur === o ? '<div style="font-size:9px;color:#3ddc84">загружен</div>' : ''}</button>`; }).join('')}</div>`;
+  let h = sikiHead(id) + `<p class="hk-note">Протокол-фантом: робот загружает прошивку собранного Сикигами — получает его облик, плоский бонус к свойствам и его умение (авто). У каждого фантома три ступени эволюции: растут бонус, урон и скорость умения. Нужен собранный робот.</p>`;
+  h += `<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0">${Object.keys(BOTS).filter(o => o !== id).map(o => { const own = !!P.bots[o], e = ELEM[BOTS[o].el]; return `<button data-phs="${o}" style="padding:4px;border:${o === sel ? '2px solid #2de2e6' : '1px solid rgba(138,92,255,.5)'};background:rgba(18,15,42,.8);text-align:center;opacity:${own ? 1 : .5}">${botSvg(o, 40, !own)}<div style="font-size:9.5px;color:${RAR_COL[BOTS[o].rar]}">${BOTS[o].rar}</div><div style="font-size:10px">${own ? BOTS[o].name : '🔒'}</div>${own ? `<div style="font-size:9px;color:#9aa0b8">ступ. ${PH_ROM[phStage(o)]}</div>` : ''}${cur === o ? '<div style="font-size:9px;color:#3ddc84">загружен</div>' : ''}</button>`; }).join('')}</div>`;
   if (sel && P.bots[sel]) {
-    const d = BOTS[sel], base = { R: 60, SR: 100, SSR: 145 }[d.rar], k = 1 + P.bots[sel].lvl * 0.02, bonus = { hp: Math.round(base * 4 * k), atk: +(base * 0.25 * k).toFixed(1), def: +(base * 0.1 * k).toFixed(1), crit: { R: 0.5, SR: 1, SSR: 2 }[d.rar] };
+    const d = BOTS[sel], bonus = phBonusOf(sel), st = phStage(sel);
     const old = b.ph; b.ph = sel; const after = botScore(id); b.ph = old; const now = botScore(id);
-    h += `<div class="kt-h" style="color:${ELEM[d.el].c}">${d.name} · ${ELEM[d.el].g} ${ELEM[d.el].n}</div><div class="row"><span>Бонус свойств</span><span>ОЗ +${bonus.hp} · Атака +${bonus.atk} · Защита +${bonus.def} · Крит +${bonus.crit}</span></div><div class="row"><span>Умение фантома</span><span>${d.sk[0]}: ${{ R: 300, SR: 400, SSR: 500 }[d.rar]}% урона по области, КД 25 с</span></div><div class="row"><span>Оценка после загрузки</span><span style="color:#ffb547">${now} → <b>${after}</b></span></div>`;
+    h += `<div class="kt-h" style="color:${ELEM[d.el].c}">${d.name} · ${ELEM[d.el].g} ${ELEM[d.el].n}</div><div class="row"><span>Бонус свойств</span><span>ОЗ +${bonus.hp} · Атака +${bonus.atk} · Защита +${bonus.def} · Крит +${bonus.crit}</span></div><div class="row"><span>Умение фантома</span><span>${d.sk[0]}: ${Math.round({ R: 300, SR: 400, SSR: 500 }[d.rar] * PH_M[st])}% урона, радиус ${3.5 + 0.5 * (st - 1)}, КД ${PH_CD[st]} с</span></div><div class="row"><span>Оценка после загрузки</span><span style="color:#ffb547">${now} → <b>${after}</b></span></div>`;
+    h += `<div class="row"><span>Ступень фантома</span><span>${[1, 2, 3].map(i => `<b style="color:${i <= st ? ELEM[d.el].c : '#3a3f5c'}">${PH_ROM[i]}</b>`).join(' ')}</span></div>`;
+    if (st < 3) { const need = PH_REQ[st + 1], cost = PH_COST[d.rar][st + 1], okS = P.bots[sel].stars >= need;
+      h += `<div class="row"><span>Эволюция → ступень ${PH_ROM[st + 1]}</span><span><span style="color:${okS ? '#3ddc84' : '#ff7ac0'}">${d.name} от ${starsText(need)}</span> · <span style="color:${P.kiCr >= cost ? '#3ddc84' : '#ff7ac0'}">气 ${P.kiCr}/${cost}</span></span></div><div class="row"><span>Станет</span><span>бонус ×${PH_K[st + 1]} · умение +${Math.round((PH_M[st + 1] / PH_M[st] - 1) * 100)}% · КД ${PH_CD[st + 1]} с</span></div><button class="btnN" id="phEv" data-pho="${sel}" ${okS && P.kiCr >= cost ? '' : 'disabled'}>Эволюция фантома</button>`;
+    } else h += `<p class="hk-note">Фантом на максимальной ступени III.</p>`;
     h += `<div style="display:flex;gap:8px;margin:8px 0"><button class="btnN gold" id="phGo" ${cur === sel ? 'disabled' : ''}>${cur === sel ? 'Загружен' : 'Загрузить фантом'}</button>${cur ? '<button class="btnN" id="phOff">Снять</button>' : ''}</div>`;
   } else h += `<p class="hk-note">Выбери собранного робота. Закрытые — ещё не получены: смотри «Каталог».</p>`;
   return h;
@@ -11606,6 +11619,7 @@ function catHtml() {
   body.querySelectorAll('[data-cal]').forEach(b => b.onclick = () => { const bot = P.bots[id], c = bot.cal || (bot.cal = {}), k = b.dataset.cal, l = c[k] || 0, cost = calCost(l); if (l >= calMax(bot) || P.cells < cost) return; P.cells -= cost; c[k] = l + 1; recalc(); renderSiki(); });
   body.querySelectorAll('[data-phs]').forEach(b => b.onclick = () => { if (!P.bots[b.dataset.phs]) return toast(BOTS[b.dataset.phs].how + ' — загляни в «Каталог»', 2.5); phSel = b.dataset.phs; renderSiki(); });
   const go = $('phGo'); if (go) go.onclick = () => { P.bots[id].ph = phSel; P.bots[id].phCd = 5; recalc(); toast('Фантом загружен: ' + BOTS[phSel].name, 2.5); renderSiki(); };
+  const pev = $('phEv'); if (pev) pev.onclick = () => phEvolve(pev.dataset.pho);
   const off = $('phOff'); if (off) off.onclick = () => { delete P.bots[id].ph; recalc(); renderSiki(); };
   body.querySelectorAll('[data-cate]').forEach(b => b.onclick = () => { catEl = b.dataset.cate; renderSiki(); });
   body.querySelectorAll('[data-catb]').forEach(b => b.onclick = () => { const o = b.dataset.catb; if (P.bots[o]) { sikiSel = o; sikiTab = 'core'; renderSiki(); } else toast(BOTS[o].name + ' (' + BOTS[o].rar + '): ' + BOTS[o].how, 3); });
@@ -11618,10 +11632,10 @@ function catHtml() {
   if (!P.siki || P.dead) return;
   for (const id of P.botSlots) { const b = id && P.bots[id]; if (!b || !b.ph || !BOTS[b.ph]) continue; b.phCd = (b.phCd == null ? 5 : b.phCd) - dt; if (b.phCd > 0) continue;
     const m = (P.target && !P.target.dead && dist(P.target.x, P.target.y, P.x, P.y) < 8) ? P.target : nearestMob(8); if (!m) { b.phCd = 0.5; continue; }
-    const d = BOTS[b.ph], el = d.el, mult = { R: 3, SR: 4, SSR: 5 }[d.rar] * (1 + 0.05 * b.stars), col = ELEM[el].c; b.phCd = 25;
-    for (const o of S.mobs) if (!o.dead && dist(o.x, o.y, m.x, m.y) < 3.5) { dealDamage(o, mult * (el === 'plasma' ? 1.2 : 1), { col }); if (el === 'cryo' && !(o.d && o.d.boss)) o.slowT = 3; if (el === 'volt' && !(o.d && o.d.boss)) o.stunT = 1; }
+    const d = BOTS[b.ph], el = d.el, st = phStage(b.ph), mult = { R: 3, SR: 4, SSR: 5 }[d.rar] * (1 + 0.05 * b.stars) * PH_M[st], col = ELEM[el].c, rad = 3.5 + 0.5 * (st - 1); b.phCd = PH_CD[st];
+    for (const o of S.mobs) if (!o.dead && dist(o.x, o.y, m.x, m.y) < rad) { dealDamage(o, mult * (el === 'plasma' ? 1.2 : 1), { col }); if (el === 'cryo' && !(o.d && o.d.boss)) o.slowT = 3; if (el === 'volt' && !(o.d && o.d.boss)) o.stunT = 1; }
     if (el === 'steel') { P.hp = Math.min(P.maxHp, P.hp + P.maxHp * 0.08); floatText(P.x, P.y, '+щит', '#b8c2d8'); }
-    S.fx.push({ type: 'ring', x: m.x, y: m.y, r: 0, max: 3.5, col, life: 0.6, t: 0 }); floatText(P.x, P.y - 0.8, d.sk[0], col, true);
+    S.fx.push({ type: 'ring', x: m.x, y: m.y, r: 0, max: rad, col, life: 0.6, t: 0 }); floatText(P.x, P.y - 0.8, d.sk[0], col, true);
   }
 }; }
 
