@@ -11882,7 +11882,7 @@ window.POST = { starPct, illPct, renderStars, renderIllusions, illEcho, starLigh
 #sqPop{position:fixed;inset:0;z-index:125;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center}
 #sqPop .bx{width:min(92vw,400px);max-height:78vh;overflow:auto;padding:12px;border:1px solid #2de2e6;background:#0b0d1c}
 #sqPop .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-family:'Russo One',sans-serif;color:#2de2e6}
-#sqPop .gl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#sqPop .gl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}#sqPop .gl button div{font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#sqPop .gl button svg{display:block;margin:0 auto}#sqPop .bx{max-height:62vh}#sqPop .ef{display:flex;gap:4px;margin-bottom:6px}#sqPop .ef button{flex:1;height:28px;border:1px solid rgba(138,92,255,.5);background:rgba(18,15,42,.9);color:#c8cce0;font-size:13px}#sqPop .ef button.on{background:#8a5cff;color:#06060c}
 #sqPop .gl button{border:1px solid rgba(138,92,255,.55);background:rgba(18,15,42,.9);padding:4px 2px;color:#e9e6ff;font-size:10px;position:relative}
 #sqPop .gl button small{display:block;color:#9aa0b8;font-size:9px}#sqPop .gl button em{position:absolute;top:2px;left:2px;font-style:normal;font-size:8px;padding:1px 3px;background:#8a5cff;color:#06060c}
 .rd-it{border:1px solid rgba(138,92,255,.45);background:rgba(18,15,42,.85);padding:7px 8px;margin-bottom:6px;display:grid;grid-template-columns:1fr auto;gap:4px 8px;align-items:center}
@@ -11959,13 +11959,17 @@ function sqPopup(title, inner, bind) {
   o.innerHTML = `<div class="bx"><div class="hd"><span>${title}</span><button class="btnN" id="sqX" style="height:28px;min-width:28px">✕</button></div>${inner}</div>`;
   document.body.appendChild(o); $('sqX').onclick = () => o.remove(); o.onclick = e => { if (e.target === o) o.remove(); }; if (bind) bind(o); return o;
 }
+let sqEl = 'all';
 function sqPick(c) {
-  const cur = sqId(c), ids = Object.keys(P.bots).filter(id => id !== cur).sort((x, y) => botScore(y) - botScore(x));
-  if (!ids.length) return toast('Других роботов нет — загляни в Призыв', 2.5);
-  const tag = id => { const w = sqWhere(id); return w ? `<em>${w[0] === 'm' ? 'в бою' : 'подмога'}</em>` : ''; };
+  const cur = sqId(c), all = Object.keys(P.bots).filter(id => id !== cur);
+  if (!all.length) return toast('Других роботов нет — загляни в Призыв', 2.5);
+  const ids = all.filter(id => sqEl === 'all' || BOTS[id].el === sqEl).sort((x, y) => (sqWhere(x) ? 1 : 0) - (sqWhere(y) ? 1 : 0) || botScore(y) - botScore(x));
+  const tag = id => { const w = sqWhere(id); return w ? `<em>${w[0] === 'm' ? 'бой' : 'подм.'}</em>` : ''; };
+  const ef = ['all', 'plasma', 'cryo', 'volt', 'steel', 'ki'].map(e => `<button data-ef="${e}" class="${sqEl === e ? 'on' : ''}" style="${e === 'all' ? '' : 'color:' + ELEM[e].c}">${e === 'all' ? 'Все' : ELEM[e].g}</button>`).join('');
   sqPopup(c[0] === 'm' ? 'Основной слот ' + (+c[1] + 1) : 'Подмога ' + (+c[1] + 1),
-    `<div class="gl">${ids.map(id => `<button data-pk="${id}" style="border-color:${RAR_COL[BOTS[id].rar]}">${tag(id)}${botSvg(id, 40)}<div>${BOTS[id].name}</div><small>ур.${P.bots[id].lvl} · ${P.bots[id].stars}★</small><small>${botScore(id).toLocaleString('ru-RU')}</small></button>`).join('')}</div><p class="hk-note">Робот из другого слота поменяется местами с текущим.</p>`,
-    o => o.querySelectorAll('[data-pk]').forEach(b => b.onclick = () => { o.remove(); sqPut(c, b.dataset.pk); sqSel = c; sqMode = ''; renderSiki(); }));
+    `<div class="ef">${ef}</div><div class="gl">${ids.map(id => `<button data-pk="${id}" style="border-color:${RAR_COL[BOTS[id].rar]}">${tag(id)}${botSvg(id, 30)}<div>${BOTS[id].name}</div><small>${P.bots[id].lvl}·${P.bots[id].stars}★</small></button>`).join('') || '<p class="hk-note">Нет роботов этой стихии</p>'}</div>`,
+    o => { o.querySelectorAll('[data-pk]').forEach(b => b.onclick = () => { o.remove(); sqPut(c, b.dataset.pk); sqSel = c; sqMode = ''; renderSiki(); });
+      o.querySelectorAll('[data-ef]').forEach(b => b.onclick = () => { sqEl = b.dataset.ef; sqPick(c); }); });
 }
 function sqInfo(id) {
   const b = P.bots[id], d = BOTS[id], s = botShare(id), c = b.cal || {};
