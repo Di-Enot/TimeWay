@@ -11684,7 +11684,7 @@ function prnStart(i, r) {
   const p = PRN(); if (i >= p.un || p.sl[i]) return; if (p.parts[r] < 1) return toast('Нет детали ' + r, 2);
   p.parts[r]--; const ms = Math.round(PART[r].ms * (1 - prnSpeed() / 100)); p.sl[i] = { r, t0: Date.now(), end: Date.now() + ms }; toast(`Печать ${r}: ${fmtT(ms)}${prnSpeed() ? ' (Допуск −' + prnSpeed() + '%)' : ''}`, 2.5); renderSiki();
 }
-const prnBoostCost = j => Math.max(1, Math.ceil((j.end - Date.now()) / 60e3 / 10));
+const prnBoostCost = j => Math.max(2, Math.ceil((j.end - Date.now()) / 60e3 / 5));
 function prnBoost(i) { const j = PRN().sl[i]; if (!j || Date.now() >= j.end) return; const c = prnBoostCost(j); if ((P.gems || 0) < c) return toast('Нужно 💎 ' + c, 2); P.gems -= c; j.end = Date.now(); renderSiki(); }
 function prnTake(i) {
   const p = PRN(), j = p.sl[i]; if (!j || Date.now() < j.end) return; p.sl[i] = null;
