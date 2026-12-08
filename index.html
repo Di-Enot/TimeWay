@@ -11660,5 +11660,111 @@ scClaim = function () {
 };
 window.PETS = { fuseBot, protoPick, phBonus, catBonus };
 </script>
+<script>/* ===== ПЕЧАТЬ РОБОТОВ (принтеры) + ЛАБОРАТОРИЯ (командный данж) — 08.12 ===== */
+const PART = { R: { n: 'Серво-узел', ms: 5 * 60e3, h: '5 мин' }, SR: { n: 'Ядро-плата', ms: 4 * 3600e3, h: '4 ч' }, SSR: { n: 'Квант-ядро', ms: 24 * 3600e3, h: '24 ч' } };
+const PRN_COST = [0, 0, 0, 300, 600, 1000]; // 💎 за открытие 4-го, 5-го, 6-го принтера
+const PRN = () => { const p = P.prn || (P.prn = { sl: [null, null, null, null, null, null], un: 3, parts: { R: 0, SR: 0, SSR: 0 } }); return p; };
+const prnSpeed = () => { const l = typeof dopLvl === 'function' ? dopLvl() : 0; const t = [[17, 75], [14, 50], [11, 30], [9, 20], [6, 10], [4, 5]].find(([a]) => l >= a); return t ? t[1] : 0; };
+const fmtT = ms => { const s = Math.max(0, Math.ceil(ms / 1000)), h = s / 3600 | 0, m = (s % 3600) / 60 | 0, c = s % 60; return h ? `${h}:${String(m).padStart(2, '0')}:${String(c).padStart(2, '0')}` : `${m}:${String(c).padStart(2, '0')}`; };
+function partsGive(r, n, src) { PRN().parts[r] += n; if (src) toast(`🔩 ${PART[r].n} (${r}) ×${n} — ${src}`, 2.5); }
+function partsRoll(w, src, k) { // w = {R,SR,SSR}: шанс каждой детали
+  k = k || 1; let got = [];
+  for (const r of ['SSR', 'SR', 'R']) if (Math.random() < (w[r] || 0) * k) { partsGive(r, 1); got.push(`${PART[r].n} ${r}`); }
+  if (got.length && src) toast('🔩 Деталь: ' + got.join(', ') + ' — ' + src, 3); return got;
+}
+/* источники деталей: боссы, элита, Хронопетля, Тренировка */
+{ const _km = killMob; killMob = function (m) { const was = m.dead; _km(m);
+  if (!was && m.dead && P.lvl >= 5 && !(IR && IR.kind === 'lab')) { const d = m.d || {}; if (d.boss || m.dboss) partsRoll({ R: 0.4, SR: 0.12, SSR: 0.015 }, 'босс'); else if (d.elite) partsRoll({ R: 0.06, SR: 0.01, SSR: 0.001 }, 'элита'); } }; }
+{ const _ie = irEnd; irEnd = function (res) { const f = IR; _ie(res); if (f && res === 'win' && f.kind === 'loop') partsRoll({ R: 0.35, SR: 0.06, SSR: 0.006 }, 'Хронопетля'); }; }
+{ const _dc = dojoCollect; dojoCollect = function (silent) { const mins = (dojoState().bank && dojoState().bank.min) || 0; const r = _dc.apply(this, arguments);
+  if (mins >= 30) { const h = Math.min(14, Math.max(1, Math.floor(mins / 60))); const k = 1 + Math.min(1, ((dojoState().best || 0) / 100)); partsRoll({ R: 0.25 * h * 0.5, SR: 0.04 * h * 0.5, SSR: 0.004 * h * 0.5 }, 'Тренировка', k); } return r; }; }
+
+/* ---- принтеры ---- */
+function prnStart(i, r) {
+  const p = PRN(); if (i >= p.un || p.sl[i]) return; if (p.parts[r] < 1) return toast('Нет детали ' + r, 2);
+  p.parts[r]--; const ms = Math.round(PART[r].ms * (1 - prnSpeed() / 100)); p.sl[i] = { r, t0: Date.now(), end: Date.now() + ms }; toast(`Печать ${r}: ${fmtT(ms)}${prnSpeed() ? ' (Допуск −' + prnSpeed() + '%)' : ''}`, 2.5); renderSiki();
+}
+const prnBoostCost = j => Math.max(1, Math.ceil((j.end - Date.now()) / 60e3 / 10));
+function prnBoost(i) { const j = PRN().sl[i]; if (!j || Date.now() >= j.end) return; const c = prnBoostCost(j); if ((P.gems || 0) < c) return toast('Нужно 💎 ' + c, 2); P.gems -= c; j.end = Date.now(); renderSiki(); }
+function prnTake(i) {
+  const p = PRN(), j = p.sl[i]; if (!j || Date.now() < j.end) return; p.sl[i] = null;
+  const list = GPOOL[j.r], id = list[Math.floor(Math.random() * list.length)]; const res = grantBot(id); showPulls([res]); renderSiki();
+}
+function prnUnlock(i) { const p = PRN(); if (i !== p.un || i > 5) return; const c = PRN_COST[i]; if ((P.gems || 0) < c) return toast('Нужно 💎 ' + c, 2); P.gems -= c; p.un++; renderSiki(); }
+function prnHtml() {
+  const p = PRN(), sp = prnSpeed();
+  let h = `<div class="row"><span>Детали</span><span>${['R', 'SR', 'SSR'].map(r => `<b style="color:${RAR_COL[r]}">${r} ${p.parts[r]}</b>`).join(' · ')}</span></div><div class="row"><span>Ускорение Допуска ${typeof dopLvl === 'function' ? dopLvl() : 0}</span><b style="color:#3ddc84">−${sp}% времени</b></div>`;
+  h += `<p class="hk-note">Деталь превращается в робота своей редкости: R — 5 мин, SR — 4 ч, SSR — 24 ч. Детали падают с боссов, из Хронопетли, Тренировки и Лаборатории. Ускорить печать можно за 💎.</p>`;
+  h += [0, 1, 2, 3, 4, 5].map(i => {
+    if (i >= p.un) return `<div class="skrow" style="opacity:.8"><div class="tx"><b>Принтер ${i + 1}</b><br><span style="color:#9aa0b8">закрыт</span></div>${i === p.un ? `<button class="btnN gold" data-pu="${i}">Открыть 💎${PRN_COST[i]}</button>` : '<span style="color:#6b7090">🔒</span>'}</div>`;
+    const j = p.sl[i]; if (!j) return `<div class="skrow"><div class="tx"><b>Принтер ${i + 1}</b><br><span style="color:#9aa0b8">свободен</span></div><div style="display:flex;gap:4px">${['R', 'SR', 'SSR'].map(r => `<button class="btnN" data-ps="${i}:${r}" ${p.parts[r] ? '' : 'disabled'} style="color:${RAR_COL[r]};padding:6px 8px">${r}<small style="display:block;font-size:9px">${PART[r].h}</small></button>`).join('')}</div></div>`;
+    const done = Date.now() >= j.end, pct = Math.min(100, (Date.now() - j.t0) / (j.end - j.t0) * 100);
+    return `<div class="skrow"><div class="tx"><b style="color:${RAR_COL[j.r]}">Принтер ${i + 1} · ${j.r}</b><br><div style="height:6px;border:1px solid ${RAR_COL[j.r]};margin:4px 0;width:150px"><div style="height:100%;width:${pct}%;background:${RAR_COL[j.r]}"></div></div><small data-end="${j.end}" style="color:#9aa0b8">${done ? 'готово' : fmtT(j.end - Date.now())}</small></div>${done ? `<button class="btnN green" data-pt="${i}">Забрать</button>` : `<button class="btnN gold" data-pb="${i}">⚡ 💎${prnBoostCost(j)}</button>`}</div>`;
+  }).join('');
+  return h;
+}
+{ const _rs = renderSiki; renderSiki = function () {
+  const t = sikiTab; _rs();
+  const body = $('panelBody'), tabs = body && body.querySelector('.ktabs'); if (!tabs) return;
+  if (!tabs.querySelector('[data-st=prn]')) { const b = document.createElement('button'); b.dataset.st = 'prn'; b.className = t === 'prn' ? 'on' : ''; b.style.minWidth = '60px'; b.textContent = 'Принтер'; b.onclick = () => { sikiTab = 'prn'; renderSiki(); }; tabs.appendChild(b); }
+  if (t !== 'prn') return;
+  tabs.insertAdjacentHTML('afterend', prnHtml());
+  body.querySelectorAll('[data-ps]').forEach(b => b.onclick = () => { const [i, r] = b.dataset.ps.split(':'); prnStart(+i, r); });
+  body.querySelectorAll('[data-pt]').forEach(b => b.onclick = () => prnTake(+b.dataset.pt));
+  body.querySelectorAll('[data-pb]').forEach(b => b.onclick = () => prnBoost(+b.dataset.pb));
+  body.querySelectorAll('[data-pu]').forEach(b => b.onclick = () => prnUnlock(+b.dataset.pu));
+}; }
+setInterval(() => { if (typeof sikiTab === 'undefined' || sikiTab !== 'prn' || S.panel !== '灵 Духи') return; const els = document.querySelectorAll('[data-end]'); let re = false; els.forEach(e => { const l = +e.dataset.end - Date.now(); if (l <= 0) re = true; else e.textContent = fmtT(l); }); if (re) renderSiki(); }, 1000);
+
+/* ---- Лаборатория: командный данж на 3, 20 этажей, личный сундук ---- */
+const LAB_F = 20, labLv = f => 20 + (f - 1) * 25, labTier = f => Math.ceil(f / 5), labRecBM = L => Math.round(expAtk(L) * 14 + expHP(L) * 1.6);
+const LAB = () => P.lab || (P.lab = { cl: {}, best: 0 }), labLeft = () => 3 - (dayCnt().lab || 0);
+const LAB_W = [{ R: 85, SR: 14.5, SSR: 0.5 }, { R: 70, SR: 27, SSR: 3 }, { R: 50, SR: 42, SSR: 8 }, { R: 30, SR: 52, SSR: 18 }];
+const LAB_PET = [[0.005, 0], [0.01, 0.001], [0.02, 0.006], [0.035, 0.015]]; // [SR, SSR] шанс самого питомца
+const LAB_CH = ['Стальной', 'Серебряный', 'Золотой', 'Квантовый'];
+let LAB_SEL = 0;
+function labPick() {
+  const L = LAB();
+  let h = `<p class="hk-note">20 этажей, на каждом небольшая арена и сильный босс. Выбирай этаж под свой уровень и БМ: чем выше, тем лучше редкость деталей и шанс питомца. Сундук у каждого игрока свой. Заходов сегодня: <b>${Math.max(0, labLeft())}</b>/3. Группа до 3 игроков: +7,5% к шансам за каждого напарника.</p>`;
+  h += Array.from({ length: LAB_F }, (_, k) => k + 1).map(f => { const lv = labLv(f), t = labTier(f), w = LAB_W[t - 1], pp = LAB_PET[t - 1], lock = P.lvl < lv, weak = !lock && P.bm < labRecBM(lv) * 0.5;
+    return `<div class="skrow" style="${lock ? 'opacity:.5' : ''}"><div class="tx"><b>Этаж ${f}</b> ${L.cl[f] ? '<span style="color:#3ddc84">✓</span>' : ''} <small style="color:${LAB_CH[t - 1] ? '#ffb547' : '#fff'}">сундук «${LAB_CH[t - 1]}»</small><br><small style="color:#9aa0b8">ур. ${lv} · рек. БМ ${labRecBM(lv).toLocaleString('ru-RU')} · детали R ${w.R}% / SR ${w.SR}% / SSR ${w.SSR}% · питомец ${(pp[0] * 100).toFixed(1)}% SR${pp[1] ? ' / ' + (pp[1] * 100).toFixed(1) + '% SSR' : ''}</small>${weak ? '<br><small style="color:#ff7ac0">слабовато по БМ</small>' : ''}</div>${lock ? '<span style="color:#6b7090">🔒</span>' : `<button class="btnN gold" data-lf="${f}">Войти</button>`}</div>`; }).join('');
+  openPanel('印 Лаборатория', h);
+  $('panelBody').querySelectorAll('[data-lf]').forEach(b => b.onclick = () => { if (labLeft() <= 0) return toast('Заходы на сегодня закончились', 2.5); LAB_SEL = +b.dataset.lf; lobbyOpen('lab'); });
+}
+MODE_DEF.lab = { n: 'Лаборатория', min: 1, max: 3, start: p => labStart(p), multTxt: n => `Этаж ${LAB_SEL} · босс ×${(0.8 + n * 0.35).toFixed(2)} ОЗ · шансы сундука +${((n - 1) * 7.5).toFixed(1)}%` };
+function labStart(party) {
+  const f = LAB_SEL || 1, lv = labLv(f); if (P.lvl < lv) return toast(`Этаж ${f} с ${lv} ур.`, 2.5);
+  const d = dayCnt(); if (labLeft() <= 0) return toast('Заходы на сегодня закончились', 2.5); d.lab = (d.lab || 0) + 1;
+  const n = 1 + party.length, A = IA.loop, tier = labTier(f);
+  irStart({ kind: 'lab', title: '印 Лаборатория · этаж ' + f, col: '#7dffb0', icon: '印', t: 240, spawn: [A.c[0], A.c[1] + 5], party, allyK: 1, adds: 6,
+    hello: `Лаборатория, этаж ${f}: победи Мастера-принтера за 4 минуты. Сундук у каждого свой`,
+    goal: fl => fl.boss && !fl.boss.dead ? `Мастер-принтер: ${Math.max(0, Math.round(fl.boss.hp / fl.boss.maxHp * 100))}%` : 'Босс повержен',
+    hud: fl => fl.boss ? Math.max(0, Math.round(fl.boss.hp / fl.boss.maxHp * 100)) + '%' : '',
+    onStart: fl => { fl.boss = irSpawn('mafia', A.c[0], A.c[1] - 2, lv, m => { m.d = Object.assign({}, MOBS.mafia, { elite: true, boss: false, col: '#7dffb0' }); m.name = 'Мастер-принтер · этаж ' + f; m.maxHp = m.hp = Math.round(bossHP(lv) * (0.8 + n * 0.35)); m.dmg = 6 + lv * 1.8 + tier; }, false); fl.at = 14; },
+    tick: (fl, dt) => { const b = fl.boss; if (!b || b.dead) return; fl.at -= dt;
+      if (fl.at <= 0 && fl.adds > 0) { fl.at = 18; fl.adds--; for (let i = 0; i < 2 + tier; i++) { const a = rnd(0, TAU); irSpawn(['bug', 'scout'][i % 2], A.c[0] + Math.cos(a) * (A.r - 2), A.c[1] + Math.sin(a) * (A.r - 2), lv, m => { m.maxHp = m.hp = Math.round(m.maxHp * 0.8); }); } floatText(b.x, b.y - 1, 'Печать дронов', '#7dffb0', true); }
+      if (!fl.rage && b.hp < b.maxHp * 0.3) { fl.rage = 1; b.dmg *= 1.4; floatText(b.x, b.y - 1.2, 'ПЕРЕГРЕВ', '#ff3c5a', true); } },
+    onKill: (fl, m) => { if (m === fl.boss) irEnd('win'); },
+    onEnd: (fl, res) => { if (res !== 'win') return ['Мастер-принтер устоял. Заход потрачен.']; return labChest(f, n); },
+  });
+}
+function labChest(f, n) {
+  const L = LAB(), t = labTier(f), w = LAB_W[t - 1], pp = LAB_PET[t - 1], k = 1 + (n - 1) * 0.075, s = [`Сундук «${LAB_CH[t - 1]}» — только твой`];
+  const cnt = 1 + (Math.random() < 0.5 ? 1 : 0) + (t >= 3 && Math.random() < 0.4 ? 1 : 0) + (n >= 3 && Math.random() < 0.3 ? 1 : 0);
+  for (let i = 0; i < cnt; i++) { let x = Math.random() * 100, r = x < w.SSR * k ? 'SSR' : x < (w.SSR + w.SR) * k ? 'SR' : 'R'; partsGive(r, 1); s.push(`🔩 ${PART[r].n} (${r})`); }
+  const x = Math.random(); let pr = x < pp[1] * k ? 'SSR' : x < (pp[1] + pp[0]) * k ? 'SR' : null;
+  if (pr) { const list = GPOOL[pr], id = list[Math.floor(Math.random() * list.length)], res = grantBot(id); s.push(`🤖 ПИТОМЕЦ ${pr} «${BOTS[id].name}»` + (res.new ? ' (НОВЫЙ)' : ' — копия')); if (pr === 'SSR' && typeof rareCast === 'function') rareCast(`Питомец SSR «${BOTS[id].name}»`, 'Лаборатория'); }
+  const cells = 20 + 3 * f; P.cells += cells; s.push(`⚡ энергоячейки ×${cells}`);
+  if (Math.random() < 0.6) { const kk = 1 + Math.floor(Math.random() * (1 + t)); P.kiCr += kk; s.push(`气 Ки-кристаллы ×${kk}`); }
+  if (!L.cl[f]) { L.cl[f] = 1; L.best = Math.max(L.best, f); const r = t >= 4 ? 'SSR' : 'SR', c = t === 3 ? 2 : 1; partsGive(r, c); s.push(`🎁 Первое прохождение: ${PART[r].n} (${r}) ×${c}`); }
+  return s;
+}
+{ const _rm = renderModes; renderModes = function () {
+  _rm(); const B = $('panelBody'); if (!B || typeof mdGroup === 'undefined' || mdGroup !== 'Подземелья') return; const hd = B.querySelector('.ex-sh'); if (!hd) return;
+  hd.insertAdjacentHTML('afterend', modeCard({ g: '印', c: '#7dffb0', n: 'Лаборатория', sub: 'командный данж до 3 · 20 этажей · детали и питомцы', meta: `Заходы: <b>${Math.max(0, labLeft())}</b>/3 · лучший этаж ${LAB().best}`, lock: P.lvl < 20 ? 'с 20 ур.' : '', btns: '<button class="btnN gold" id="mdLab">Выбрать этаж</button>' }));
+  const b = $('mdLab'); if (b) b.onclick = () => P.lvl < 20 ? toast('Лаборатория с 20 ур.', 2) : labPick();
+}; }
+window.LABX = { prnStart, prnTake, prnBoost, labStart, labChest, partsGive, partsRoll };
+</script>
 </body>
 </html>
