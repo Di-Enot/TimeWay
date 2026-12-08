@@ -5174,7 +5174,7 @@ renderSiki = function () {
 SHOP.push({ id: 'coupon', g: '🎫', n: 'Купон сборки ×1', d: 'одна Сборка Духа · только за 💠', p: 100, hide: () => shopTab !== 'frag', give: () => { P.coupon = (P.coupon || 0) + 1; } });
 // события: купоны за главы сюжета (в полной игре — ивенты и события сервера)
 const _completeQuestG = completeQuest;
-completeQuest = function () { const q = Q[qi]; _completeQuestG.apply(this, arguments); if (q && (q.t === 'Первый трофей' || q.t === 'Вести для Миры' || q.t === 'Визит в MorningStar')) { P.coupon = (P.coupon || 0) + 5; toast('🎫 Событие главы: Купоны сборки ×5 (Духи → Сборка)', 4); } };
+completeQuest = function () { const q = Q[qi]; _completeQuestG.apply(this, arguments); if (q && (q.t === 'Первый трофей' || q.t === 'Вести для Миры' || q.t === 'Визит в MorningStar')) { P.coupon = (P.coupon || 0) + 5; toast('🎫 Событие главы: Купоны сборки ×5 (Ещё → Удача → Призыв)', 4); } };
 const _abG = adminBoost; adminBoost = function () { _abG(); P.coupon = 30; P.frag = Math.max(P.frag || 0, 20000); };
 Object.assign(window.CHRONO, { doPull, GS, GPOOL, grantBot });
 </script>
@@ -11861,6 +11861,260 @@ NAV_EXTRA['Звёзды'] = ['星', () => renderStars()]; NAV_EXTRA['Иллюз�
   P.bm = Math.round(P.bm + (P.atk - a0) * 14 + (P.maxHp - h0) * 1.6 + (P.def - d0) * 11);
 }; }
 window.POST = { starPct, illPct, renderStars, renderIllusions, illEcho, starLight };
+</script>
+<style>
+.sk1{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none}.sk1::-webkit-scrollbar{display:none}
+.sk1 button{flex:none!important;min-width:0!important;padding:0 11px;font-size:12px;position:relative}
+.sk1 button i.dot{position:absolute;top:3px;right:3px;width:7px;height:7px;border-radius:50%;background:#ff3c5a;box-shadow:0 0 6px #ff3c5a}
+.sq{display:grid;grid-template-columns:57% 1fr;gap:8px;align-items:start}
+.sq-g{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+.sq-l{grid-column:1/-1;font-size:10px;letter-spacing:1px;text-transform:uppercase;color:#9aa0b8;margin-top:2px}
+.sq-c{position:relative;border:1px solid rgba(138,92,255,.55);background:rgba(18,15,42,.85);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px;color:#6b7090;font-size:10px;overflow:hidden}
+.sq-c.big{grid-column:span 3;height:116px}.sq-c.sm{grid-column:span 2;height:70px}
+.sq-c.on{border:2px solid #2de2e6;box-shadow:0 0 10px rgba(45,226,230,.5)}.sq-c.lk{opacity:.45}.sq-c.em{border-style:dashed}
+.sq-c b{font-size:10px;color:#e9e6ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.sq-c .lv{position:absolute;top:2px;right:3px;font-size:9px;color:#ffcc33}.sq-c .st{font-size:9px;line-height:1}
+.sq-c .pl{font-size:22px;color:#8a5cff}
+.sq-d{border:1px solid rgba(45,226,230,.35);background:rgba(10,8,26,.85);padding:7px;display:flex;flex-direction:column;gap:5px;font-size:11px;color:#c8cce0;min-height:100%}
+.sq-d .btnN{width:100%;height:32px;font-size:12px}.sq-d .r{display:flex;justify-content:space-between}.sq-d .r b{color:#3ddc84}
+.sq-bar{height:6px;background:#1d2244;border:1px solid #ffcc33}.sq-bar i{display:block;height:100%;background:#ffcc33}
+.sq-tot{display:flex;justify-content:space-around;font-size:12px;margin:8px 0 2px;color:#c8cce0}.sq-tot b{color:#3ddc84}
+#sqPop{position:fixed;inset:0;z-index:125;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center}
+#sqPop .bx{width:min(92vw,400px);max-height:78vh;overflow:auto;padding:12px;border:1px solid #2de2e6;background:#0b0d1c}
+#sqPop .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-family:'Russo One',sans-serif;color:#2de2e6}
+#sqPop .gl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#sqPop .gl button{border:1px solid rgba(138,92,255,.55);background:rgba(18,15,42,.9);padding:4px 2px;color:#e9e6ff;font-size:10px;position:relative}
+#sqPop .gl button small{display:block;color:#9aa0b8;font-size:9px}#sqPop .gl button em{position:absolute;top:2px;left:2px;font-style:normal;font-size:8px;padding:1px 3px;background:#8a5cff;color:#06060c}
+.rd-it{border:1px solid rgba(138,92,255,.45);background:rgba(18,15,42,.85);padding:7px 8px;margin-bottom:6px;display:grid;grid-template-columns:1fr auto;gap:4px 8px;align-items:center}
+.rd-it b{font-size:13px}.rd-it small{color:#9aa0b8;font-size:11px}.rd-it .btnN{height:32px;min-width:92px}
+.rd-it.done{border-color:#3ddc84}.rd-it.run{border-color:#2de2e6}
+.rd-bar{grid-column:1/-1;height:5px;background:#1d2244}.rd-bar i{display:block;height:100%;background:#2de2e6}
+.rd-top{display:flex;gap:6px;align-items:center;margin-bottom:8px;font-size:12px;color:#9aa0b8}.rd-top .btnN{height:32px}
+.sm-top{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:12px;color:#c8cce0}
+.sm-scene{position:relative;height:250px;margin:8px 0;border:1px solid rgba(138,92,255,.4);background:radial-gradient(ellipse at 50% 70%,rgba(255,62,165,.25),transparent 60%),radial-gradient(ellipse at 50% 30%,rgba(45,226,230,.18),transparent 65%),linear-gradient(#0a0820,#150a2a);display:flex;align-items:flex-end;justify-content:center;gap:4px;overflow:hidden}
+.sm-scene::before{content:'';position:absolute;left:0;right:0;bottom:0;height:46px;background:repeating-linear-gradient(90deg,rgba(45,226,230,.18) 0 1px,transparent 1px 26px),linear-gradient(transparent,rgba(45,226,230,.12));transform:perspective(160px) rotateX(55deg);transform-origin:bottom}
+.sm-cap{position:relative;border:0;background:none;padding:0;margin-bottom:16px;filter:drop-shadow(0 0 10px var(--c));animation:smFloat 3s ease-in-out infinite}
+.sm-cap.mid{margin-bottom:22px;animation-delay:-1.5s}.sm-cap:active{transform:scale(.95)}
+@keyframes smFloat{50%{transform:translateY(-7px)}}
+.sm-hint{position:absolute;top:10px;left:0;right:0;text-align:center;font-size:12px;color:#e9e6ff;text-shadow:0 0 6px #000;animation:lgBlink 1.6s ease-in-out infinite}
+.sm-btns{display:grid;grid-template-columns:1fr 1fr;gap:6px}.sm-btns .btnN{height:44px;font-size:13px;line-height:1.1}.sm-btns .btnN small{display:block;font-size:10px;opacity:.85}
+#gaMore{min-width:150px}.ga-acts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+</style>
+<script>/* ===== ДУХИ 2.0 (08.12, решения Димы): Призыв капсул в «Удаче», окно «Отряд» 2+6, Вылазки 5 в день ===== */
+/* ---------- Отряд: 2 основных + 6 подмоги ---------- */
+const SUP_N = 6, SUP_K = 0.25;
+const SUP = () => { if (!Array.isArray(P.botSup)) P.botSup = []; while (P.botSup.length < SUP_N) P.botSup.push(null); for (let i = 0; i < SUP_N; i++) if (P.botSup[i] && !P.bots[P.botSup[i]]) P.botSup[i] = null; return P.botSup; };
+const supOpen = i => P.admin || (i < 4 ? Object.keys(P.bots).length >= 3 : i === 4 ? P.lvl >= 100 : P.lvl >= 200);
+const supWhy = i => i < 4 ? 'нужно 3 робота' : i === 4 ? 'с 100 ур.' : 'с 200 ур.';
+const sqId = c => c[0] === 'm' ? P.botSlots[+c[1]] : SUP()[+c[1]];
+const sqWhere = id => { const i = P.botSlots.indexOf(id); if (i >= 0) return 'm' + i; const j = SUP().indexOf(id); return j >= 0 ? 's' + j : null; };
+function sqPut(c, id) {
+  const from = id && sqWhere(id), cur = sqId(c);
+  if (from === c) return;
+  const set = (k, v) => { if (k[0] === 'm') P.botSlots[+k[1]] = v; else SUP()[+k[1]] = v; };
+  if (from) set(from, cur || null); set(c, id || null);
+  for (const bp of P.botPos) { bp.x = P.x; bp.y = P.y; }
+  recalc();
+}
+let sqSel = 'm0', sqMode = '';
+{ const _r = recalc; recalc = function () {
+  _r(); if (!P.bots) return; let a = 0, h = 0, d = 0;
+  for (const id of SUP()) { if (!id || P.botSlots.includes(id)) continue; const s = botShare(id); a += s.atk * SUP_K; h += s.hp * SUP_K; d += s.def * SUP_K; }
+  if (!a && !h && !d) return; const r = P.maxHp ? P.hp / P.maxHp : 1;
+  P.atk += a; P.def += d; P.maxHp = Math.round(P.maxHp + h); P.hp = Math.min(P.maxHp, Math.round(P.maxHp * r));
+  P.bm = Math.round(P.bm + a * 14 + h * 1.6 + d * 11);
+}; }
+function sqCell(c) {
+  const big = c[0] === 'm', i = +c[1], id = sqId(c), open = big || supOpen(i);
+  if (!open) return `<button class="sq-c sm lk" data-sq="${c}">🔒<span style="font-size:9px">${supWhy(i)}</span></button>`;
+  if (!id) return `<button class="sq-c ${big ? 'big' : 'sm'} em ${sqSel === c ? 'on' : ''}" data-sq="${c}"><span class="pl">＋</span>${big ? 'основной' : 'подмога'}</button>`;
+  const b = P.bots[id], d = BOTS[id];
+  return `<button class="sq-c ${big ? 'big' : 'sm'} ${sqSel === c ? 'on' : ''}" data-sq="${c}" style="border-color:${RAR_COL[d.rar]}"><span class="lv">${b.lvl}</span>${botSvg(id, big ? 62 : 34)}<b>${d.name}</b><span class="st">${typeof starsH === 'function' ? starsH(b.stars) : stars(b.stars)}</span></button>`;
+}
+function sqSide() {
+  const id = sqId(sqSel), big = sqSel[0] === 'm';
+  if (!id) return `<div class="sq-d"><b style="color:#2de2e6">${big ? 'Основной слот ' + (+sqSel[1] + 1) : 'Подмога ' + (+sqSel[1] + 1)}</b><span>${big ? 'Робот сражается рядом с тобой и отдаёт свои статы целиком.' : 'Робот в подмоге не дерётся, но отдаёт тебе 25% своих статов.'}</span><span style="color:#9aa0b8">Нажми на пустую ячейку, чтобы выбрать робота.</span></div>`;
+  const b = P.bots[id], d = BOTS[id], s = botShare(id), k = big ? 1 : SUP_K, cap = botCap(b);
+  let h = `<div class="sq-d"><b style="color:${RAR_COL[d.rar]};font-size:13px">${d.name}</b><span>${d.rar} · <span style="color:${ELEM[d.el].c}">${ELEM[d.el].g} ${ELEM[d.el].n}</span> · ${big ? 'в бою' : 'подмога 25%'}</span>`;
+  if (sqMode === 'up') {
+    h += `<span>Уровень <b style="color:#ffcc33">${b.lvl}/${cap}</b></span><div class="sq-bar"><i style="width:${b.lvl >= cap ? 100 : Math.round(b.exp / botNeed(b) * 100)}%"></i></div><span>⚡ энергоячейки: ${P.cells}</span>`;
+    h += b.lvl >= cap ? `<span style="color:#ffb547">Потолок уровня. Подними звёзды во вкладке «Звёзды».</span>` : `<button class="btnN" id="sqF1">Зарядить ⚡1</button><button class="btnN gold" id="sqFA">Зарядить всё</button>`;
+    h += `<button class="btnN" id="sqBack">‹ Назад</button></div>`; return h;
+  }
+  h += `<div class="r"><span>ОЗ</span><b>+${Math.round(s.hp * k)}</b></div><div class="r"><span>Атака</span><b>+${Math.round(s.atk * k)}</b></div><div class="r"><span>Защита</span><b>+${Math.round(s.def * k)}</b></div><span>Ур. ${b.lvl}/${cap}</span>`;
+  h += `<button class="btnN gold" id="sqUp">Улучшить</button><button class="btnN" id="sqRep">Заменить</button><button class="btnN" id="sqOff">Снять</button><button class="btnN" id="sqInf">Инфо</button></div>`;
+  return h;
+}
+function sqHtml() {
+  if (!Object.keys(P.bots).length) return `<div class="ycard lk"><div class="yi">?</div><div><b>Пока нет ни одного робота</b><br><span style="color:#9aa0b8">Первого Духа ты починишь на свалке Ю-7 (квест 8). Новых даёт Призыв: меню «Ещё» → Удача → Призыв.</span></div></div>`;
+  let a = 0, h = 0, d = 0;
+  P.botSlots.forEach(id => { if (id) { const s = botShare(id); a += s.atk; h += s.hp; d += s.def; } });
+  SUP().forEach(id => { if (id && !P.botSlots.includes(id)) { const s = botShare(id); a += s.atk * SUP_K; h += s.hp * SUP_K; d += s.def * SUP_K; } });
+  return `<div class="sq"><div class="sq-g"><div class="sq-l">Основные</div>${sqCell('m0')}${sqCell('m1')}<div class="sq-l">Подмога · 25% статов</div>${[0, 1, 2, 3, 4, 5].map(i => sqCell('s' + i)).join('')}</div>${sqSide()}</div>
+    <div class="sq-tot"><span>ОЗ <b>+${Math.round(h)}</b></span><span>Атака <b>+${Math.round(a)}</b></span><span>Защита <b>+${Math.round(d)}</b></span></div>
+    <p class="hk-note" style="text-align:center">${['plasma', 'cryo', 'volt', 'steel'].map(e => `<span style="color:${ELEM[e].c}">${ELEM[e].g}</span>`).join(' ➜ ')} ➜ <span style="color:${ELEM.plasma.c}">${ELEM.plasma.g}</span> — стрелка «бьёт сильнее», <span style="color:${ELEM.ki.c}">${ELEM.ki.g} Ки</span> сильна против всех</p>`;
+}
+function sqPopup(title, inner, bind) {
+  let o = $('sqPop'); if (o) o.remove(); o = document.createElement('div'); o.id = 'sqPop';
+  o.innerHTML = `<div class="bx"><div class="hd"><span>${title}</span><button class="btnN" id="sqX" style="height:28px;min-width:28px">✕</button></div>${inner}</div>`;
+  document.body.appendChild(o); $('sqX').onclick = () => o.remove(); o.onclick = e => { if (e.target === o) o.remove(); }; if (bind) bind(o); return o;
+}
+function sqPick(c) {
+  const cur = sqId(c), ids = Object.keys(P.bots).filter(id => id !== cur).sort((x, y) => botScore(y) - botScore(x));
+  if (!ids.length) return toast('Других роботов нет — загляни в Призыв', 2.5);
+  const tag = id => { const w = sqWhere(id); return w ? `<em>${w[0] === 'm' ? 'в бою' : 'подмога'}</em>` : ''; };
+  sqPopup(c[0] === 'm' ? 'Основной слот ' + (+c[1] + 1) : 'Подмога ' + (+c[1] + 1),
+    `<div class="gl">${ids.map(id => `<button data-pk="${id}" style="border-color:${RAR_COL[BOTS[id].rar]}">${tag(id)}${botSvg(id, 40)}<div>${BOTS[id].name}</div><small>ур.${P.bots[id].lvl} · ${P.bots[id].stars}★</small><small>${botScore(id).toLocaleString('ru-RU')}</small></button>`).join('')}</div><p class="hk-note">Робот из другого слота поменяется местами с текущим.</p>`,
+    o => o.querySelectorAll('[data-pk]').forEach(b => b.onclick = () => { o.remove(); sqPut(c, b.dataset.pk); sqSel = c; sqMode = ''; renderSiki(); }));
+}
+function sqInfo(id) {
+  const b = P.bots[id], d = BOTS[id], s = botShare(id), c = b.cal || {};
+  sqPopup(d.name, `<div style="display:flex;gap:10px;align-items:center">${botSvg(id, 90)}<div><b style="color:${RAR_COL[d.rar]}">${d.rar}</b> · <span style="color:${ELEM[d.el].c}">${ELEM[d.el].g} ${ELEM[d.el].n}</span>${typeof FORM !== 'undefined' ? ' · ' + FORM[tierOf(b.stars)] : ''}<br>${typeof starsH === 'function' ? starsH(b.stars) : stars(b.stars)} ${b.stars}★<br>Уровень ${b.lvl}/${botCap(b)}<br>Оценка <b style="color:#ffcc33">${botScore(id).toLocaleString('ru-RU')}</b></div></div>
+    <div class="row"><span>ОЗ / Атака / Защита</span><b>+${Math.round(s.hp)} / +${Math.round(s.atk)} / +${Math.round(s.def)}</b></div>
+    <div class="row"><span>Атака</span><span>${d.sk[0]}</span></div><div class="row"><span>Пассивное</span><span>${d.sk[1]}</span></div>
+    <div class="row"><span>Калибровка</span><span>ОЗ ${c.hp || 0} · Атк ${c.atk || 0} · Защ ${c.def || 0} · Крит ${c.crit || 0}</span></div>
+    <div class="row"><span>Фантом</span><span>${b.ph && BOTS[b.ph] ? BOTS[b.ph].name : 'не загружен'}</span></div>
+    <div class="sm-btns" style="margin-top:8px"><button class="btnN" data-go="up">Звёзды</button><button class="btnN" data-go="cal">Калибровка</button><button class="btnN" data-go="ph">Фантом</button><button class="btnN" data-go="raid">Вылазки</button></div>`,
+    o => o.querySelectorAll('[data-go]').forEach(x => x.onclick = () => { o.remove(); sikiSel = id; sikiTab = x.dataset.go; renderSiki(); }));
+}
+function sqBind(B) {
+  B.querySelectorAll('[data-sq]').forEach(x => x.onclick = () => {
+    const c = x.dataset.sq; if (c[0] === 's' && !supOpen(+c[1])) return toast('Слот подмоги откроется: ' + supWhy(+c[1]), 2);
+    if (!sqId(c)) { sqSel = c; sqMode = ''; return sqPick(c); }
+    sqSel = c; sqMode = ''; sikiSel = sqId(c); renderSiki();
+  });
+  const id = sqId(sqSel), on = (k, f) => { const e = $(k); if (e) e.onclick = f; };
+  on('sqUp', () => { sqMode = 'up'; renderSiki(); }); on('sqBack', () => { sqMode = ''; renderSiki(); });
+  on('sqF1', () => { feedBot(id, false); renderSiki(); }); on('sqFA', () => { feedBot(id, true); renderSiki(); });
+  on('sqRep', () => sqPick(sqSel)); on('sqOff', () => { sqPut(sqSel, null); renderSiki(); }); on('sqInf', () => sqInfo(id));
+}
+
+/* ---------- Вылазки: 5 заданий в день, редкость и награды случайные, 5 обновлений ---------- */
+const RD_N = 5, RD_REF = 5, RD_MIN = [0, 30, 60, 120, 240, 480];
+const RD_NM = ['Разведка района', 'Сбор лома', 'Взлом терминала', 'Доставка шифра', 'Охрана конвоя', 'Поиск сигнала', 'Зачистка подвала', 'Перехват дрона', 'Ночной патруль', 'Вскрытие сейфа'];
+const RD_RW = {
+  cells: { n: '⚡ Энергоячейки', k: st => Math.round(12 * Math.pow(st, 1.7)), give: v => { P.cells += v; } },
+  ki: { n: '气 Ки-кристаллы', k: st => st, give: v => { P.kiCr += v; } },
+  frag: { n: '💠 Хроноосколки', k: st => 15 * st, give: v => { P.frag = (P.frag || 0) + v; } },
+  part: { n: '🔩 Деталь', k: st => st >= 5 ? 'SSR' : st >= 4 ? 'SR' : 'R', give: v => { if (typeof partsGive === 'function') partsGive(v, 1); } },
+  coupon: { n: '🎫 Купон сборки', k: st => st >= 5 ? 2 : 1, give: v => { P.coupon = (P.coupon || 0) + v; } },
+};
+const rdDay = () => new Date().toISOString().slice(0, 10);
+function rdRoll() {
+  const r = Math.random(), st = r < 0.35 ? 1 : r < 0.65 ? 2 : r < 0.85 ? 3 : r < 0.96 ? 4 : 5;
+  const pool = ['cells', 'cells', 'ki', 'frag', 'part'].concat(st >= 4 ? ['coupon'] : []), t = pool[Math.floor(Math.random() * pool.length)];
+  return { n: RD_NM[Math.floor(Math.random() * RD_NM.length)], st, t, v: RD_RW[t].k(st), bot: null, end: 0 };
+}
+function RD() {
+  const d = rdDay(); if (!P.raid2 || P.raid2.day !== d) { const keep = P.raid2 ? P.raid2.list.filter(x => x.bot) : []; P.raid2 = { day: d, ref: 0, list: keep.concat(Array.from({ length: RD_N }, rdRoll)) }; }
+  for (const x of P.raid2.list) if (x.bot && !P.bots[x.bot]) { x.bot = null; x.end = 0; }
+  return P.raid2;
+}
+const rdBusy = () => new Set(RD().list.filter(x => x.bot).map(x => x.bot));
+const rdOk = (id, x) => P.bots[id].stars >= x.st && !rdBusy().has(id);
+const rdFmt = ms => { const s = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return h ? `${h}:${String(m).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}` : `${m}:${String(s % 60).padStart(2, '0')}`; };
+const rdRw = x => `${RD_RW[x.t].n} ${x.t === 'part' ? '(' + x.v + ')' : '×' + x.v}`;
+function rdSend(i, id) { const x = RD().list[i]; if (!x || x.bot || !rdOk(id, x)) return; x.bot = id; x.end = Date.now() + RD_MIN[x.st] * 60e3; }
+function rdTake(i) { const R = RD(), x = R.list[i]; if (!x || !x.bot || Date.now() < x.end) return; RD_RW[x.t].give(x.v); R.list.splice(i, 1); toast(`Вылазка «${x.n}»: ${rdRw(x)}`, 2.5); recalc(); }
+function rdQuick() {
+  const R = RD(); let n = 0;
+  for (const x of R.list.filter(x => !x.bot).sort((a, b) => b.st - a.st)) { const ids = Object.keys(P.bots).filter(id => rdOk(id, x)).sort((a, b) => P.bots[a].stars - P.bots[b].stars); if (ids[0]) { rdSend(R.list.indexOf(x), ids[0]); n++; } }
+  toast(n ? `Отправлено заданий: ${n}` : 'Нет свободных роботов с нужными звёздами', 2);
+}
+function rdRefresh() { const R = RD(); if (R.ref >= RD_REF) return toast('Обновления на сегодня закончились', 2); if (!R.list.some(x => !x.bot)) return toast('Все задания уже в работе', 2); R.ref++; R.list = R.list.map(x => x.bot ? x : rdRoll()); }
+function rdHtml() {
+  const R = RD(), now = Date.now(), done = R.list.filter(x => x.bot && now >= x.end).length;
+  let h = `<div class="rd-top"><span style="flex:1">Обновлений: <b style="color:#e9e6ff">${RD_REF - R.ref}/${RD_REF}</b> · новые задания завтра</span><button class="btnN" id="rdRef" ${R.ref >= RD_REF ? 'disabled' : ''}>⟳ Обновить</button><button class="btnN gold" id="rdQ">Быстрая отправка</button></div>`;
+  if (done) h += `<button class="btnN green" id="rdAll" style="width:100%;margin-bottom:8px">Забрать всё (${done})</button>`;
+  if (!R.list.length) h += `<p class="hk-note" style="text-align:center">Все задания на сегодня выполнены. Новые 5 появятся завтра.</p>`;
+  R.list.forEach((x, i) => { const run = x.bot && now < x.end, ok = x.bot && now >= x.end, tot = RD_MIN[x.st] * 60e3;
+    h += `<div class="rd-it ${ok ? 'done' : run ? 'run' : ''}"><div><b style="color:${['', '#c8cce0', '#3ddc84', '#2de2e6', '#b07cff', '#ffb547'][x.st]}">${x.n}</b> <span style="color:#ffb547;font-size:11px">${'★'.repeat(x.st)}<span style="color:#3a3f5c">${'★'.repeat(5 - x.st)}</span></span><br><small>${rdRw(x)} · ${RD_MIN[x.st] >= 60 ? RD_MIN[x.st] / 60 + ' ч' : RD_MIN[x.st] + ' мин'} · робот от ${x.st}★${x.bot ? ' · ' + BOTS[x.bot].name : ''}</small></div>
+      ${ok ? `<button class="btnN green" data-rt="${i}">Забрать</button>` : run ? `<span style="color:#2de2e6;font-size:13px" data-rend="${x.end}">${rdFmt(x.end - now)}</span>` : `<button class="btnN" data-rs="${i}">Отправить</button>`}
+      ${run ? `<div class="rd-bar"><i style="width:${Math.round((1 - (x.end - now) / tot) * 100)}%"></i></div>` : ''}</div>`; });
+  return h + `<p class="hk-note">Каждый день — 5 заданий со случайной редкостью и наградой. Чем больше звёзд у задания, тем дольше и ценнее. Робот на вылазке продолжает помогать в бою.</p>`;
+}
+function rdBind(B) {
+  const on = (k, f) => { const e = $(k); if (e) e.onclick = () => { f(); renderSiki(); }; };
+  on('rdRef', rdRefresh); on('rdQ', rdQuick); on('rdAll', () => { for (let i = RD().list.length - 1; i >= 0; i--) rdTake(i); });
+  B.querySelectorAll('[data-rt]').forEach(b => b.onclick = () => { rdTake(+b.dataset.rt); renderSiki(); });
+  B.querySelectorAll('[data-rs]').forEach(b => b.onclick = () => { const i = +b.dataset.rs, x = RD().list[i], ids = Object.keys(P.bots).filter(id => !rdBusy().has(id)).sort((a, c) => P.bots[c].stars - P.bots[a].stars);
+    if (!ids.length) return toast('Все роботы уже на вылазках', 2);
+    sqPopup(`${x.n} · нужен робот от ${x.st}★`, `<div class="gl">${ids.map(id => { const ok = P.bots[id].stars >= x.st; return `<button data-rp="${id}" ${ok ? '' : 'disabled style="opacity:.4"'}>${botSvg(id, 40)}<div>${BOTS[id].name}</div><small>${P.bots[id].stars}★${ok ? '' : ' — мало'}</small></button>`; }).join('')}</div>`,
+      o => o.querySelectorAll('[data-rp]').forEach(p => p.onclick = () => { o.remove(); rdSend(i, p.dataset.rp); renderSiki(); })); });
+}
+setInterval(() => { if (typeof sikiTab === 'undefined' || sikiTab !== 'raid' || S.panel !== '灵 Духи' || $('sqPop')) return; let re = false;
+  document.querySelectorAll('[data-rend]').forEach(e => { const l = +e.dataset.rend - Date.now(); if (l <= 0) re = true; else e.textContent = rdFmt(l); }); if (re) renderSiki(); }, 1000);
+
+/* ---------- Призыв: отдельная функция в «Удаче» ---------- */
+let SUM_ON = false, SUM_PICK = false, SUM_LAST = null;
+const SUM_T = '契 Призыв';
+const sumFp = n => n === 10 ? G_PRICE.frag10 : G_PRICE.frag1;
+const sumPay = (n, pref) => { const cp = couponN() >= n, fp = (P.frag || 0) >= sumFp(n); if (pref === 'coupon' && cp) return 'coupon'; if (pref === 'frag' && fp) return 'frag'; return cp ? 'coupon' : fp ? 'frag' : null; };
+const sumPrice = (n, p) => p === 'coupon' ? `🎫${n}` : `💠${sumFp(n)}`;
+function capSvg(c, h, k) {
+  return `<svg viewBox="0 0 60 100" width="${h * 0.6}" height="${h}" aria-hidden="true"><defs><linearGradient id="cg${k}" x1="0" x2="1"><stop offset="0" stop-color="${c}" stop-opacity=".12"/><stop offset=".5" stop-color="${c}" stop-opacity=".42"/><stop offset="1" stop-color="${c}" stop-opacity=".12"/></linearGradient></defs>
+  <rect x="15" y="3" width="30" height="10" rx="3" fill="#20264a" stroke="${c}" stroke-width="1.5"/><rect x="24" y="0" width="12" height="4" fill="${c}"/>
+  <rect x="10" y="13" width="40" height="68" rx="18" fill="url(#cg${k})" stroke="${c}" stroke-width="2"/>
+  <path d="M19 24 Q15 47 19 70" stroke="#fff" stroke-opacity=".35" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <g opacity=".85"><rect x="22" y="34" width="16" height="12" rx="4" fill="#0b0d1c" stroke="${c}"/><circle cx="27" cy="40" r="1.8" fill="${c}"/><circle cx="33" cy="40" r="1.8" fill="${c}"/><rect x="20" y="47" width="20" height="14" rx="4" fill="#0b0d1c" stroke="${c}"/></g>
+  <circle cx="30" cy="47" r="16" fill="${c}" opacity=".12"><animate attributeName="opacity" values=".08;.25;.08" dur="2.2s" repeatCount="indefinite"/></circle>
+  <rect x="12" y="81" width="36" height="13" rx="3" fill="#20264a" stroke="${c}" stroke-width="1.5"/><rect x="18" y="86" width="24" height="3" fill="${c}"><animate attributeName="opacity" values="1;.3;1" dur="1.4s" repeatCount="indefinite"/></rect></svg>`;
+}
+function renderSummon() {
+  const g = GS(), left = Math.max(0, g.free - Date.now()), hh = Math.floor(left / 3600e3), mm = Math.floor(left % 3600e3 / 60e3);
+  const soft = g.noSSR >= G_SOFT ? ` · <b style="color:#ff3ea5">шанс SSR +${(g.noSSR - G_SOFT + 1) * 2}%</b>` : '';
+  const p1 = sumPay(1, 'coupon'), p10 = sumPay(10, 'coupon');
+  let h = `<div class="sm-top"><span>🎫 <b>${couponN()}</b> купонов</span><span>💠 <b>${(P.frag || 0).toLocaleString('ru-RU')}</b></span><button class="ga-pity ${g.pts >= G_PITY ? 'full' : ''}" id="gaPity" style="margin:0"><span>共鸣</span><small>Резонанс</small><b>${g.pts}/${G_PITY}</b></button></div>
+  <div class="sm-scene"><div class="sm-hint">Коснись капсулы, чтобы собрать Духа</div>
+    <button class="sm-cap" data-cap="1" style="--c:${ELEM.plasma.c}">${capSvg(ELEM.plasma.c, 120, 'a')}</button>
+    <button class="sm-cap mid" data-cap="1" style="--c:#ff3ea5">${capSvg('#ff3ea5', 178, 'b')}</button>
+    <button class="sm-cap" data-cap="10" style="--c:${ELEM.cryo.c}">${capSvg(ELEM.cryo.c, 120, 'c')}</button></div>
+  <div class="hk-note" style="text-align:center">За 10 сборок — минимум SR. Без SSR: ${g.noSSR}${soft} · <a href="#" id="gaRates" style="color:#2de2e6">Шансы и пул</a></div>
+  <div class="sm-btns"><button class="btnN" data-sp="1" ${p1 ? '' : 'disabled'}>Сборка ×1<small>${p1 ? sumPrice(1, p1) : '🎫1 или 💠' + G_PRICE.frag1}</small></button><button class="btnN gold" data-sp="10" ${p10 ? '' : 'disabled'}>Сборка ×10<small>${p10 ? sumPrice(10, p10) : '🎫10 или 💠' + G_PRICE.frag10}</small></button></div>
+  <button class="btnN ${left ? '' : 'green'}" id="gaFree" style="width:100%;margin-top:6px;height:38px" ${left ? 'disabled' : ''}>${left ? `Бесплатная сборка через ${hh}:${String(mm).padStart(2, '0')}` : 'Бесплатная сборка ×1'}</button>
+  <p class="hk-note">Сначала тратятся купоны, потом 💠 Хроноосколки. За 💎 сборка не продаётся. Копия робота копится для звёзд, новые роботы видны во вкладке «Духи».</p>`;
+  openPanel(SUM_T, h);
+  const B = $('panelBody'), pull = n => { const p = sumPay(n, 'coupon'); if (!p) return toast(`Нужно 🎫${n} или 💠${sumFp(n)} — их дают события и Лавка осколков`, 2.5); doPull(n, p); };
+  B.querySelectorAll('[data-sp]').forEach(b => b.onclick = () => pull(+b.dataset.sp));
+  B.querySelectorAll('[data-cap]').forEach(b => b.onclick = () => { if (+b.dataset.cap === 1 && Date.now() >= GS().free) return doPull(1, 'free'); pull(+b.dataset.cap); });
+  $('gaFree').onclick = () => doPull(1, 'free');
+  $('gaPity').onclick = () => { if (GS().pts < G_PITY) return toast(`Резонанс ${GS().pts}/${G_PITY}: +10 за каждую сборку. На 800 — SSR по выбору стихии`, 3); SUM_LAST = null; SUM_PICK = true; pickSSR(); };
+  $('gaRates').onclick = e => { e.preventDefault(); let o = $('gaPop'); if (o) o.remove(); o = document.createElement('div'); o.id = 'gaPop'; o.innerHTML = ratesHtml(); document.body.appendChild(o); $('gaOk').onclick = () => o.remove(); };
+}
+{ const _dp = doPull; doPull = function (n, pay) { SUM_LAST = [n, pay]; SUM_ON = true; try { _dp(n, pay); } finally { SUM_ON = false; } }; }
+{ const _sp = showPulls; showPulls = function (out) {
+  _sp(out); if (!SUM_ON || !SUM_LAST) return; const o = $('gaPop'), ok = $('gaOk'); if (!o || !ok) return;
+  const n = SUM_LAST[0], p = sumPay(n, SUM_LAST[1] === 'free' ? 'coupon' : SUM_LAST[1]);
+  const row = document.createElement('div'); row.className = 'ga-acts'; ok.replaceWith(row); row.appendChild(ok);
+  const b = document.createElement('button'); b.className = 'btnN gold'; b.id = 'gaMore'; b.textContent = p ? `Призвать ещё ×${n} · ${sumPrice(n, p)}` : `Призвать ещё ×${n} — не хватает`; if (!p) b.disabled = true;
+  b.onclick = () => { o.remove(); doPull(n, p); }; row.appendChild(b);
+}; }
+
+/* ---------- окно «Духи»: одна строка вкладок, без «Сборки», «Ядра», «Сети», «Ангара» ---------- */
+const SK_TABS = [['team', 'Отряд'], ['up', 'Звёзды'], ['cal', 'Калибровка'], ['ph', 'Фантом'], ['raid', 'Вылазки'], ['prn', 'Принтер'], ['cat', 'Каталог']];
+{ const _rs = renderSiki; renderSiki = function () {
+  if ((SUM_ON || SUM_PICK) && S.panel === SUM_T) { SUM_PICK = false; return renderSummon(); }
+  if (sikiTab === 'gacha') { sikiTab = 'team'; return renderSummon(); }
+  let info = null;
+  if (sikiTab === 'core' || sikiTab === 'net' || sikiTab === 'hangar') { const w = P.bots[sikiSel] && sqWhere(sikiSel); if (w) { sqSel = w; sqMode = ''; } else if (sikiTab === 'core' && P.bots[sikiSel]) info = sikiSel; sikiTab = 'team'; }
+  const t = sikiTab, mine = t === 'team' || t === 'raid'; if (mine) sikiTab = '_';
+  try { _rs(); } finally { sikiTab = t; }
+  const B = $('panelBody'), tabs = B && B.querySelector('.ktabs'); if (!tabs) return;
+  const done = P.raid2 && P.raid2.list.some(x => x.bot && Date.now() >= x.end);
+  tabs.className = 'ktabs sk1'; tabs.removeAttribute('style');
+  tabs.innerHTML = SK_TABS.map(([k, n]) => `<button data-st="${k}" class="${t === k ? 'on' : ''}">${n}${k === 'raid' && done ? '<i class="dot"></i>' : ''}</button>`).join('');
+  tabs.querySelectorAll('[data-st]').forEach(b => b.onclick = () => { sikiTab = b.dataset.st; sqMode = ''; renderSiki(); });
+  const on = tabs.querySelector('.on'); if (on) on.scrollIntoView({ inline: 'center', block: 'nearest' });
+  const sum = B.querySelector('.sk-sum'); if (sum) sum.remove();
+  const ros = [...B.children].find(e => e.textContent.startsWith('В бою:'));
+  if (mine) { if (ros) { const nx = ros.nextElementSibling; ros.remove(); if (nx) nx.remove(); }
+    if (t === 'team') { tabs.insertAdjacentHTML('afterend', sqHtml()); sqBind(B); if (info) sqInfo(info); }
+    else { tabs.insertAdjacentHTML('afterend', rdHtml()); rdBind(B); } }
+  else if (ros && ros.nextElementSibling) { const l = ros.nextElementSibling; ros.style.cssText += ';position:sticky;bottom:34px;background:#0b0d1c;padding:6px 0 2px;z-index:2'; l.style.cssText += ';position:sticky;bottom:0;background:#0b0d1c;z-index:2'; }
+}; }
+if (sikiTab === 'core') sikiTab = 'team';
+NAV_EXTRA['Призыв'] = ['契', () => renderSummon()]; { const g = NAV_GROUPS.find(x => x[0] === 'Удача'); if (g && !g[1].includes('Призыв')) g[1].unshift('Призыв'); } if (typeof renderTabs === 'function') renderTabs();
+window.SIKI2 = { renderSummon, sqPut, sqPick, sqInfo, RD, rdSend, rdTake, rdQuick, rdRefresh, SUP };
 </script>
 </body>
 </html>
