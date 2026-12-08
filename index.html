@@ -11929,7 +11929,7 @@ function sqCell(c) {
   if (!open) return `<button class="sq-c sm lk" data-sq="${c}">🔒<span style="font-size:9px">${supWhy(i)}</span></button>`;
   if (!id) return `<button class="sq-c ${big ? 'big' : 'sm'} em ${sqSel === c ? 'on' : ''}" data-sq="${c}"><span class="pl">＋</span>${big ? 'основной' : 'подмога'}</button>`;
   const b = P.bots[id], d = BOTS[id];
-  return `<button class="sq-c ${big ? 'big' : 'sm'} ${sqSel === c ? 'on' : ''}" data-sq="${c}" style="border-color:${RAR_COL[d.rar]}"><span class="lv">${b.lvl}</span><span class="rk" style="color:${RAR_COL[d.rar]}">${d.rar}</span>${botSvg(id, big ? 62 : 34)}<b>${d.name}</b><span class="st">${typeof starsH === 'function' ? starsH(b.stars) : stars(b.stars)}</span></button>`;
+  return `<button class="sq-c ${big ? 'big' : 'sm'} ${sqSel === c ? 'on' : ''}" data-sq="${c}" style="border-color:${RAR_COL[d.rar]}"><span class="lv">${b.lvl}</span>${big ? '' : `<span class="rk" style="color:${RAR_COL[d.rar]}">${d.rar}</span>`}${botSvg(id, big ? 62 : 34)}<b>${d.name}</b><span class="st">${typeof starsH === 'function' ? starsH(b.stars) : stars(b.stars)}</span></button>`;
 }
 function sqSide() {
   const id = sqId(sqSel), big = sqSel[0] === 'm';
@@ -12172,6 +12172,60 @@ G_RATE.UR = 0.5;
 const ROLE_OF = id => (ROLE[BOTS[id].role] || ROLE.bal)[0];
 { const _inf = sqInfo; sqInfo = function (id) { _inf(id); const b = document.querySelector('#sqPop .bx > div:nth-child(2) b'); if (b && b.parentElement) b.parentElement.insertAdjacentHTML('beforeend', `<br>Роль: <b style="color:#2de2e6">${ROLE_OF(id)}</b> · бонус редкости ×${RAR_K[BOTS[id].rar]}${BOTS[id].el === 'ki' ? ' · Ки +10%' : ''}`); }; }
 window.RANK = { RAR_K, ROLE, RANK_BOTS, hiRar };
+</script>
+<style>
+#panelBody.skw{display:flex;flex-direction:column;overflow:hidden;padding-bottom:4px}
+#panelBody.skw>.ktabs{flex:none}
+.sk-mid{flex:1;min-height:0;overflow:auto;padding-bottom:4px}
+.sk-ros{flex:none;border-top:1px solid rgba(45,226,230,.3);padding-top:4px;margin-top:4px}
+.sk-ros>div:first-child{margin:0!important;padding:0!important;border:0!important;font-size:10.5px!important}
+.sk-ros>div:last-child{padding:4px 0 0!important;gap:5px!important}
+.sk-ros [data-bot]{width:62px!important;padding:2px!important;font-size:9.5px}.sk-ros [data-bot] svg{width:36px;height:36px}
+.ktabs.sk7{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px!important;margin-bottom:6px;overflow:visible}
+.ktabs.sk7 button{height:42px;padding:0!important;min-width:0!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:9.5px;line-height:1.05;position:relative;letter-spacing:0}
+.ktabs.sk7 button span{font-size:15px;line-height:1}
+.ph-sel{border:1px solid rgba(45,226,230,.4);background:rgba(10,8,26,.85);padding:6px 8px;margin:6px 0;font-size:11.5px}
+.ph-sel .row{padding:2px 0}
+.ph-g{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+.ph-g button{padding:2px;border:1px solid rgba(138,92,255,.5);background:rgba(18,15,42,.8);text-align:center;font-size:9px;color:#e9e6ff;position:relative}
+.ph-g button.on{border:2px solid #2de2e6}.ph-g button div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cat6{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+</style>
+<script>/* ===== Духи: окно без пролистывания (08.12): вкладки 7 в ряд, середина прокручивается сама, роботы закреплены внизу; компактные Фантом и Каталог ===== */
+const SK_G = { team: '队', up: '星', cal: '调', ph: '幻', raid: '行', prn: '印', cat: '录' }, SK_SHORT = { cal: 'Калибр.' };
+sikiHead = (function (_h) { return function (id) { return _h(id).replace(botSvg(id, 96), botSvg(id, 58)).replace("font-size:18px", "font-size:15px").replace('gap:12px;align-items:center;padding:8px', 'gap:10px;align-items:center;padding:4px 8px'); }; })(sikiHead);
+phHtml = function (id) {
+  const b = P.bots[id], cur = b.ph, sel = phSel && BOTS[phSel] && P.bots[phSel] ? phSel : cur;
+  let h = sikiHead(id);
+  if (sel) {
+    const d = BOTS[sel], bonus = phBonusOf(sel), st = phStage(sel), old = b.ph; b.ph = sel; const after = botScore(id); b.ph = old; const now = botScore(id);
+    h += `<div class="ph-sel"><div class="row"><b style="color:${ELEM[d.el].c}">${botSvg(sel, 26)} ${d.name}</b><span>ступень ${[1, 2, 3].map(i => `<b style="color:${i <= st ? ELEM[d.el].c : '#3a3f5c'}">${PH_ROM[i]}</b>`).join(' ')}</span></div>
+      <div class="row"><span>Бонус</span><span>ОЗ +${bonus.hp} · Атк +${bonus.atk} · Защ +${bonus.def} · Крит +${bonus.crit}</span></div>
+      <div class="row"><span>Умение</span><span>${d.sk[0].split(' — ')[0]}: ${Math.round(({ R: 300, SR: 400, SSR: 500, UR: 600 }[d.rar] || 300) * PH_M[st])}%, КД ${PH_CD[st]} с</span></div>
+      <div class="row"><span>Оценка</span><span style="color:#ffb547">${now} → <b>${after}</b></span></div>`;
+    if (st < 3) { const need = PH_REQ[st + 1], cost = PH_COST[d.rar][st + 1], okS = P.bots[sel].stars >= need;
+      h += `<div class="row"><span>→ ступень ${PH_ROM[st + 1]}</span><span><span style="color:${okS ? '#3ddc84' : '#ff7ac0'}">от ${starsText(need)}</span> · <span style="color:${P.kiCr >= cost ? '#3ddc84' : '#ff7ac0'}">气 ${P.kiCr}/${cost}</span></span></div>`; }
+    h += `<div style="display:flex;gap:6px;margin-top:4px"><button class="btnN gold" id="phGo" style="flex:1" ${cur === sel ? 'disabled' : ''}>${cur === sel ? 'Загружен' : 'Загрузить'}</button>${st < 3 ? `<button class="btnN" id="phEv" data-pho="${sel}" style="flex:1" ${P.bots[sel].stars >= PH_REQ[st + 1] && P.kiCr >= PH_COST[d.rar][st + 1] ? '' : 'disabled'}>Эволюция</button>` : ''}${cur ? '<button class="btnN" id="phOff" style="flex:1">Снять</button>' : ''}</div></div>`;
+  } else h += `<p class="hk-note" style="margin:6px 0">Выбери донора: робот получит его облик, бонус и умение. У фантома 3 ступени.</p>`;
+  const own = Object.keys(P.bots).filter(o => o !== id).sort((a, c) => ({ UR: 0, SSR: 1, SR: 2, R: 3 }[BOTS[a].rar] - { UR: 0, SSR: 1, SR: 2, R: 3 }[BOTS[c].rar])), lock = Object.keys(BOTS).length - 1 - own.length;
+  h += `<div class="ph-g">${own.map(o => `<button data-phs="${o}" class="${o === sel ? 'on' : ''}">${botSvg(o, 32)}<div>${BOTS[o].name}</div><div style="color:${cur === o ? '#3ddc84' : '#9aa0b8'}">${cur === o ? 'загружен' : 'ст. ' + PH_ROM[phStage(o)]}</div></button>`).join('')}</div>`;
+  if (lock > 0) h += `<p class="hk-note">Ещё ${lock} доноров не собрано — смотри «Каталог».</p>`;
+  return h;
+};
+catHtml = (function (_c) { return function () { return _c().replace(/grid-template-columns:repeat\(4,minmax\(0,1fr\)\);gap:6px/g, 'grid-template-columns:repeat(6,minmax(0,1fr));gap:4px'); }; })(catHtml);
+{ const _rs = renderSiki; renderSiki = function () {
+  _rs(); const B = $('panelBody'); if (!B || S.panel !== '灵 Духи') return; const tabs = B.querySelector('.ktabs'); if (!tabs) return;
+  B.classList.add('skw');
+  tabs.className = 'ktabs sk7';
+  tabs.querySelectorAll('[data-st]').forEach(b => { const k = b.dataset.st, dot = b.querySelector('.dot'); b.innerHTML = `<span>${SK_G[k] || '·'}</span>${SK_SHORT[k] || b.textContent}`; if (dot) b.appendChild(dot); });
+  const ros = [...B.children].find(e => e.textContent.startsWith('В бою:')), list = ros && ros.nextElementSibling;
+  const mid = document.createElement('div'); mid.className = 'sk-mid';
+  [...B.children].forEach(e => { if (e !== tabs && e !== ros && e !== list) mid.appendChild(e); });
+  tabs.after(mid);
+  if (ros && list) { ros.removeAttribute('style'); list.style.position = ''; const w = document.createElement('div'); w.className = 'sk-ros'; mid.after(w); w.appendChild(ros); w.appendChild(list); ros.style.cssText = 'font-size:10.5px;color:#9aa0b8'; list.style.cssText = 'display:flex;gap:5px;overflow-x:auto;padding:4px 0 0'; }
+}; }
+{ const _cp = closePanel; closePanel = function () { const B = $('panelBody'); if (B) B.classList.remove('skw'); return _cp.apply(this, arguments); }; }
+{ const _op = openPanel; openPanel = function (t, h) { const B = $('panelBody'); if (B) B.classList.remove('skw'); return _op.apply(this, arguments); }; }
 </script>
 </body>
 </html>
