@@ -11766,5 +11766,97 @@ function labChest(f, n) {
 }; }
 window.LABX = { prnStart, prnTake, prnBoost, labStart, labChest, partsGive, partsRoll };
 </script>
+<script>/* ===== СЛОЙ ПОСЛЕ Р15 (08.12): Звёзды снаряжения 星 и Иллюзии 幻, общий потолок +65% ===== */
+const STAR_COST = [5, 8, 12, 18, 27], STAR_EACH = 20 / (SLOTS.length * 5), STAR_NAME = { weapon: 'Оружие', helm: 'Шлем', armor: 'Броня', legs: 'Поножи', boots: 'Ботинки', bracers: 'Наручи', gloves: 'Перчатки', neck: 'Ожерелье', belt: 'Пояс', ring1: 'Кольцо I', ring2: 'Кольцо II' };
+const SS = () => P.sstar || (P.sstar = {});
+const starCores = () => P.starCore || 0;
+function starPct() { let n = 0; for (const s of SLOTS) n += SS()[s] || 0; return n * STAR_EACH; }
+function starReq(slot) { const g = P.gear[slot]; return !!g && g.rank >= 15 && (g.ench || 0) >= 20; }
+function starLight(slot) {
+  const n = SS()[slot] || 0; if (n >= 5) return; if (!starReq(slot) && !P.admin) return toast('Нужна вещь Р15 с заточкой от +20', 2.5);
+  const c = STAR_COST[n]; if (starCores() < c) return toast(`Нужно Звёздных ядер: ${c}`, 2); P.starCore -= c; SS()[slot] = n + 1; recalc(); floatText(P.x, P.y, '★ ' + STAR_NAME[slot], '#ffcc33', true); renderStars();
+}
+function renderStars() {
+  const tot = SLOTS.reduce((a, s) => a + (SS()[s] || 0), 0);
+  let h = `<div class="row"><span>星 Звёздные ядра</span><b>${starCores()}</b></div><div class="row"><span>Звёзд зажжено</span><b>${tot}/${SLOTS.length * 5}</b></div><div class="row"><span>Бонус к ОЗ, атаке, защите</span><b style="color:#3ddc84">+${starPct().toFixed(1)}% из 20%</b></div>`;
+  h += `<p class="hk-note">Звёзды открываются на вещи Р15 с заточкой от +20 и привязаны к слоту: при смене вещи они остаются. Цена звезды: ${STAR_COST.join(' / ')} ядер. Ядра падают с боссов 400+ ур., из Лаборатории (этажи 16–20) и продаются в Такаре (2 пачки в неделю).</p>`;
+  h += SLOTS.map(s => { const n = SS()[s] || 0, g = P.gear[s], ok = starReq(s) || P.admin, c = STAR_COST[n];
+    return `<div class="skrow"><div class="tx"><b>${STAR_NAME[s]}</b> <small style="color:#9aa0b8">${g ? 'Р' + g.rank + (g.ench ? ' +' + g.ench : '') : 'пусто'}</small><br><span style="letter-spacing:2px">${[0, 1, 2, 3, 4].map(i => `<span style="color:${i < n ? '#ffcc33' : '#3a3f5c'}">★</span>`).join('')}</span></div>${n >= 5 ? '<span style="color:#3ddc84">макс.</span>' : `<button class="btnN ${ok && starCores() >= c ? 'gold' : ''}" data-sl="${s}" ${ok && starCores() >= c ? '' : 'disabled'}>${ok ? '星 ' + c : 'нужна Р15 +20'}</button>`}</div>`; }).join('');
+  openPanel('星 Звёзды снаряжения', h);
+  $('panelBody').querySelectorAll('[data-sl]').forEach(b => b.onclick = () => starLight(b.dataset.sl));
+}
+
+/* ---- Иллюзии ---- */
+const ILL_C = [
+  { id: 'world', n: 'Мир', c: '#9aa0b8', g: '影', ch: 0.25, names: ['Сторож свалки', 'Коллектор-9', 'Мясник Ю-7', 'Король крыс', 'Тень конвоя'] },
+  { id: 'sklad', n: 'Склад Хэйхэ', c: '#ffb547', g: '仓', ch: 0.35, names: ['Кладовщик', 'Погрузчик-12', 'Страж ворот', 'Курогава-0', 'Хозяин склада'] },
+  { id: 'office', n: 'Офис MorningStar', c: '#2de2e6', g: '社', ch: 0.35, names: ['Секретарь-ИИ', 'Менеджер', 'Охрана MS', 'Директор', 'Совет акционеров'] },
+  { id: 'torii', n: 'Небесные врата', c: '#ff3ea5', g: '鳥', ch: 0.4, names: ['Привратник', 'Страж дракона', 'Красный лис', 'Теневой самурай', 'Владыка врат'] },
+  { id: 'zod', n: 'Обсерватория', c: '#b07cff', g: '星', ch: 0.25, names: ['Звериный страж', 'Небесный бык', 'Двойник', 'Лунный краб', 'Солнечный лев'] },
+  { id: 'lab', n: 'Лаборатория', c: '#7dffb0', g: '印', ch: 0.3, names: ['Дрон-печатник', 'Сборщик', 'Принтер-1', 'Мастер-принтер', 'Прототип-Ноль'] },
+];
+const ILL_R = ['R', 'R', 'SR', 'SR', 'SSR'], ILL_MAX = { R: 1.2, SR: 1.7, SSR: 2.1 }, ILL_W = [3, 3, 1.2, 1.2, 0.5];
+const ILL = []; ILL_C.forEach((c, ci) => c.names.forEach((n, i) => ILL.push({ id: c.id + i, c: c.id, ci, n, r: ILL_R[i] })));
+const IL = () => P.ill || (P.ill = {}), ILE = () => P.illEq || (P.illEq = [null, null, null, null, null, null]);
+const illSt = id => IL()[id] || (IL()[id] = { e: 0, lv: 0 });
+const illVal = (d, lv) => lv ? ILL_MAX[d.r] * (0.4 + 0.6 * (lv - 1) / 9) : 0;
+const illUpCost = lv => lv + 2;
+const illSlotOpen = () => { const d = typeof dopLvl === 'function' ? dopLvl() : 0; return [P.lvl >= 200, P.lvl >= 300, P.lvl >= 400, P.lvl >= 500, d >= 11, d >= 14]; };
+const illSlotWhy = ['200 ур.', '300 ур.', '400 ур.', '500 ур.', 'Допуск 11', 'Допуск 14'];
+function illPct() {
+  let s = 0; const cnt = {}, op = illSlotOpen();
+  ILE().forEach((id, i) => { if (!id || !op[i]) return; const d = ILL.find(x => x.id === id), st = IL()[id]; if (!d || !st || !st.lv) return; s += illVal(d, st.lv); cnt[d.c] = (cnt[d.c] || 0) + 1; });
+  for (const c in cnt) if (cnt[c] >= 3) s += 1.2; return s;
+}
+function illEcho(cid, src) {
+  const list = ILL.filter(x => x.c === cid); let w = list.map(d => ILL_W[list.indexOf(d)]), t = w.reduce((a, b) => a + b, 0) * Math.random(), k = 0; while (k < list.length - 1 && t > w[k]) { t -= w[k]; k++; }
+  const d = list[k], st = illSt(d.id); st.e++;
+  if (!st.lv && st.e >= 5) { st.e -= 5; st.lv = 1; const eq = ILE(), op = illSlotOpen(), fr = eq.findIndex((x, i) => !x && op[i]); if (fr >= 0) eq[fr] = d.id; toast(`幻 Иллюзия «${d.n}» (${d.r}) получена!`, 4); if (d.r === 'SSR' && typeof rareCast === 'function') rareCast(`Иллюзия SSR «${d.n}»`, src || 'Эхо'); recalc(); }
+  else toast(`幻 Эхо: ${d.n} (${st.lv ? 'ур.' + st.lv + ', ' + st.e + ' эха' : st.e + '/5'})`, 2.5);
+}
+function illEchoRoll(cid, src, k) { if (Math.random() < ILL_C.find(c => c.id === cid).ch * (k || 1)) illEcho(cid, src); }
+function illUp(id) { const st = illSt(id); if (!st.lv || st.lv >= 10) return; const c = illUpCost(st.lv); if (st.e < c) return toast(`Нужно эха: ${c}`, 2); st.e -= c; st.lv++; recalc(); renderIllusions(); }
+function illUni(id) { if ((P.echoU || 0) < 1) return toast('Нет универсального Эха (Такара, 3 в неделю)', 2.5); P.echoU--; const st = illSt(id), d = ILL.find(x => x.id === id); st.e++; if (!st.lv && st.e >= 5) { st.e -= 5; st.lv = 1; toast(`幻 Иллюзия «${d.n}» получена!`, 3); } recalc(); renderIllusions(); }
+let illTab = 'world';
+function renderIllusions() {
+  const op = illSlotOpen(), eq = ILE(), pc = illPct();
+  let h = `<div class="row"><span>Бонус Иллюзий</span><b style="color:#3ddc84">+${pc.toFixed(1)}% из 15%</b></div><div class="row"><span>Универсальное Эхо</span><b>${P.echoU || 0}</b></div>`;
+  h += `<div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:8px 0">${eq.map((id, i) => { const d = id && ILL.find(x => x.id === id), c = d && ILL_C[d.ci]; return `<button data-eq="${i}" class="slot ${d ? 'full' : ''}" style="height:58px;font-size:10px;${op[i] ? '' : 'opacity:.4'};${c ? 'border-color:' + c.c : ''}">${op[i] ? (d ? `<span style="font-size:18px;color:${c.c}">${c.g}</span><br>${d.n.slice(0, 8)}` : '＋') : '🔒<br>' + illSlotWhy[i]}</button>`; }).join('')}</div>`;
+  h += `<p class="hk-note">Иллюзия — отпечаток босса: из 5 Эха собирается сама, дубликаты Эха повышают уровень (до 10). 3 Иллюзии одного контента в слотах — комплект +1,2%. Эхо падает с боссов этого контента, универсальное — в Такаре.</p>`;
+  h += `<div style="display:flex;gap:4px;flex-wrap:wrap;margin:6px 0">${ILL_C.map(c => `<button class="btnN" data-it="${c.id}" style="${illTab === c.id ? 'background:' + c.c + ';color:#06060c' : 'border-color:' + c.c}">${c.g} ${c.n}</button>`).join('')}</div>`;
+  h += ILL.filter(d => d.c === illTab).map(d => { const st = IL()[d.id] || { e: 0, lv: 0 }, c = ILL_C[d.ci], on = eq.includes(d.id);
+    return `<div class="skrow"><div class="tx"><b style="color:${st.lv ? c.c : '#6b7090'}">${c.g} ${d.n}</b> <small style="color:${RAR_COL[d.r]}">${d.r}</small>${on ? ' <small style="color:#3ddc84">надета</small>' : ''}<br><small style="color:#9aa0b8">${st.lv ? `ур. ${st.lv}/10 · +${illVal(d, st.lv).toFixed(2)}% → +${illVal(d, Math.min(10, st.lv + 1)).toFixed(2)}% · эха ${st.e}${st.lv < 10 ? '/' + illUpCost(st.lv) : ''}` : `не собрана · эха ${st.e}/5 · макс. +${ILL_MAX[d.r]}%`}</small></div><div style="display:flex;gap:4px;flex-direction:column">${st.lv ? `<button class="btnN" data-ie="${d.id}">${on ? 'Снять' : 'Надеть'}</button>${st.lv < 10 ? `<button class="btnN gold" data-iu="${d.id}" ${st.e >= illUpCost(st.lv) ? '' : 'disabled'}>Усилить</button>` : ''}` : ''}<button class="btnN" data-ix="${d.id}" ${(P.echoU || 0) ? '' : 'disabled'} style="font-size:10px">+Эхо</button></div></div>`; }).join('');
+  openPanel('幻 Иллюзии', h);
+  const B = $('panelBody');
+  B.querySelectorAll('[data-it]').forEach(b => b.onclick = () => { illTab = b.dataset.it; renderIllusions(); });
+  B.querySelectorAll('[data-iu]').forEach(b => b.onclick = () => illUp(b.dataset.iu));
+  B.querySelectorAll('[data-ix]').forEach(b => b.onclick = () => illUni(b.dataset.ix));
+  B.querySelectorAll('[data-ie]').forEach(b => b.onclick = () => { const id = b.dataset.ie, e = ILE(), i = e.indexOf(id); if (i >= 0) e[i] = null; else { const f = e.findIndex((x, k) => !x && op[k]); if (f < 0) return toast('Свободных слотов нет', 2); e[f] = id; } recalc(); renderIllusions(); });
+  B.querySelectorAll('[data-eq]').forEach(b => b.onclick = () => { const i = +b.dataset.eq; if (!op[i]) return toast('Слот откроется: ' + illSlotWhy[i], 2); if (ILE()[i]) { ILE()[i] = null; recalc(); renderIllusions(); } });
+}
+/* призраки боссов за спиной героя */
+{ const _dp = drawPlayer; drawPlayer = function () {
+  const op = illSlotOpen(), eq = ILE().filter((id, i) => id && op[i] && IL()[id] && IL()[id].lv);
+  if (eq.length && typeof proj === 'function') { ctx.save(); ctx.textAlign = 'center'; ctx.font = `${Math.round(cam.s * 0.5)}px 'Exo 2', sans-serif`; eq.forEach((id, k) => { const d = ILL.find(x => x.id === id), c = ILL_C[d.ci], a = Math.PI * (0.15 + 0.7 * (k + 0.5) / eq.length) + Math.PI, p = proj(P.x + Math.cos(a) * 0.9, P.y + Math.sin(a) * 0.9, 1.3 + Math.sin(S.time * 2 + k) * 0.1); ctx.globalAlpha = 0.32; ctx.fillStyle = c.c; ctx.shadowColor = c.c; ctx.shadowBlur = 10; ctx.fillText(c.g, p[0], p[1]); }); ctx.restore(); }
+  _dp();
+}; }
+/* источники: боссы, Лаборатория; Такара; админ */
+{ const _km = killMob; killMob = function (m) { const d = m.d || {}; let cid = null;
+  if (!m._il) { if (m.type === 'toriiBoss') cid = 'torii'; else if (m.dboss) cid = m.dun === 'office' ? 'office' : 'sklad'; else if (m.ob && (d.boss || d.elite)) cid = 'zod'; else if (d.boss && !(IR && IR.kind === 'lab')) cid = 'world'; }
+  m._il = 1; _km(m);
+  if (cid && P.lvl >= 20) { illEchoRoll(cid, 'босс'); if ((m.lvl || 0) >= 400 && Math.random() < 0.12) { const c = 1 + (Math.random() < 0.3 ? 1 : 0); P.starCore = starCores() + c; toast(`星 Звёздное ядро ×${c}`, 2.5); } } }; }
+{ const _lc = labChest; labChest = function (f, n) { const s = _lc(f, n); if (f >= 16) { const c = 2 + Math.floor(Math.random() * 3); P.starCore = starCores() + c; s.push(`星 Звёздное ядро ×${c}`); } if (Math.random() < 0.5 * (1 + (n - 1) * 0.075)) { illEcho('lab', 'Лаборатория'); s.push('幻 Эхо Иллюзии Лаборатории'); } return s; }; }
+SHOP.push({ id: 'core10', g: '星', n: 'Звёздное ядро ×10', d: 'звёзды снаряжения · слой после Р15', p: 120, wk: 2, give: () => { P.starCore = starCores() + 10; wkUse('core10'); } },
+  { id: 'echoU', g: '幻', n: 'Универсальное Эхо ×1', d: 'в любую Иллюзию', p: 200, wk: 3, give: () => { P.echoU = (P.echoU || 0) + 1; wkUse('echoU'); } });
+{ const _ab = adminBoost; adminBoost = function () { _ab(); P.starCore = 800; P.echoU = 60; }; }
+NAV_EXTRA['Звёзды'] = ['星', () => renderStars()]; NAV_EXTRA['Иллюзии'] = ['幻', () => renderIllusions()]; NAV_GROUPS[0][1].push('Звёзды', 'Иллюзии'); if (typeof renderTabs === 'function') renderTabs();
+{ const _r = recalc; recalc = function () {
+  _r(); const p = Math.min(20, starPct()) + Math.min(15, illPct()); if (!p) return;
+  const a0 = P.atk, h0 = P.maxHp, d0 = P.def, r = P.maxHp ? P.hp / P.maxHp : 1;
+  P.atk *= 1 + p / 100; P.def *= 1 + p / 100; P.maxHp = Math.round(P.maxHp * (1 + p / 100)); P.hp = Math.min(P.maxHp, Math.round(P.maxHp * r));
+  P.bm = Math.round(P.bm + (P.atk - a0) * 14 + (P.maxHp - h0) * 1.6 + (P.def - d0) * 11);
+}; }
+window.POST = { starPct, illPct, renderStars, renderIllusions, illEcho, starLight };
+</script>
 </body>
 </html>
