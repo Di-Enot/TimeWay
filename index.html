@@ -5120,7 +5120,7 @@ function showPulls(out) {
   let o = $('gaPop'); if (o) o.remove(); o = document.createElement('div'); o.id = 'gaPop';
   o.innerHTML = `<div class="ga-box"><div class="ga-h">Сборка завершена</div><div class="ga-grid">${order.map((x, i) => {
     if (x.res) return `<div class="ga-cap" style="--c:${x.c};animation-delay:${i * 0.12}s"><span class="ga-res">${x.res}</span></div>`;
-    const d = BOTS[x.id]; return `<div class="ga-cap ${d.rar === 'SSR' ? 'ssr' : ''}" style="--c:${RAR_COL[d.rar]};animation-delay:${i * 0.12 + (d.rar === 'SSR' ? 0.4 : 0)}s">${botSvg(x.id, 46)}<b style="color:${RAR_COL[d.rar]}">${d.rar}</b><span>${d.name}</span><small>${x.new ? '<i style="color:#3ddc84">НОВЫЙ</i>' : x.star ? '★ → ' + x.star : '+' + x.ki + ' 气'}</small></div>`; }).join('')}</div><button class="btnN gold" id="gaOk">Принять</button></div>`;
+    const d = BOTS[x.id]; return `<div class="ga-cap ${d.rar === 'SSR' ? 'ssr' : ''}" style="--c:${RAR_COL[d.rar]};animation-delay:${i * 0.12 + (d.rar === 'SSR' ? 0.4 : 0)}s">${botSvg(x.id, 46)}<b style="color:${RAR_COL[d.rar]}">${d.rar}</b><span>${d.name}</span><small>${x.new ? '<i style="color:#3ddc84">НОВЫЙ</i>' : x.star ? (typeof x.star === 'string' ? x.star : '★ → ' + x.star) : '+' + x.ki + ' 气'}</small></div>`; }).join('')}</div><button class="btnN gold" id="gaOk">Принять</button></div>`;
   document.body.appendChild(o); $('gaOk').onclick = () => o.remove();
 }
 const rv = x => x.res ? 0 : { R: 1, SR: 2, SSR: 3 }[BOTS[x.id].rar];
@@ -9721,7 +9721,7 @@ const DL_BOX = [[25, ['rose', 5]], [12, ['buq', 1]], [25, ['x15', 1]], [8, ['x2'
 const DL_NAME = { cr: ['💰', 'кредитов'], gem: ['💎', ''], cells: ['⚡', 'энергоячеек'], scrap: ['🔩', 'стали'], rose: ['🌹', 'Неоновая роза'], buq: ['💐', 'Букет неоновых роз'], bigbuq: ['🎀', 'Большой букет'],
   x15: ['🧪', 'Банка опыта ×1,5 (30 мин)'], x2: ['⚗️', 'Банка опыта ×2 (30 мин)'], box: ['🎁', 'Сундук с сюрпризом'] };
 const dlCr = n => Math.round(n * (1 + P.lvl / 50));
-const dlTxt = ([k, n]) => { if (k === 'skin') return '衣 Облик «' + SKINS[n].n + '»'; if (k === 'bot') return '🤖 SSR Сикигами «' + BOTS[n].name + '»'; const d = DL_NAME[k]; return k === 'cr' ? `${d[0]} ${dlCr(n).toLocaleString('ru-RU')}` : k === 'gem' ? `💎 ${n}` : `${d[0]} ${d[1]}${n > 1 ? ' ×' + n : ''}`; };
+const dlTxt = ([k, n]) => { if (k === 'skin') return '衣 Облик «' + SKINS[n].n + '»'; if (k === 'bot') return '🤖 ' + BOTS[n].rar + ' Сикигами «' + BOTS[n].name + '»'; if (k === 'protoev') return '🤖 Развитие Прототипа в SSR (выбор стихии)'; const d = DL_NAME[k]; return k === 'cr' ? `${d[0]} ${dlCr(n).toLocaleString('ru-RU')}` : k === 'gem' ? `💎 ${n}` : `${d[0]} ${d[1]}${n > 1 ? ' ×' + n : ''}`; };
 
 function DL() { const d = P.dl || (P.dl = { d: '', pr: {}, got: [], sec: 0, f0: null, login: { last: '', n: 0 }, jars: { x15: 0, x2: 0 }, jar: null, ch: null });
   if (d.d !== DL_DAY()) { d.d = DL_DAY(); d.pr = {}; d.got = []; d.sec = 0; d.f0 = dlForge(); }
@@ -11450,6 +11450,201 @@ const PACE = [[150, 1], [200, 2], [250, 2.7], [300, 3.1], [350, 3.3], [400, 3.3]
 function paceMul(l) { if (l <= 150) return 1; for (let i = 1; i < PACE.length; i++) if (l <= PACE[i][0]) { const a = PACE[i - 1], b = PACE[i]; return a[1] + (b[1] - a[1]) * (l - a[0]) / (b[0] - a[0]); } return PACE[PACE.length - 1][1]; }
 { const _en = expNeed; expNeed = function (l) { return Math.round(_en(l) * paceMul(l)); }; }
 window.PACE_MUL = paceMul;
+</script>
+<script>/* ===== ПИТОМЦЫ (08.12): Прототип, лестница звёзд, Каталог, Калибровка, Протокол-фантом ===== */
+ELEM.proto = { n: 'Нейтраль', c: '#9aa0b8', g: '空' };
+const PROTO_NAME = { plasma: 'Феникс-0', cryo: 'Ледник-0', volt: 'Грозовик-0', steel: 'Бастион-0' };
+BOTS.proto = {
+  how: 'Подарок новичка · день 1',
+  get name() { return P.protoEl ? PROTO_NAME[P.protoEl] : 'Прототип'; },
+  get el() { return P.protoEl || 'proto'; },
+  get rar() { return P.protoEl ? 'SSR' : 'R'; },
+  get sk() { return P.protoEl ? SK_BY_EL[P.protoEl][2] : ['Холостой разряд', 'Прошивка не выбрана — выбери стихию в 7-й день стартового календаря']; },
+};
+
+/* ---- лестница звёзд: фиолетовые 1–5 → красные 1–5 → золотые 1–5 ---- */
+const MAXST = 15, STM = [0, 1, 2, 3, 4, 5, 6.5, 8, 10, 12, 14, 17, 20, 24, 28, 33];
+const FUSE_COPY = [0, 1, 1, 2, 2, 3, 3, 4, 5, 6, 8, 10, 12, 15, 20];   // копий этого робота на шаг s → s+1
+const FUSE_FOD = [0, 0, 0, 0, 1, 2, 2, 3, 4, 5, 6, 8, 10, 12, 15];    // любых других того же ранга
+const tierOf = s => s > 10 ? 3 : s > 5 ? 2 : 1;
+const TIERC = ['', '#b56cff', '#ff4a5a', '#ffcc33'], TIERN = ['', 'фиолетовые', 'красные', 'золотые'], FORM = ['', 'Mk-I', 'Mk-II', 'Mk-III'];
+const DUP = () => P.dups || (P.dups = {});
+function starsH(s) { const t = tierOf(s), n = (s - 1) % 5 + 1; let h = ''; for (let i = 1; i <= 5; i++) h += `<span style="color:${i <= n ? TIERC[t] : '#3a3f5c'}">★</span>`; return h; }
+function fodderOf(id) { const r = BOTS[id].rar; let n = 0; for (const o in DUP()) if (o !== id && BOTS[o] && BOTS[o].rar === r) n += DUP()[o]; return n; }
+function canFuse(id) { const b = P.bots[id]; return !!b && b.stars < MAXST && (DUP()[id] || 0) >= FUSE_COPY[b.stars] && fodderOf(id) >= FUSE_FOD[b.stars]; }
+function fuseBot(id, all) {
+  const b = P.bots[id]; let n = 0, t0 = tierOf(b.stars);
+  while (canFuse(id)) { let f = FUSE_FOD[b.stars]; DUP()[id] -= FUSE_COPY[b.stars]; for (const o in DUP()) { if (!f) break; if (o !== id && BOTS[o] && BOTS[o].rar === BOTS[id].rar) { const t = Math.min(f, DUP()[o]); DUP()[o] -= t; f -= t; } } b.stars++; n++; if (!all) break; }
+  if (!n) return toast('Не хватает копий для слияния', 2);
+  recalc(); toast(`Слияние: ${BOTS[id].name} → ${starsText(b.stars)}` + (tierOf(b.stars) > t0 ? ` · новая форма ${FORM[tierOf(b.stars)]}!` : ''), 3.5);
+  if (tierOf(b.stars) > t0 && typeof rareCast === 'function') rareCast(`${BOTS[id].name} · ${FORM[tierOf(b.stars)]}`, 'Слияние Сикигами');
+  renderSiki();
+}
+const starsText = s => `${(s - 1) % 5 + 1} ${TIERN[tierOf(s)]} ★`;
+
+grantBot = function (id) {
+  const d = BOTS[id], o = P.bots[id];
+  if (!o) { giveBot(id); if (d.rar === 'SSR' && typeof rareCast === 'function') rareCast(`Дух SSR «${d.name}»`, 'Сборка Духа'); return { id, new: true }; }
+  if (o.stars >= MAXST && !FUSE_COPY[o.stars]) { const k = { SSR: 10, SR: 4, R: 1 }[d.rar]; P.kiCr += k; return { id, ki: k }; }
+  DUP()[id] = (DUP()[id] || 0) + 1; return { id, star: 'копия ×' + DUP()[id] };
+};
+
+/* ---- статы: множитель звёзд, фантом, калибровка, каталог ---- */
+function phBonus(b) {
+  if (!b || !b.ph || !P.bots[b.ph]) return { hp: 0, atk: 0, def: 0, crit: 0 };
+  const d = BOTS[b.ph], base = { R: 60, SR: 100, SSR: 145 }[d.rar], k = 1 + P.bots[b.ph].lvl * 0.02;
+  return { hp: Math.round(base * 4 * k), atk: +(base * 0.25 * k).toFixed(1), def: +(base * 0.1 * k).toFixed(1), crit: { R: 0.5, SR: 1, SSR: 2 }[d.rar] };
+}
+botShare = function (id) {
+  const b = P.bots[id]; if (!b) return { atk: 0, hp: 0, def: 0 };
+  const m = STM[Math.min(MAXST, b.stars)] || b.stars; let atk = b.lvl * 0.9 * m, hp = b.lvl * 9 * m, def = b.lvl * 0.3 * m;
+  for (const k in b.mods) { const st = MODS[k].st; atk += st.atk || 0; hp += st.hp || 0; def += st.def || 0; }
+  const p = phBonus(b); return { atk: atk + p.atk, hp: hp + p.hp, def: def + p.def };
+};
+botScore = function (id) { const b = P.bots[id], s = botShare(id), c = b.cal || {}; return Math.round(s.atk * 14 + s.hp * 1.6 + s.def * 11 + b.stars * 300 + ((c.hp || 0) + (c.atk || 0) + (c.def || 0) + (c.crit || 0)) * 25 + phBonus(b).crit * 40); };
+const CAL_P = [['hp', 'ОЗ', '#3ddc84'], ['atk', 'Атака', '#ff7ac0'], ['def', 'Защита', '#7fd8ff'], ['crit', 'Крит', '#ffb547']];
+const calMax = b => 20 + b.stars * 6, calCost = l => 8 + l * 2;
+const catCount = () => Object.keys(P.bots).length, catBonus = () => Math.floor(catCount() / 2) * 0.5;
+{ const _r = recalc; recalc = function () {
+  _r(); let ph = 0, pa = 0, pd = 0, pc = 0;
+  for (const id of P.botSlots) { const b = id && P.bots[id]; if (!b) continue; const c = b.cal || {}; ph += (c.hp || 0) * 0.05; pa += (c.atk || 0) * 0.05; pd += (c.def || 0) * 0.05; pc += (c.crit || 0) * 0.05 + phBonus(b).crit; }
+  const cb = catBonus(); ph += cb; pa += cb;
+  if (ph || pa || pd || pc) { const a0 = P.atk, h0 = P.maxHp, d0 = P.def, r = P.maxHp ? P.hp / P.maxHp : 1;
+    P.atk *= 1 + pa / 100; P.def *= 1 + pd / 100; P.maxHp = Math.round(P.maxHp * (1 + ph / 100)); P.hp = Math.min(P.maxHp, Math.round(P.maxHp * r)); P.crit += pc;
+    P.bm = Math.round(P.bm + (P.atk - a0) * 14 + (P.maxHp - h0) * 1.6 + (P.def - d0) * 11 + pc * 40); }
+}; }
+
+/* ---- внешний вид: форма Mk по цвету звёзд, облик фантома ---- */
+const elOf = id => { const b = P.bots[id]; return (b && b.ph && BOTS[b.ph]) ? BOTS[b.ph].el : BOTS[id].el; };
+botSvg = function (id, size, locked) {
+  const b = P.bots[id], e = ELEM[elOf(id)], c = locked ? '#3a3f5c' : e.c, t = b && !locked ? tierOf(b.stars) : 1, tc = TIERC[t];
+  let ex = '';
+  if (t >= 2) ex += `<path d="M26 46 L6 34 L10 58 Z M74 46 L94 34 L90 58 Z" fill="${c}33" stroke="${c}" stroke-width="2.5"/>`;
+  if (t >= 3) ex += `<circle cx="50" cy="20" r="30" fill="none" stroke="${tc}" stroke-width="2" stroke-dasharray="4 4" opacity=".9"/><path d="M38 12 L44 2 L50 10 L56 2 L62 12 Z" fill="${tc}"/>`;
+  if (b && b.ph && !locked) ex += `<circle cx="84" cy="14" r="8" fill="#141834" stroke="${c}" stroke-width="2"/><text x="84" y="18" text-anchor="middle" font-size="10" fill="${c}">${e.g}</text>`;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true">${ex}<ellipse cx="50" cy="88" rx="26" ry="5" fill="rgba(0,0,0,.5)"/><path d="M28 72 L22 86 M72 72 L78 86" stroke="${c}" stroke-width="4"/><rect x="26" y="40" width="48" height="34" rx="10" fill="#141834" stroke="${c}" stroke-width="3"/><rect x="34" y="16" width="32" height="26" rx="8" fill="#1d2244" stroke="${c}" stroke-width="3"/><circle cx="44" cy="29" r="4" fill="${c}"/><circle cx="56" cy="29" r="4" fill="${c}"/><path d="M50 16 V6" stroke="${c}" stroke-width="3"/><circle cx="50" cy="5" r="3" fill="${t >= 2 ? tc : c}"/><text x="50" y="65" text-anchor="middle" font-size="16" fill="${c}">${e.g}</text><path d="M26 52 L14 60 M74 52 L86 60" stroke="${c}" stroke-width="4"/></svg>`;
+};
+{ const _db = drawBot; drawBot = function (id, bp) {
+  const d = BOTS[id], b = P.bots[id], ph = b && b.ph && BOTS[b.ph], desc = Object.getOwnPropertyDescriptor(d, 'el');
+  if (ph) Object.defineProperty(d, 'el', { get: () => BOTS[b.ph].el, configurable: true });
+  try { _db(id, bp); } finally { if (ph) Object.defineProperty(d, 'el', desc); }
+  const t = b ? tierOf(b.stars) : 1; if (t >= 2) { const p = proj(bp.x, bp.y, 1.35); ctx.save(); ctx.strokeStyle = TIERC[t]; ctx.globalAlpha = 0.85; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.ellipse(p[0], p[1], cam.s * 0.2, cam.s * 0.07, 0, 0, 6.3); ctx.stroke(); if (t >= 3) { ctx.beginPath(); ctx.ellipse(p[0], p[1] - 3, cam.s * 0.14, cam.s * 0.05, 0, 0, 6.3); ctx.stroke(); } ctx.restore(); }
+}; }
+
+/* ---- карточка, ядро, апгрейд ---- */
+sikiHead = function (id) {
+  const d = BOTS[id], b = P.bots[id], e = ELEM[elOf(id)], ph = b.ph ? BOTS[b.ph] : null;
+  return `<div style="display:flex;gap:12px;align-items:center;padding:8px;border:1px solid ${e.c};background:radial-gradient(circle at 30% 50%, ${e.c}22, transparent 70%)">${botSvg(id, 96)}<div style="flex:1"><div style="font-family:'Russo One',sans-serif;font-size:18px;color:${e.c}">${d.name}</div><div><span style="color:${RAR_COL[d.rar]};font-weight:800">${d.rar}</span> · ${e.g} ${e.n} · <b style="color:${TIERC[tierOf(b.stars)]}">${FORM[tierOf(b.stars)]}</b></div><div>${starsH(b.stars)} <small style="color:#9aa0b8">${starsText(b.stars)}</small></div>${ph ? `<div style="font-size:11px;color:${ELEM[ph.el].c}">Фантом: ${ph.name}</div>` : ''}<div style="color:#ffb547;font-size:12px">Оценка ${botScore(id)}</div></div></div>`;
+};
+{ const _core = sikiCore; sikiCore = function (id) {
+  const b = P.bots[id], ph = b.ph ? BOTS[b.ph] : null; let h = _core(id);
+  h += `<div style="font-size:11.5px;color:#9aa0b8;margin-top:10px">Протокол-фантом</div><div class="row"><span>${ph ? ph.name + ' · ' + ph.sk[0] : 'не загружен'}</span><span>${ph ? 'каждые 25 с' : 'вкладка «Фантом»'}</span></div>`;
+  const c = b.cal || {}, sum = (c.hp || 0) + (c.atk || 0) + (c.def || 0) + (c.crit || 0);
+  h += `<div class="row"><span>Калибровка</span><span>${sum} ур. · вкладка «Калибровка»</span></div>`;
+  if (id === 'proto' && !P.protoEl) h += `<p class="hk-note" style="color:#ffb547">Прототип — болванка. На 7-й день стартового календаря (События → Старт) ты развиваешь его в SSR любой стихии — один раз и навсегда.</p>`;
+  return h;
+}; }
+sikiUp = function (id) {
+  const b = P.bots[id], d = BOTS[id], s = b.stars, last = s >= MAXST;
+  let h = sikiHead(id);
+  h += `<div style="font-size:11.5px;color:#9aa0b8;margin-top:6px">Лестница звёзд</div>` + [1, 2, 3].map(t => `<div class="row" style="padding:2px 0"><span style="color:${TIERC[t]};min-width:92px">${FORM[t]} · ${TIERN[t]}</span><span>${[1, 2, 3, 4, 5].map(i => { const st = (t - 1) * 5 + i; return `<span style="color:${st <= s ? TIERC[t] : '#3a3f5c'}">★</span>`; }).join('')}</span></div>`).join('');
+  if (last) h += `<p class="hk-note">Максимум: 5 золотых звёзд, форма Mk-III.</p>`;
+  else {
+    const cp = FUSE_COPY[s], fd = FUSE_FOD[s], hv = DUP()[id] || 0, fv = fodderOf(id), ok = canFuse(id);
+    h += `<div style="font-size:11.5px;color:#9aa0b8;margin-top:8px">Слияние: ${starsText(s)} → <b style="color:${TIERC[tierOf(s + 1)]}">${starsText(s + 1)}</b>${tierOf(s + 1) > tierOf(s) ? ' · <b>новая форма ' + FORM[tierOf(s + 1)] + '</b>' : ''}</div>`;
+    h += `<div class="row"><span>Множитель статов</span><span>${Math.round(STM[s] * 100)}% → <b style="color:#3ddc84">${Math.round(STM[s + 1] * 100)}%</b></span></div><div class="row"><span>Потолок уровня</span><span>${10 + s * 10} → <b style="color:#3ddc84">${20 + s * 10}</b></span></div><div class="row"><span>Потолок калибровки</span><span>${calMax(b)} → <b style="color:#3ddc84">${calMax({ stars: s + 1 })}</b></span></div>`;
+    h += `<div class="row"><span>Цена</span><span><span style="color:${hv >= cp ? '#3ddc84' : '#ff7ac0'}">копии ${d.name} ${hv}/${cp}</span>${fd ? ` · <span style="color:${fv >= fd ? '#3ddc84' : '#ff7ac0'}">любые ${d.rar} ${fv}/${fd}</span>` : ''}</span></div>`;
+    h += `<div style="display:flex;gap:8px;margin:8px 0"><button class="btnN gold" id="ptFuse" ${ok ? '' : 'disabled'}>Слияние</button><button class="btnN" id="ptFuseAll" ${ok ? '' : 'disabled'}>Слить всё</button></div><p class="hk-note">Копии выпадают в Сборке. Чем выше звезда, тем больше копий и «корма» нужно; красные и золотые звёзды — долгий путь.</p>`;
+  }
+  h += `<div style="font-size:11.5px;color:#9aa0b8">Модули</div><div class="slotgrid" style="grid-template-columns:repeat(4,minmax(0,1fr))">${Object.entries(MODS).map(([k, m]) => `<div class="slot ${b.mods[k] ? 'full' : ''}">${m.n}<br>${b.mods[k] ? '<b>Mk-I</b>' : '<span style="color:#6b7090">пусто</span>'}</div>`).join('')}</div>`;
+  const full = Object.keys(MODS).every(k => b.mods[k]);
+  h += `<div class="row"><span>Комплект «Протокол ${d.name}»</span><span style="color:${full ? '#3ddc84' : '#9aa0b8'}">${Object.keys(b.mods).length}/4 · +5% урона</span></div>`;
+  if (P.modBag.length) h += `<div style="font-size:11.5px;color:#9aa0b8;margin:8px 0 4px">Модули в Снаряжении</div>` + P.modBag.map((m, i) => `<div class="skrow"><div class="tx"><b>${MODS[m.slot].n} Mk-I</b><br>${Object.entries(MODS[m.slot].st).map(([k, v]) => '+' + v + (k === 'atk' ? ' атк' : k === 'hp' ? ' ОЗ' : ' защ')).join(', ')}</div><button class="btnN" data-mod="${i}">Поставить</button></div>`).join('');
+  else h += `<p style="color:#6b7090;font-size:11.5px">Модулей нет. Их дают Разлом, вылазки и мастерская.</p>`;
+  return h;
+};
+
+/* ---- новые вкладки: Калибровка, Фантом, Каталог ---- */
+let phSel = null, catEl = 'all';
+const ownId = () => P.bots[sikiSel] ? sikiSel : Object.keys(P.bots)[0];
+function calHtml(id) {
+  const b = P.bots[id], c = b.cal || (b.cal = { hp: 0, atk: 0, def: 0, crit: 0 }), mx = calMax(b);
+  let h = sikiHead(id) + `<p class="hk-note">Калибровка усиливает охотника, пока робот в бою: каждый уровень +0,05% к ОЗ, атаке, защите (крит — +0,05 п.п.). Потолок растёт со звёздами. Цена — энергоячейки ⚡ (сейчас ${P.cells}).</p>`;
+  h += CAL_P.map(([k, n, col]) => { const l = c[k] || 0, cost = calCost(l), pct = (l * 0.05).toFixed(2); return `<div class="row" style="align-items:center"><span style="min-width:62px;color:${col}">${n}</span><span style="flex:1;margin:0 8px"><div style="height:8px;border:1px solid ${col}"><div style="height:100%;width:${l / mx * 100}%;background:${col}"></div></div><small style="color:#9aa0b8">${l}/${mx} · +${pct}%${k === 'crit' ? ' п.п.' : ''}</small></span><button class="btnN" data-cal="${k}" ${l >= mx || P.cells < cost ? 'disabled' : ''}>⚡${cost}</button></div>`; }).join('');
+  h += `<div class="row"><span>Всего вкладов</span><b>${(c.hp || 0) + (c.atk || 0) + (c.def || 0) + (c.crit || 0)}</b></div>`;
+  return h;
+}
+function phHtml(id) {
+  const b = P.bots[id], cur = b.ph, sel = phSel && BOTS[phSel] ? phSel : cur;
+  let h = sikiHead(id) + `<p class="hk-note">Протокол-фантом: робот загружает прошивку собранного Сикигами — получает его облик, плоский бонус к свойствам и его умение (авто, КД 25 с). Для этого нужен собранный робот.</p>`;
+  h += `<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0">${Object.keys(BOTS).filter(o => o !== id).map(o => { const own = !!P.bots[o], e = ELEM[BOTS[o].el]; return `<button data-phs="${o}" style="padding:4px;border:${o === sel ? '2px solid #2de2e6' : '1px solid rgba(138,92,255,.5)'};background:rgba(18,15,42,.8);text-align:center;opacity:${own ? 1 : .5}">${botSvg(o, 40, !own)}<div style="font-size:9.5px;color:${RAR_COL[BOTS[o].rar]}">${BOTS[o].rar}</div><div style="font-size:10px">${own ? BOTS[o].name : '🔒'}</div>${cur === o ? '<div style="font-size:9px;color:#3ddc84">загружен</div>' : ''}</button>`; }).join('')}</div>`;
+  if (sel && P.bots[sel]) {
+    const d = BOTS[sel], base = { R: 60, SR: 100, SSR: 145 }[d.rar], k = 1 + P.bots[sel].lvl * 0.02, bonus = { hp: Math.round(base * 4 * k), atk: +(base * 0.25 * k).toFixed(1), def: +(base * 0.1 * k).toFixed(1), crit: { R: 0.5, SR: 1, SSR: 2 }[d.rar] };
+    const old = b.ph; b.ph = sel; const after = botScore(id); b.ph = old; const now = botScore(id);
+    h += `<div class="kt-h" style="color:${ELEM[d.el].c}">${d.name} · ${ELEM[d.el].g} ${ELEM[d.el].n}</div><div class="row"><span>Бонус свойств</span><span>ОЗ +${bonus.hp} · Атака +${bonus.atk} · Защита +${bonus.def} · Крит +${bonus.crit}</span></div><div class="row"><span>Умение фантома</span><span>${d.sk[0]}: ${{ R: 300, SR: 400, SSR: 500 }[d.rar]}% урона по области, КД 25 с</span></div><div class="row"><span>Оценка после загрузки</span><span style="color:#ffb547">${now} → <b>${after}</b></span></div>`;
+    h += `<div style="display:flex;gap:8px;margin:8px 0"><button class="btnN gold" id="phGo" ${cur === sel ? 'disabled' : ''}>${cur === sel ? 'Загружен' : 'Загрузить фантом'}</button>${cur ? '<button class="btnN" id="phOff">Снять</button>' : ''}</div>`;
+  } else h += `<p class="hk-note">Выбери собранного робота. Закрытые — ещё не получены: смотри «Каталог».</p>`;
+  return h;
+}
+function catHtml() {
+  const ids = Object.keys(BOTS), n = catCount();
+  let h = `<div class="row"><span>Собрано</span><b>${n}/${ids.length}</b></div><div class="row"><span>Бонус каталога</span><span style="color:#3ddc84">ОЗ и атака +${catBonus()}% (каждые 2 робота +0,5%)</span></div>`;
+  h += `<div style="display:flex;gap:6px;margin:8px 0;flex-wrap:wrap">${['all', 'plasma', 'cryo', 'volt', 'steel', 'ki'].map(e => `<button class="btnN" data-cate="${e}" style="${catEl === e ? 'background:#2de2e6;color:#06060c' : ''}">${e === 'all' ? 'Все' : ELEM[e].g + ' ' + ELEM[e].n}</button>`).join('')}</div>`;
+  h += ['SSR', 'SR', 'R'].map(r => { const list = ids.filter(id => BOTS[id].rar === r && (catEl === 'all' || BOTS[id].el === catEl)); if (!list.length) return ''; return `<div class="kt-h" style="color:${RAR_COL[r]}">${r}</div><div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px">${list.map(id => { const o = P.bots[id], e = ELEM[BOTS[id].el]; return `<button data-catb="${id}" style="padding:4px;border:1px solid ${o ? e.c : '#2a2e48'};background:rgba(18,15,42,.8);text-align:center">${botSvg(id, 44, !o)}<div style="font-size:10px">${o ? BOTS[id].name : '???'}</div><div style="font-size:9.5px;color:#ffb547">${o ? starsH(o.stars) : '🔒'}</div><div style="font-size:9px;color:${e.c}">${e.g}</div></button>`; }).join('')}</div>`; }).join('');
+  h += `<p class="hk-note">Звёзды: 5 фиолетовых (Mk-I) → 5 красных (Mk-II) → 5 золотых (Mk-III). Нажми карточку: получение и переход к роботу.</p>`;
+  return h;
+}
+{ const _rs = renderSiki; renderSiki = function () {
+  const t = sikiTab; _rs();
+  const body = $('panelBody'), tabs = body && body.querySelector('.ktabs'); if (!tabs) return;
+  for (const [k, n] of [['cal', 'Калибровка'], ['ph', 'Фантом'], ['cat', 'Каталог']]) if (!tabs.querySelector(`[data-st=${k}]`)) { const b = document.createElement('button'); b.dataset.st = k; b.className = t === k ? 'on' : ''; b.style.minWidth = '60px'; b.textContent = n; b.onclick = () => { sikiTab = k; renderSiki(); }; tabs.appendChild(b); }
+  const id = ownId();
+  if (t === 'cal' || t === 'ph') { if (!id) { tabs.insertAdjacentHTML('afterend', '<p class="hk-note">Пока нет ни одного робота.</p>'); return; } tabs.insertAdjacentHTML('afterend', t === 'cal' ? calHtml(id) : phHtml(id)); }
+  else if (t === 'cat') tabs.insertAdjacentHTML('afterend', catHtml());
+  else if (t === 'up') { const f = $('ptFuse'); if (f) f.onclick = () => fuseBot(id, false); const fa = $('ptFuseAll'); if (fa) fa.onclick = () => fuseBot(id, true); return; }
+  else return;
+  body.querySelectorAll('[data-cal]').forEach(b => b.onclick = () => { const bot = P.bots[id], c = bot.cal || (bot.cal = {}), k = b.dataset.cal, l = c[k] || 0, cost = calCost(l); if (l >= calMax(bot) || P.cells < cost) return; P.cells -= cost; c[k] = l + 1; recalc(); renderSiki(); });
+  body.querySelectorAll('[data-phs]').forEach(b => b.onclick = () => { if (!P.bots[b.dataset.phs]) return toast(BOTS[b.dataset.phs].how + ' — загляни в «Каталог»', 2.5); phSel = b.dataset.phs; renderSiki(); });
+  const go = $('phGo'); if (go) go.onclick = () => { P.bots[id].ph = phSel; P.bots[id].phCd = 5; recalc(); toast('Фантом загружен: ' + BOTS[phSel].name, 2.5); renderSiki(); };
+  const off = $('phOff'); if (off) off.onclick = () => { delete P.bots[id].ph; recalc(); renderSiki(); };
+  body.querySelectorAll('[data-cate]').forEach(b => b.onclick = () => { catEl = b.dataset.cate; renderSiki(); });
+  body.querySelectorAll('[data-catb]').forEach(b => b.onclick = () => { const o = b.dataset.catb; if (P.bots[o]) { sikiSel = o; sikiTab = 'core'; renderSiki(); } else toast(BOTS[o].name + ' (' + BOTS[o].rar + '): ' + BOTS[o].how, 3); });
+}; }
+/* заголовок вкладки «Апгрейд»: кнопки слияния навешиваются в обёртке выше */
+
+/* ---- умение фантома: автоприменение раз в 25 с ---- */
+{ const _u = update; update = function (dt) {
+  _u(dt);
+  if (!P.siki || P.dead) return;
+  for (const id of P.botSlots) { const b = id && P.bots[id]; if (!b || !b.ph || !BOTS[b.ph]) continue; b.phCd = (b.phCd == null ? 5 : b.phCd) - dt; if (b.phCd > 0) continue;
+    const m = (P.target && !P.target.dead && dist(P.target.x, P.target.y, P.x, P.y) < 8) ? P.target : nearestMob(8); if (!m) { b.phCd = 0.5; continue; }
+    const d = BOTS[b.ph], el = d.el, mult = { R: 3, SR: 4, SSR: 5 }[d.rar] * (1 + 0.05 * b.stars), col = ELEM[el].c; b.phCd = 25;
+    for (const o of S.mobs) if (!o.dead && dist(o.x, o.y, m.x, m.y) < 3.5) { dealDamage(o, mult * (el === 'plasma' ? 1.2 : 1), { col }); if (el === 'cryo' && !(o.d && o.d.boss)) o.slowT = 3; if (el === 'volt' && !(o.d && o.d.boss)) o.stunT = 1; }
+    if (el === 'steel') { P.hp = Math.min(P.maxHp, P.hp + P.maxHp * 0.08); floatText(P.x, P.y, '+щит', '#b8c2d8'); }
+    S.fx.push({ type: 'ring', x: m.x, y: m.y, r: 0, max: 3.5, col, life: 0.6, t: 0 }); floatText(P.x, P.y - 0.8, d.sk[0], col, true);
+  }
+}; }
+
+/* ---- стартовый календарь: день 1 — Прототип, день 7 — выбор стихии (один раз) ---- */
+SC_R[0] = [['cr', 20000], ['cells', 50], ['bot', 'proto']];
+SC_R[6] = [['protoev', 1]];
+function protoPick(done) {
+  if (P.protoEl) return;
+  const els = ['plasma', 'cryo', 'volt', 'steel']; let sel = null, sure = false;
+  let o = $('ptPop'); if (o) o.remove(); o = document.createElement('div'); o.id = 'ptPop'; o.className = 'ga-pop'; o.style.cssText = 'position:fixed;inset:0;z-index:300;background:rgba(6,6,12,.88);display:flex;align-items:center;justify-content:center';
+  const draw = () => { o.innerHTML = `<div class="ga-box" style="max-width:340px"><div class="ga-h">Развитие Прототипа</div><p class="hk-note" style="text-align:center">Выбери стихию. Прототип станет SSR с её умениями. <b style="color:#ff7ac0">Выбор делается один раз и без замены.</b></p><div class="ga-grid" style="grid-template-columns:repeat(2,1fr)">${els.map(e => `<button data-pe="${e}" style="padding:8px;border:${sel === e ? '2px solid ' + ELEM[e].c : '1px solid #2a2e48'};background:rgba(18,15,42,.9);text-align:center"><div style="font-size:22px;color:${ELEM[e].c}">${ELEM[e].g}</div><b style="color:${ELEM[e].c}">${PROTO_NAME[e]}</b><div style="font-size:10.5px;color:#9aa0b8">${SK_BY_EL[e][2][0]}<br>${SK_BY_EL[e][2][1]}</div></button>`).join('')}</div><div style="display:flex;gap:8px;margin-top:10px"><button class="btnN" id="ptNo">Позже</button><button class="btnN gold" id="ptOk" ${sel ? '' : 'disabled'}>${sure ? 'Точно? Назад пути нет' : 'Развить'}</button></div></div>`;
+    o.querySelectorAll('[data-pe]').forEach(b => b.onclick = () => { sel = b.dataset.pe; sure = false; draw(); });
+    o.querySelector('#ptNo').onclick = () => o.remove();
+    o.querySelector('#ptOk').onclick = () => { if (!sure) { sure = true; draw(); return; } P.protoEl = sel; if (!P.bots.proto) giveBot('proto'); recalc(); o.remove(); toast(`Прототип развит: ${PROTO_NAME[sel]} (SSR, ${ELEM[sel].n})`, 4); if (typeof rareCast === 'function') rareCast(`Дух SSR «${PROTO_NAME[sel]}»`, 'Стартовый календарь'); if (done) done(); }; };
+  draw(); document.body.appendChild(o);
+}
+scClaim = function () {
+  if (!scReady()) return; const C = SC(), i = C.got.length;
+  const fin = txt => { C.got.push(DL_DAY()); C.last = DL_DAY(); toast(`🎁 Старт, день ${i + 1}: ${txt}`, 4); dlDot(); if (!scLive()) dlTab = 'login'; dlRender(); };
+  if (SC_R[i][0][0] === 'protoev') { if (!P.bots.proto) giveBot('proto'); return protoPick(() => fin(`Прототип → SSR ${PROTO_NAME[P.protoEl]}`)); }
+  fin(SC_R[i].map(r => dlGive(r)).join(' · '));
+};
+window.PETS = { fuseBot, protoPick, phBonus, catBonus };
 </script>
 </body>
 </html>
