@@ -3248,6 +3248,7 @@ cv.addEventListener('pointercancel', pinchEnd, true);
 </script>
 <script>/* ============ КАДЗИ 锻冶 — кузня: закалка, переплавка, заточка, трофеи, гравировка ============ */
 const RAR_KEYS = ['common', 'rare', 'epic', 'legend'];
+const rarKeysFix = () => { for (const k in RAR_I) if (k !== 'red' && RAR_KEYS[RAR_I[k]] == null) RAR_KEYS[RAR_I[k]] = k; };
 const SLOT_BASE = (s) => GEAR[s.startsWith('ring') ? 'ring' : s];
 Object.assign(P, { temper: {}, steel: { t1: 0, t2: 0, t3: 0, t4: 0 }, seal: 0, cata: 0, fate: 0, xfer: 0, trophies: {}, engr: {} });
 TITLES.kuznec = { n: 'Кузнец Времени', st: { atk: 30, hp: 300 }, src: 'выковать +33' };
@@ -3357,11 +3358,11 @@ function kzTemper() {
   return h;
 }
 function smeltPreview() {
-  if (kzIng.length < 3) return null; const ix = kzIng.map(g => RAR_I[g.rar]).sort((a, b) => a - b); const base = ix[1]; const same = ix[0] === ix[2];
+  if (kzIng.length < 3) return null; rarKeysFix(); const ix = kzIng.map(g => RAR_I[g.rar]).sort((a, b) => a - b); const base = ix[1]; const same = ix[0] === ix[2];
   return { rank: kzIng[0].rank, base, up: same && base < 3 ? 30 : 0 };
 }
 function kzSmelt() {
-  let h = '<p class="hk-note">3 ненужные вещи одного ранга → 1 вещь <b>нужного слота под твой пол и класс</b>. Три одинакового качества — шанс 30% получить качество выше.</p>';
+  let h = '<p class="hk-note">3 ненужные вещи одного ранга (от Р5) → 1 вещь <b>нужного слота под твой пол и класс</b>. Три одинакового качества — шанс 30% получить качество выше.</p>';
   h += `<div class="kt-h">Что выковать</div><div class="kz-tg">${DROP_SLOTS.map(s => `<button data-tg="${s}" class="${kzTarget === s ? 'on' : ''}">${SLOT_G[s]} ${GEAR[s].name}</button>`).join('')}</div>`;
   const pv = smeltPreview();
   h += `<div class="kz-forge"><div class="kz-res">${pv ? `<span class="g" style="color:${RAR[RAR_KEYS[pv.base]].c}">${kzTarget === 'weapon' ? (WPN[P.cls] && P.sub != null ? WPN[P.cls][P.sub][1] : '刀') : SLOT_G[kzTarget]}</span><span class="r">Р${pv.rank}</span>` : '?'}</div>
@@ -3369,7 +3370,7 @@ function kzSmelt() {
     ${pv ? `<div class="row"><span>Итог</span><b><span style="color:${RAR[RAR_KEYS[pv.base]].c}">${RAR[RAR_KEYS[pv.base]].n}</span>${pv.up ? ` · ${pv.up}% → <span style="color:${RAR[RAR_KEYS[pv.base + 1]].c}">${RAR[RAR_KEYS[pv.base + 1]].n}</span>` : ''}</b></div><div class="row"><span>Цена</span><b>💰 ${200 * pv.rank}</b></div>` : ''}
     ${kzIng.some(g => g.ench) ? '<p style="color:#ff7a8f;font-size:11px">Внимание: заточка вещей-ингредиентов сгорит.</p>' : ''}
     <div class="hk-act" style="justify-content:center"><button class="btnN" id="kzAuto">Быстрое добавление</button><button class="btnN gold" id="kzSmelt" ${pv ? '' : 'disabled'}>Переплавить</button></div></div>`;
-  const r = kzIng[0] ? kzIng[0].rank : null, list = P.bag.filter(g => !kzIng.includes(g) && (r == null || g.rank === r));
+  const r = kzIng[0] ? kzIng[0].rank : null, list = P.bag.filter(g => g.rank >= 5 && !kzIng.includes(g) && (r == null || g.rank === r));
   h += `<div class="kt-h">Рюкзак${r ? ' · только Р' + r : ''} — тап, чтобы положить</div><div class="hk-grid">${list.map(g => kzCell(g, `data-add="${P.bag.indexOf(g)}"`)).join('') || '<span class="hk-note">Подходящих вещей нет</span>'}</div>`;
   return h;
 }
@@ -3433,7 +3434,7 @@ function kzBind() {
   q('[data-tg]').forEach(b => b.onclick = () => { kzTarget = b.dataset.tg; renderKadzi(); });
   q('[data-add]').forEach(b => b.onclick = () => { if (kzIng.length < 3) kzIng.push(P.bag[+b.dataset.add]); renderKadzi(); });
   q('[data-ing]').forEach(b => b.onclick = () => { kzIng.splice(+b.dataset.ing, 1); renderKadzi(); });
-  on('kzAuto', () => { const bad = (g) => (canWear(g) ? 0 : -1000) + gearScore(g); const byRank = {}; for (const g of P.bag) (byRank[g.rank] = byRank[g.rank] || []).push(g); const r = Object.keys(byRank).sort((a, b) => byRank[b].length - byRank[a].length)[0]; if (!r || byRank[r].length < 3) return toast('Нужно 3 вещи одного ранга', 2); kzIng = byRank[r].sort((a, b) => bad(a) - bad(b)).slice(0, 3); renderKadzi(); });
+  on('kzAuto', () => { const bad = (g) => (canWear(g) ? 0 : -1000) + gearScore(g); const byRank = {}; for (const g of P.bag.filter(g => g.rank >= 5)) (byRank[g.rank] = byRank[g.rank] || []).push(g); const r = Object.keys(byRank).sort((a, b) => byRank[b].length - byRank[a].length)[0]; if (!r || byRank[r].length < 3) return toast('Нужно 3 вещи одного ранга', 2); kzIng = byRank[r].sort((a, b) => bad(a) - bad(b)).slice(0, 3); renderKadzi(); });
   on('kzSmelt', () => { const pv = smeltPreview(); if (!pv) return; const cost = 200 * pv.rank; if (P.coins < cost) return toast('Нужно ' + cost + ' кр', 2); P.coins -= cost; let ri = pv.base; if (pv.up && Math.random() < pv.up / 100) ri++;
     P.bag = P.bag.filter(g => !kzIng.includes(g)); kzIng = [];
     const g = kzTarget === 'weapon' ? makeGear('weapon', pv.rank, RAR_KEYS[ri], P.cls, pv.rank >= 4 ? (P.sub != null ? P.sub : 0) : null) : makeGear(kzTarget, pv.rank, RAR_KEYS[ri], P.gender); addGear(g);
