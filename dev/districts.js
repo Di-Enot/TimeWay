@@ -179,7 +179,7 @@ Object.assign(MOBS, {
   guard: { name: 'Охранник MorningStar', hp: 125, dmg: 9, spd: 2.3, range: 1.3, aggro: 5, aint: 1.2, exp: 22, r: 0.4, look: 'android', col: '#ffd54a' },
   courier: { name: 'Дрон-курьер', hp: 105, dmg: 9, spd: 2.6, range: 4.5, aggro: 7, aint: 1.8, exp: 23, r: 0.38, look: 'drone', col: '#ff3ea5', ranged: true },
   cmage: { name: 'Маг корпорации', hp: 100, dmg: 10, spd: 1.9, range: 6, aggro: 8, aint: 2.2, exp: 24, r: 0.38, look: 'android', col: '#b07cff', ranged: true, puddle: true },
-  audit: { name: 'Охранный мех «Аудит»', hp: 2300, dmg: 24, spd: 1.7, range: 2.0, aggro: 9, aint: 1.6, exp: 177, r: 0.9, look: 'mech', col: '#ff3ea5', elite: true, shielded: true },
+  audit: { name: 'Охранный мех «Аудит»', hp: 2300, dmg: 22, spd: 1.7, range: 2.0, aggro: 9, aint: 1.6, exp: 177, r: 0.9, look: 'mech', col: '#ff3ea5', elite: true, shielded: true },
   moth: { name: 'Стеклянный мотылёк', hp: 110, dmg: 9, spd: 2.9, range: 1.0, aggro: 5, aint: 1.0, exp: 24, r: 0.36, look: 'bug', col: '#9ff7f9' },
   wen: { name: 'Вице-президент Вэнь', hp: 8200, dmg: 29, spd: 2.1, range: 2.2, aggro: 12, aint: 1.5, exp: 441, r: 1.1, look: 'mafia', col: '#ffd54a', boss: true },
 });
@@ -365,7 +365,7 @@ Object.assign(MOBS, {
   warden: { name: 'Ржавый смотритель', hp: 150, dmg: 11, spd: 2.2, range: 1.3, aggro: 5, aint: 1.3, exp: 27, r: 0.42, look: 'android', col: '#9be15d' },
   wildyk: { name: 'Одичавший ёкай', hp: 140, dmg: 11, spd: 3.0, range: 1.1, aggro: 6, aint: 1.0, exp: 27, r: 0.45, look: 'hound', col: '#ff7ac0' },
   spore: { name: 'Споровый дрон', hp: 120, dmg: 11, spd: 1.9, range: 5, aggro: 7, aint: 2.0, exp: 28, r: 0.38, look: 'drone', col: '#9be15d', ranged: true, puddle: true },
-  gardener: { name: 'Садовник-07', hp: 2400, dmg: 25, spd: 1.7, range: 2.2, aggro: 9, aint: 1.6, exp: 214, r: 0.95, look: 'mech', col: '#3ddc84', elite: true, shielded: true },
+  gardener: { name: 'Садовник-07', hp: 2400, dmg: 22, spd: 1.7, range: 2.2, aggro: 9, aint: 1.6, exp: 214, r: 0.95, look: 'mech', col: '#3ddc84', elite: true, shielded: true },
   tbug: { name: 'Хроно-жук', hp: 135, dmg: 11, spd: 3.0, range: 1.0, aggro: 5, aint: 1.0, exp: 28, r: 0.38, look: 'bug', col: '#ffd36a' },
   sairen: { name: 'Доктор Сайрен Ко', hp: 7000, dmg: 27, spd: 2.1, range: 2.4, aggro: 12, aint: 1.4, exp: 535, r: 1.1, look: 'mafia', col: '#2de2e6', boss: true },
 });
@@ -454,7 +454,7 @@ distCarve({ id: 'metro', seed: 4051, road: 'mroad', land: [14, 14],
   streets: [[[18, 14], [28, 18]], [[16, 20], [26, 44], [34, 58]], [[56, 22], [70, 36], [74, 40]], [[60, 62], [70, 52], [74, 48]], [[86, 42], [98, 32], [102, 28]],
     [[84, 50], [98, 70], [102, 76]], [[124, 24], [138, 36], [142, 42]], [[146, 56], [148, 76], [150, 86]], [[124, 90], [136, 94], [138, 96]], [[162, 96], [169, 96]], [[3, 14], [8, 14]]],
   keep: [[14, 14], [5, 14], [78, 44], [40, 20], [44, 64], [110, 24], [110, 28], [108, 84], [146, 48], [150, 96], [167, 96], [157, 96], [84, 40]] });
-Object.assign(POS, { mLand: MT(14, 14), mBack: MT(5, 14), mStation: MT(78, 44), mExit: MT(167, 96), mExitLand: MT(157, 96), krot: MT(110, 28), gulei: MT(150, 96), portalCore: MT(150, 96) });
+Object.assign(POS, { mLand: MT(14, 14), mBack: MT(5, 14), mStation: MT(78, 44), mExit: MT(167, 96), mExitLand: MT(157, 96), krot: MT(110, 28), gulei: MT(139, 96), portalCore: MT(150, 96) });
 Object.assign(ZONE_CENTER, { platform: MT(40, 20), tunnels: MT(44, 64), depot: MT(110, 24), fpit: MT(108, 84), rift7: MT(146, 48), portal: MT(150, 96) });
 Object.assign(CHECKPOINTS, { mgate: MT(14, 14), platform: MT(14, 14), tunnels: MT(14, 14), mroad: MT(14, 14), mstation: MT(78, 44), depot: MT(78, 44), fpit: MT(78, 44), rift7: MT(78, 44), portal: MT(78, 44) });
 
@@ -462,7 +462,7 @@ Object.assign(MOBS, {
   cyworker: { name: 'Рабочий-киборг', hp: 165, dmg: 12, spd: 2.2, range: 1.3, aggro: 5, aint: 1.3, exp: 30, r: 0.42, look: 'android', col: '#7fd8ff' },
   tdrone: { name: 'Тоннельный дрон', hp: 135, dmg: 12, spd: 2.4, range: 5, aggro: 7, aint: 1.8, exp: 30, r: 0.38, look: 'drone', col: '#ff9a3a', ranged: true },
   imag: { name: 'Маг с имплантами', hp: 130, dmg: 13, spd: 2.0, range: 6, aggro: 8, aint: 2.1, exp: 31, r: 0.4, look: 'android', col: '#ff3ea5', ranged: true, puddle: true },
-  krot: { name: 'Проходческий щит «Крот»', hp: 2600, dmg: 27, spd: 1.5, range: 2.4, aggro: 9, aint: 1.7, exp: 237, r: 1.0, look: 'mech', col: '#ff9a3a', elite: true, shielded: true },
+  krot: { name: 'Проходческий щит «Крот»', hp: 2600, dmg: 23, spd: 1.5, range: 2.4, aggro: 9, aint: 1.7, exp: 237, r: 1.0, look: 'mech', col: '#ff9a3a', elite: true, shielded: true },
   techo: { name: 'Эхо из тоннеля', hp: 150, dmg: 12, spd: 3.1, range: 1.0, aggro: 5, aint: 1.0, exp: 31, r: 0.38, look: 'bug', col: '#9ff7f9' },
   gulei: { name: 'Прораб «Фундамента» Гу Лэй', hp: 7400, dmg: 29, spd: 2.2, range: 2.4, aggro: 12, aint: 1.4, exp: 593, r: 1.15, look: 'mafia', col: '#b07cff', boss: true },
 });
@@ -515,10 +515,10 @@ for (let i = QM0; i < Q.length; i++) qs.push({ c: 0, stage: 0, started: false })
   addSpawner({ type: 'gulei', lvl: 75, max: 1, pts: [snapStand(POS.gulei)], re: 3, on: () => qi === QM0 + 8 && qs[QM0 + 8].c < 1 });
 }; }
 bossCalls('gulei', 73, [[0.7, 'cyworker', 'БРИГАДА, НА ОБЪЕКТ!'], [0.5, 'tdrone', 'ДРОНЫ — В ТОННЕЛЬ!'], [0.3, 'imag', 'ОТДЕЛ МАГИИ!']], '#b07cff');
-// обломки портала подпитывают Гу Лэй, пока она рядом (2%/с)
+// обломки портала подпитывают Гу Лэй, пока она рядом (1,2%/с); она встаёт в 11 клетках — бой у портала только если игрок сам туда отступит
 { const _u = update; let tk = 0; update = function (dt) { _u.apply(this, arguments); tk += dt; if (tk < 1) return; tk = 0;
   try { const b = S.mobs.find(m => m.type === 'gulei' && !m.dead); if (!b || b.hp >= b.maxHp) return; const c = POS.portalCore;
-    if (dist(b.x, b.y, c[0], c[1]) < 6) { const h = Math.round(b.maxHp * 0.02); b.hp = Math.min(b.maxHp, b.hp + h); floatText(b.x, b.y - 1.2, '+' + h + ' портал', '#b07cff'); } } catch (e) {} }; }
+    if (dist(b.x, b.y, c[0], c[1]) < 5) { const h = Math.round(b.maxHp * 0.012); b.hp = Math.min(b.maxHp, b.hp + h); floatText(b.x, b.y - 1.2, '+' + h + ' портал', '#b07cff'); } } catch (e) {} }; }
 // свечение обломков портала
 { const _da = drawAim; drawAim = function () { _da();
   try { if (districtOf(P.y) !== 'metro') return; const c = POS.portalCore, a = proj(c[0], c[1], 0); if (Math.abs(a[0] - W / 2) > W || Math.abs(a[1] - H / 2) > H) return;
@@ -564,10 +564,10 @@ Object.assign(MOBS, {
   storm: { name: 'Штурмовик MorningStar', hp: 180, dmg: 14, spd: 2.4, range: 1.3, aggro: 5, aint: 1.2, exp: 33, r: 0.42, look: 'android', col: '#ff3c5a' },
   sniper: { name: 'Снайпер-киборг', hp: 145, dmg: 15, spd: 2.0, range: 7, aggro: 9, aint: 2.4, exp: 33, r: 0.4, look: 'android', col: '#ffd54a', ranged: true },
   sdrone: { name: 'Боевой дрон «Звезда»', hp: 150, dmg: 14, spd: 2.5, range: 5, aggro: 7, aint: 1.9, exp: 34, r: 0.4, look: 'drone', col: '#ff3ea5', ranged: true, puddle: true },
-  titan: { name: 'Охранный титан «Рассвет»', hp: 3100, dmg: 29, spd: 1.6, range: 2.4, aggro: 9, aint: 1.6, exp: 263, r: 1.05, look: 'mech', col: '#ffd54a', elite: true, shielded: true },
+  titan: { name: 'Охранный титан «Рассвет»', hp: 2600, dmg: 22, spd: 1.6, range: 2.4, aggro: 9, aint: 1.6, exp: 263, r: 1.05, look: 'mech', col: '#ffd54a', elite: true, shielded: true },
   tshard: { name: 'Осколок завтрашнего дня', hp: 165, dmg: 14, spd: 3.1, range: 1.0, aggro: 5, aint: 1.0, exp: 34, r: 0.38, look: 'bug', col: '#fff1cf' },
   pylon: { name: 'Пилон-щит', hp: 900, dmg: 12, spd: 0, range: 7, aggro: 8, aint: 3.2, exp: 60, r: 0.5, look: 'turret', col: '#ffd54a', beam: true },
-  semin: { name: 'Директор Шпилей Сэ Мин', hp: 8400, dmg: 31, spd: 2.2, range: 2.4, aggro: 12, aint: 1.4, exp: 659, r: 1.15, look: 'mafia', col: '#ffd54a', boss: true },
+  semin: { name: 'Директор Шпилей Сэ Мин', hp: 8400, dmg: 30, spd: 2.2, range: 2.4, aggro: 12, aint: 1.4, exp: 659, r: 1.15, look: 'mafia', col: '#ffd54a', boss: true },
 });
 NAMED_MOBS.semin = 1;
 
@@ -600,7 +600,7 @@ Q.push(
     start: [['Мира', 'Этаж, на котором время сломалось совсем. Там уже наступило завтра — и оно нам не нравится.']], reward: () => { S.rifts++; giveFace(); giveFace(true); P.shards += 160; } },
   { t: 'Вершина Шпилей', type: 'kill', mob: 'semin', n: 1, lvl: 87, zone: 'crown', d: q => `Победи директора Шпилей Сэ Мин ${q.c}/1`,
     start: [['Сэ Мин', 'Охотники. Мы ждали вас. Вы — доказательство, что портал работает. Спасибо за испытания.'], ['Сэ Мин', 'Пилоны — щит. Штурмовики — меч. Я — просто менеджер.']],
-    hint: 'Пока стоят пилоны-щиты, Сэ Мин почти не получает урона. Сначала ломай пилоны, потом бей директора. На 50% пилоны встают снова.',
+    hint: 'Пилоны-щиты гасят урон по Сэ Мин, пока она рядом с ними (лучи видно). Ломай пилоны или уводи её подальше. На 50% пилоны встают снова.',
     end: [['Ми Ран', 'Вершина наша. Отсюда весь город как на ладони — и он светится.'], ['Ми Ран', 'Это из сейфа директора. Сталь из будущего. Ей здесь не место — но твоей кузне пригодится.']],
     reward: () => { P.steel.t3 += 45; P.cata = (P.cata || 0) + 3; P.elix = (P.elix || 0) + 2; P.coins += 12000; log('Сейф директора: звёздная хроносталь ×45, катализатор ×3, хроно-эликсир ×2, кредиты'); toast('Сейф директора: звёздная хроносталь ×45, катализатор ×3, хроно-эликсир ×2, кредиты', 4); } },
   { t: 'Перед Ядром', type: 'goto', pos: TW(84, 64), lvl: 88, d: () => 'Вернись к Мире у станции «Шпили»', end: [] },
@@ -626,10 +626,10 @@ function choice8Open() { if (P.story8 || S.dialog || (S.dlgQueue && S.dlgQueue.l
 
 // пилоны-щиты директора: пока стоят, урон по ней ×0,15; встают в начале боя и на 50%
 function pylonsUp(b) { for (const [dx, dy] of [[-4, -3], [4, -3], [0, 4]]) { const p = snapStand([b.x + dx, b.y + dy]); const m = spawnMob('pylon', p[0], p[1], 84, null); m.aggro = true; m.bossLink = b; } floatText(b.x, b.y - 1.4, 'ПИЛОНЫ — ЩИТ!', '#ffd54a', true); }
-const pylonsAlive = b => S.mobs.some(m => m.type === 'pylon' && !m.dead && m.bossLink === b);
+const pylonsAlive = b => S.mobs.some(m => m.type === 'pylon' && !m.dead && m.bossLink === b && dist(m.x, m.y, b.x, b.y) < 10); // щит держится, пока директор в 10 клетках от живого пилона
 { const _sm = spawnMob; spawnMob = function (type, x, y, lvl, sp) { const m = _sm.apply(this, arguments); if (m && type === 'semin') setTimeout(() => { try { if (!m.dead) pylonsUp(m); } catch (e) {} }, 0); return m; }; }
 { const _dd = dealDamage; dealDamage = function (m, mult, opts) {
-  if (m && m.type === 'semin' && !m.dead && pylonsAlive(m)) { mult = (mult || 1) * 0.15; if (!m.pyT || S.time > m.pyT) { m.pyT = S.time + 2; floatText(m.x, m.y - 1.2, 'ЩИТ', '#ffd54a'); } }
+  if (m && m.type === 'semin' && !m.dead && pylonsAlive(m)) { mult = (mult || 1) * 0.25; if (!m.pyT || S.time > m.pyT) { m.pyT = S.time + 2; floatText(m.x, m.y - 1.2, 'ЩИТ', '#ffd54a'); } }
   const r = _dd.call(this, m, mult, opts);
   if (m && m.type === 'semin' && !m.dead && m.hp / m.maxHp < 0.5 && !m.py2) { m.py2 = 1; pylonsUp(m); }
   return r; }; }
@@ -689,10 +689,10 @@ Object.assign(MOBS, {
   legion: { name: 'Легионер из будущего', hp: 200, dmg: 16, spd: 2.4, range: 1.3, aggro: 5, aint: 1.2, exp: 37, r: 0.43, look: 'android', col: '#ff2340' },
   chound: { name: 'Хроно-гончая', hp: 185, dmg: 16, spd: 3.2, range: 1.1, aggro: 6, aint: 1.0, exp: 37, r: 0.45, look: 'hound', col: '#b07cff' },
   cwatch: { name: 'Страж Ядра', hp: 175, dmg: 17, spd: 2.2, range: 6, aggro: 8, aint: 2.1, exp: 38, r: 0.4, look: 'drone', col: '#2de2e6', ranged: true, puddle: true },
-  vorb: { name: 'Командир BlackRose Ворон', hp: 5600, dmg: 34, spd: 2.5, range: 2.2, aggro: 10, aint: 1.3, exp: 293, r: 1.0, look: 'mafia', col: '#ff3c5a', elite: true },
+  vorb: { name: 'Командир BlackRose Ворон', hp: 5600, dmg: 27, spd: 2.5, range: 2.2, aggro: 10, aint: 1.3, exp: 293, r: 1.0, look: 'mafia', col: '#ff3c5a', elite: true },
   pshard: { name: 'Осколок портала', hp: 195, dmg: 16, spd: 3.2, range: 1.0, aggro: 5, aint: 1.0, exp: 38, r: 0.38, look: 'bug', col: '#ff7ac0' },
   anchor: { name: 'Якорь времени', hp: 1300, dmg: 14, spd: 0, range: 7, aggro: 8, aint: 3.0, exp: 70, r: 0.5, look: 'turret', col: '#ff2340', beam: true },
-  aurora: { name: 'Аврора — Утренняя Звезда', hp: 12500, dmg: 37, spd: 2.3, range: 2.5, aggro: 14, aint: 1.3, exp: 733, r: 1.25, look: 'mafia', col: '#ff2340', boss: true },
+  aurora: { name: 'Аврора — Утренняя Звезда', hp: 12500, dmg: 27, spd: 2.3, range: 2.5, aggro: 14, aint: 1.3, exp: 733, r: 1.25, look: 'mafia', col: '#ff2340', boss: true },
 });
 NAMED_MOBS.vorb = 1; NAMED_MOBS.aurora = 1;
 
@@ -727,7 +727,7 @@ Q.push(
     start: [['Нин', 'Последний Разлом. Если его не закрыть, Сердце портала вытянет время из всего города разом.']], reward: () => { S.rifts++; giveFace(); giveFace(true); P.shards += 200; } },
   { t: 'Утренняя Звезда', type: 'kill', mob: 'aurora', n: 1, lvl: 98, zone: 'cheart', d: q => `Победи Аврору — Утреннюю Звезду ${q.c}/1`,
     start: [['Аврора', 'Охотники. Вы так старались не дать мне родиться. А я уже здесь — пришла через вашу же дверь.'], ['Аврора', 'MorningStar — это не корпорация. Это я. Будущее, которое вы проиграли, просто пришло раньше.'], ['Аврора', 'Якоря держат время. Легион держит город. А я держу всё остальное.']],
-    hint: 'Пока стоят якоря времени, Аврора почти неуязвима. Ломай якоря, потом бей. Якоря встают снова на 66% и 33%.',
+    hint: 'Якоря времени гасят урон по Авроре, пока она рядом с ними. Ломай якоря или уводи её от них. Якоря встают снова на 66% и 33%.',
     end: [['', 'Аврора падает на колени. Её силуэт мерцает — будущее, которому больше не за что держаться.'], ['Аврора', 'Вы… не можете уничтожить будущее…'], ['Мира', 'Можем. Мы уже в нём живём.']],
     reward: () => { P.steel.t4 += 10; P.cata = (P.cata || 0) + 4; P.elix = (P.elix || 0) + 3; P.gems = (P.gems || 0) + 300; P.coins += 30000; log('Сердце портала: хроносталь Разлома ×10, катализатор ×4, хроно-эликсир ×3, 💎300'); } },
   { t: 'Конец пути назад', type: 'interact', pos: CR(146, 60), lvl: 99, label: 'Разрушаю портал…', d: () => 'Разрушь Сердце портала',
@@ -748,10 +748,10 @@ Object.defineProperty(Q[QC0 + 6], 'end', { get: () => miraSide()
 
 // Якоря времени: пока стоят, урон по Авроре ×0,1; встают в начале, на 66% и 33%
 function anchorsUp(b) { for (const [dx, dy] of [[-6, -4], [6, -4], [0, 6]]) { const p = snapStand([b.x + dx, b.y + dy]); const m = spawnMob('anchor', p[0], p[1], 96, null); m.aggro = true; m.bossLink = b; } floatText(b.x, b.y - 1.5, 'ЯКОРЯ ВРЕМЕНИ!', '#ff2340', true); }
-const anchorsAlive = b => S.mobs.some(m => m.type === 'anchor' && !m.dead && m.bossLink === b);
+const anchorsAlive = b => S.mobs.some(m => m.type === 'anchor' && !m.dead && m.bossLink === b && dist(m.x, m.y, b.x, b.y) < 8); // якоря держат, пока Аврора рядом
 { const _sm = spawnMob; spawnMob = function (type, x, y, lvl, sp) { const m = _sm.apply(this, arguments); if (m && type === 'aurora') setTimeout(() => { try { if (!m.dead) anchorsUp(m); } catch (e) {} }, 0); return m; }; }
 { const _dd = dealDamage; dealDamage = function (m, mult, opts) {
-  if (m && m.type === 'aurora' && !m.dead && anchorsAlive(m)) { mult = (mult || 1) * 0.1; if (!m.anT || S.time > m.anT) { m.anT = S.time + 2; floatText(m.x, m.y - 1.3, 'ЯКОРЯ', '#ff2340'); } }
+  if (m && m.type === 'aurora' && !m.dead && anchorsAlive(m)) { mult = (mult || 1) * 0.3; if (!m.anT || S.time > m.anT) { m.anT = S.time + 2; floatText(m.x, m.y - 1.3, 'ЯКОРЯ', '#ff2340'); } }
   const r = _dd.call(this, m, mult, opts);
   if (m && m.type === 'aurora' && !m.dead) { const f = m.hp / m.maxHp; if (f < 0.66 && !m.an2) { m.an2 = 1; anchorsUp(m); } if (f < 0.33 && !m.an3) { m.an3 = 1; anchorsUp(m); } }
   return r; }; }
@@ -862,4 +862,9 @@ for (const id in DREG) { const o = DREG[id], d = DISTRICTS.find(x => x.id === id
     const op = o.exitTo && (!!P.admin || o.exitOpen()); pil(o.exit(), !o.exitTo ? '#4a4f6a' : op ? '#7fd8ff' : '#ff3ea5', !o.exitTo ? o.exitLbl + ' · скоро' : op ? '⇢ ' + o.exitLbl : o.exitLbl + ' · закрыто'); }
   _da(); }; }
 window.STORY_END = (() => { const ids = Object.keys(DREG), last = ids[ids.length - 1], nxt = DORDER[DORDER.indexOf(last) + 1]; return { done: DREG[last].n, next: (DISTRICTS.find(d => d.id === nxt) || { n: 'Ступень «Мэ»' }).n }; })();
+// элита и боссы районов не отлечиваются, пока героя нет рядом (после смерти прогресс боя сохраняется, максимум +10% «отдыха»);
+// Сайрен и Гу Лэй исключены — их лечение и есть механика боя
+{ const HOLD = new Set(['crane', 'syhei', 'audit', 'wen', 'shishi', 'lunhun', 'gardener', 'krot', 'titan', 'semin', 'vorb', 'aurora']);
+  const _u = update; update = function (dt) { _u.apply(this, arguments);
+    try { for (const m of S.mobs) { if (m.dead || !HOLD.has(m.type)) continue; if (m._low == null || m.hp < m._low) m._low = m.hp; const cap = m._low + m.maxHp * 0.1; if (m.hp > cap) m.hp = cap; } } catch (e) {} }; }
 Object.assign(window.CHRONO, { QD0, QB0, QL0, QP0, QM0, QT0, QC0, districtOf, DORDER, DREG });
