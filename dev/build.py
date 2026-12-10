@@ -60,6 +60,10 @@ k = s.rindex('</body>')
 s = s[:k] + '<script>\n' + extra + '\n</script>\n' + s[k:]
 
 if mode == 'beta':
+    # Часовая башня и импланты с 110 ур. — пока только в бете
+    tw = (ROOT / 'dev' / 'tower.js').read_text(encoding='utf-8')
+    k = s.rindex('</body>')
+    s = s[:k] + '<script>\n' + tw + '\n</script>\n' + s[k:]
     shim = (ROOT / 'dev' / 'beta_shim.js').read_text(encoding='utf-8')
     rep('<meta charset="utf-8">', '<meta charset="utf-8">\n<script>\n' + shim + '</script>')
     rep('<title>TimeWay</title>', '<title>TimeWay · бета</title>')
