@@ -13517,15 +13517,18 @@ catHtml = (function (_c) { return function () { return _c().replace(/grid-templa
   const hourOf = f => Math.floor((f - 1) / 9);
 
   /* ---------- состояние ---------- */
-  const TW = { bAtk: 100, bHp: 1000, on: false, f: 0, st: 'wait', t0: 0, haz: [], need: 1, wave: 0, target: null, bossCalls: [], pyl: [] };
+  const TW = { bAtk: 100, bHp: 1000, bDef: 0, dmgAcc: 0, actT: 0, on: false, f: 0, st: 'wait', t0: 0, haz: [], need: 1, wave: 0, target: null, bossCalls: [], pyl: [] };
   window.TWS = TW;
   const K = () => F(TW.f);
   // сила врагов — от собственной силы героя без очков башни (у всех одинаково тяжело): обычный враг ≈ 4 удара, бьёт ≈ 1,5% ОЗ
-  function mk(type, x, y, hpK, dmgK, mod) { const m = irSpawn(type, x, y, P.lvl, mod); m.maxHp = m.hp = Math.round(4 * TW.bAtk * K() * (hpK || 1)); m.dmg = 0.012 * TW.bHp * K() * (dmgK || 1); m.exp = 0; m.d = Object.assign({}, m.d, { exp: 0 }); return m; }
+  // «удар» героя = 0,6 с его реального урона в башне (замеряется по этажам, без бонуса очков) — так у вкачанного с критами, умениями и духами враги не тают
+  const unit = () => { const t = card(), d = t && t.dps ? t.dps : TW.bAtk * 1.67; return Math.max(TW.bAtk * 0.5, d * 0.6); };
+  // плоская защита героя (−0,4×защита с удара) почти не обнуляет урон: к удару добавлено 0,32×защита
+  function mk(type, x, y, hpK, dmgK, mod) { const m = irSpawn(type, x, y, P.lvl, mod); m.maxHp = m.hp = Math.round(4 * unit() * K() * (hpK || 1)); m.dmg = (0.012 * TW.bHp * K() + 0.32 * TW.bDef) * (dmgK || 1); m.exp = 0; m.d = Object.assign({}, m.d, { exp: 0 }); return m; }
   const set = () => SETS[hourOf(TW.f) % SETS.length];
   const pick = a => a[Math.floor(Math.random() * a.length)];
 
-  function startFloor() { const f = TW.f, ty = ftype(f); S.mobs = S.mobs.filter(m => !m.ir); TW.st = 'wait'; TW.haz = []; TW.target = null; TW.bossCalls = []; TW.pyl = []; TW.wave = 0;
+  function startFloor() { const f = TW.f, ty = ftype(f); S.mobs = S.mobs.filter(m => !m.ir); TW.st = 'wait'; TW.dmgAcc = 0; TW.actT = 0; TW.haz = []; TW.target = null; TW.bossCalls = []; TW.pyl = []; TW.wave = 0;
     const c = CORN[f % 4]; P.x = c[0]; P.y = c[1]; P.path = null; P.target = null; cam.x = P.x; cam.y = P.y; for (const bp of P.botPos || []) { bp.x = P.x; bp.y = P.y; }
     P.hp = P.maxHp; IR.t = 300; IR.next = CEN; IR.title = `塔 Часовая башня · этаж ${f}/${FLOORS}`; renderQuest();
     toast(`Этаж ${f}: ${TNAME[ty]}${ty === 'boss' ? ' — ' + BOSS[hourOf(f)][0] : ''}. Встань в светящийся круг в центре`, 3.5); }
@@ -13551,6 +13554,7 @@ catHtml = (function (_c) { return function () { return _c().replace(/grid-templa
     return ''; }
   function hazard(x, y, r, dmgK) { TW.haz.push({ x, y, r, t: 0, k: dmgK || 1 }); }
   function floorWin() { if (TW.st !== 'run') return; TW.st = 'done'; IR.t = 99999; const t = card(), dur = Math.max(1, S.time - TW.t0);
+    if (TW.actT > 3 && TW.dmgAcc > 0) { const d = TW.dmgAcc / TW.actT / (1 + 0.03 * t.alloc.atk); t.dps = t.dps ? t.dps * 0.6 + d * 0.4 : d; }
     S.mobs.filter(m => m.ir && !m.dead).forEach(m => { m.dead = true; }); TW.haz = [];
     t.floor = Math.max(t.floor, TW.f); t.time = (t.time || 0) + dur; t.ft = t.ft || {}; t.ft[TW.f] = Math.round(dur);
     try { SFX.play(TW.f % 9 ? 'level' : 'win'); } catch (e) {}
@@ -13608,7 +13612,7 @@ catHtml = (function (_c) { return function () { return _c().replace(/grid-templa
   function enter() { const t = card(); if (!twOpen()) return toast(`Башня откроется с ${TW_LV} ур. (задание «Старец Шидай»)`, 3); if (!t) return toast('Сначала возьми у Старца карту этой недели', 2.5);
     if (t.floor >= FLOORS) return toast('На этой неделе башня пройдена. Новая карта — в среду с 00:00', 3);
     if (IR) return toast('Сначала закончи текущий бой', 2);
-    alloc(() => { backPos = [P.x, P.y]; TW.on = false; recalc(); TW.bAtk = Math.max(1, P.atk); TW.bHp = Math.max(1, P.maxHp); TW.on = true; TW.f = t.floor + 1; recalc(); P.hp = P.maxHp;
+    alloc(() => { backPos = [P.x, P.y]; TW.on = false; recalc(); TW.bAtk = Math.max(1, P.atk); TW.bHp = Math.max(1, P.maxHp); TW.bDef = Math.max(0, P.def || 0); TW.on = true; TW.f = t.floor + 1; recalc(); P.hp = P.maxHp;
       irStart({ kind: 'tower', title: `塔 Часовая башня · этаж ${TW.f}/${FLOORS}`, col: '#8a7bff', icon: '塔', t: 300, spawn: CORN[0], back: backPos, hello: 'Часовая башня', goal: () => goalTxt(), hud: () => goalTxt(),
         tick: tick, onKill: onKill, drawX: drawX, onEnd: onEnd });
       startFloor(); }); }
@@ -13630,16 +13634,17 @@ catHtml = (function (_c) { return function () { return _c().replace(/grid-templa
   { const _dd = dealDamage; dealDamage = function (m, mult, opts) {
       if (m && m.twPyl && TW.on && TW.ty === 'pyl' && m.twN !== TW.need) { if (!m.twLk || S.time > m.twLk) { m.twLk = S.time + 1; floatText(m.x, m.y - 1, `сначала №${TW.need}`, '#ff5470'); } return; }
       if (m && m.twBoss && TW.pyl.some(p => !p.dead)) mult = (mult == null ? 1 : mult) * 0.25;
-      return _dd.call(this, m, mult, opts); }; }
+      const h0 = m ? m.hp : 0, r = _dd.call(this, m, mult, opts); if (m && m.ir && TW.on && TW.st === 'run' && !m.twPyl && !m.twGuard) TW.dmgAcc += Math.max(0, h0 - Math.max(0, m.hp)); return r; }; }
   { const _hp = hurtPlayer; hurtPlayer = function (dmg, src) { if (TW.on && TW.st !== 'run') return; if (TW.on) { const t = card(); if (t) dmg = dmg / (1 + 0.03 * t.alloc.def); } return _hp.call(this, dmg, src); }; } // между этажами урона нет
   function tick(f, dt) { if (!TW.on) return; const t = card(); if (!t) return;
     if (TW.st === 'wait') { if (dist(P.x, P.y, CEN[0], CEN[1]) < 2.6) activate(); return; }
     if (TW.st !== 'run') return;
+    if (S.mobs.some(m => m.ir && !m.dead && !m.twPyl)) TW.actT += dt;
     // автобой бьёт нужную цель: искажённого, пилон по номеру, пилоны щита босса
     if (S.auto && !P.dead) { let want = null; if (TW.ty === 'hunt') want = TW.target; else if (TW.ty === 'pyl') want = TW.pyl.find(m => !m.dead && m.twN === TW.need); else if (TW.ty === 'boss') want = TW.pyl.find(m => !m.dead) || null;
       if (want && !want.dead && P.target !== want) { P.target = want; P.attackIntent = true; } }
     // красные круги
-    for (const h of TW.haz) { h.t += dt; if (h.t >= 1.0 && !h.boom) { h.boom = 1; if (dist(P.x, P.y, h.x, h.y) < h.r) hurtPlayer(Math.round(TW.bHp * 0.035 * K() * h.k)); S.fx.push({ type: 'ring', x: h.x, y: h.y, r: 0, max: h.r, col: '#ff2340', life: 0.35, t: 0 }); } }
+    for (const h of TW.haz) { h.t += dt; if (h.t >= 1.0 && !h.boom) { h.boom = 1; if (dist(P.x, P.y, h.x, h.y) < h.r) hurtPlayer(Math.round(TW.bHp * 0.035 * K() * h.k + 0.32 * TW.bDef)); S.fx.push({ type: 'ring', x: h.x, y: h.y, r: 0, max: h.r, col: '#ff2340', life: 0.35, t: 0 }); } }
     TW.haz = TW.haz.filter(h => h.t < 1.3);
     if (TW.ty === 'surv') { TW.hzT -= dt; if (TW.hzT <= 0) { TW.hzT = Math.max(0.9, 1.5 - TW.f * 0.005); if (Math.random() < 0.65) hazard(P.x + rnd(-0.8, 0.8), P.y + rnd(-0.8, 0.8), 1.7); else { const p = rpt(10); hazard(p[0], p[1], 2.4); } }
       if (IR.t <= 0.3) { floorWin(); return; } }
