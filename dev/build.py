@@ -39,10 +39,6 @@ rep("const RUST = typeof districtOf === 'function' && districtOf(P.y) === 'rust'
     "const MI = typeof distMapInfo === 'function' ? distMapInfo() : null, RUST = !MI && typeof districtOf === 'function' && districtOf(P.y) === 'rust'; WM.oy = MI ? MI.oy : RUST ? OY2 : OY; const yEnd = MI ? MI.yEnd : RUST ? 304 : OY2 - 4;\n"
     "  $('wmTitle').textContent = MI ? MI.title : RUST ? 'Ржавый ряд' : 'Ю-7'; $('wmSub').textContent = (MI ? MI.sub : RUST ? 'Росток · район 2 · ур. 12–22' : 'Росток · район 1 · ур. 1–11') + ' · тап по карте — идти';")
 
-# 4) тайники и в новых районах
-rep("  const REG = [{ id: 'yu7', n: 'Ю-7', y0: OY, y1: OY2 }, { id: 'rust', n: 'Ржавый ряд', y0: OY2, y1: 304 }];",
-    "  const REG = [{ id: 'yu7', n: 'Ю-7', y0: OY, y1: OY2 }, { id: 'rust', n: 'Ржавый ряд', y0: OY2, y1: 304 }].concat(window.NEW_DISTRICTS_REG || []);")
-
 # 6) конец сюжета: текст по последнему готовому району
 rep("l.innerHTML = '<div class=\"qitem\"><span class=\"t\" style=\"color:#3ddc84\">[Сюжет] Глава 2 завершена</span><br><span class=\"d\">Доки — в следующей версии</span></div>';",
     "l.innerHTML = '<div class=\"qitem\"><span class=\"t\" style=\"color:#3ddc84\">[Сюжет] ' + (window.STORY_END ? STORY_END.done + ' — пройдено' : 'Глава 2 завершена') + '</span><br><span class=\"d\">' + (window.STORY_END ? STORY_END.next + ' — в следующей версии' : 'Доки — в следующей версии') + '</span></div>';")
@@ -57,6 +53,11 @@ dist = (ROOT / 'dev' / 'districts.js').read_text(encoding='utf-8')
 anchor = 'const NPCS = ['
 i = s.index(anchor); j = s.index('</script>', i) + len('</script>')
 s = s[:j] + '\n<script>\n' + dist + '\n</script>' + s[j:]
+
+# 7) поздние системы (главы районов, ежедневные цепочки, тайники, плотность мобов) — в самом конце, когда всё уже объявлено
+extra = (ROOT / 'dev' / 'extras.js').read_text(encoding='utf-8')
+k = s.rindex('</body>')
+s = s[:k] + '<script>\n' + extra + '\n</script>\n' + s[k:]
 
 if mode == 'beta':
     shim = (ROOT / 'dev' / 'beta_shim.js').read_text(encoding='utf-8')

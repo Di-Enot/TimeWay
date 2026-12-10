@@ -1554,12 +1554,12 @@ const Q = [
     end: [['Ты', 'Когда соберём всех — как мы вернёмся?'], ['Мира', 'Давай сначала переживём Ржавый ряд. Там не любят чужаков — особенно из будущего.']],
     reward: () => { giveRide(); P.batt += 25; P.nitro += 2; gateClosed = false; log('Получен электросамокат «Вольт», 25 аккумуляторов и 2 нитро-чипа. Проход в Ржавый ряд открыт'); } },
   { t: 'Семья Хэйхэ', type: 'goto', pos: [POS.mira[0], POS.mira[1] + 1.7], lvl: 12, d: () => 'Вернись к Мире на станцию Ю-7',
-    hint: 'Квестового снаряжения Р1–Р3 скоро станет мало. Мира знает, где взять Р4.',
-    end: [['Мира', 'Снаряжение из заданий довело тебя досюда, но дальше нужен Р4. Такое в городе есть только у одних людей.'], ['Ты', 'Кто они?'], ['Мира', 'Семья Хэйхэ. Скупают технику из Разломов и держат её на складе в порту. Вход я тебе открою — дальше сам.']],
-    reward: () => { S.dgOpen = true; log('Открыто подземелье «Склад Хэйхэ»'); toast('Открыто подземелье «Склад Хэйхэ»: Режимы → Войти, или тапни по заданию.', 5); } },
-  { t: 'Первый трофей', type: 'dboss', lvl: 13, d: q => inDungeon() ? `Победи любого босса Склада ${q.c}/1` : 'Тапни сюда — войти в Склад Хэйхэ',
-    hint: 'Список боссов слева. Начни с Шестёрки «Пёс» — он ближе всех к входу.',
-    end: [['Мира', 'Неплохо для первого раза. Хэйхэ это запомнят. Возвращайся, когда понадобится снаряжение лучше — там ещё девять боссов.'], ['', 'В полной игре эта цепочка будет в конце района «Склады» (~33 ур.), когда квестового Р3 перестанет хватать.']] },
+    hint: 'Мира расскажет, откуда в городе берётся снаряжение получше.',
+    end: [['Мира', 'Снаряжение из заданий пока держит. Но дальше нужен Р4 — а такое в городе есть только у одних людей.'], ['Ты', 'Кто они?'], ['Мира', 'Семья Хэйхэ. Скупают технику из Разломов и держат её на складе в порту. Нам туда рано: порт за Ржавым рядом, и чужих там не пускают.'], ['Мира', 'Сначала Ржавый ряд. Дойдём до порта — я найду вход на их склад.']],
+    reward: () => { addCoins(1500); P.batt += 10; } },
+  { t: 'Ворота на восток', type: 'goto', pos: POS.u7Gate, lvl: 13, d: () => 'Дойди до ворот в Ржавый ряд',
+    hint: 'Ворота — в восточном конце Площади. Тапни по заданию — автопуть доведёт.',
+    end: [['Мира', 'За воротами — Ржавый ряд, дальше порт Хэйхэ. Держись дороги и не верь улыбкам.']] },
 ];
 let qi = 0; const qs = Q.map(() => ({ c: 0, stage: 0, started: false }));
 // 03.12: на телефоне подсказки без клавиатуры и мыши
@@ -2464,8 +2464,8 @@ function auraHelp() { return `<p style="font-size:11px;color:#9aa0b8;margin-top:
 const RAR = { common: { n: 'обычное', c: '#c8cce0', k: 1 }, rare: { n: 'синее', c: '#4aa8ff', k: 1.15 }, epic: { n: 'фиолетовое', c: '#b07cff', k: 1.35 }, legend: { n: 'оранжевое', c: '#ffb547', k: 1.7 } };
 const RANK_K = [0, 1, 1.5, 2.1, 2.6, 3.2, 3.9, 4.7, 5.6, 6.6, 7.7, 8.9, 10.2, 11.6, 13.1, 14.7];
 const DBOSS = [
-  ['Шестёрка «Пёс»', 10], ['Вышибала Горо', 15], ['Контрабандист Рю', 20], ['Механик Тао', 25], ['Бухгалтер Ёси', 30],
-  ['Палач Кэн', 35], ['Близнецы Ая и Ми', 40], ['Кибер-сумо Окура', 45], ['Советник Мураками', 50], ['Глава семьи Хэйхэ', 55],
+  ['Шестёрка «Пёс»', 30], ['Вышибала Горо', 35], ['Контрабандист Рю', 40], ['Механик Тао', 45], ['Бухгалтер Ёси', 50],
+  ['Палач Кэн', 55], ['Близнецы Ая и Ми', 60], ['Кибер-сумо Окура', 65], ['Советник Мураками', 70], ['Глава семьи Хэйхэ', 75],
 ];
 const DG = { limit: 7, bosses: [], entered: false, retX: 0, retY: 0 };
 function inDungeon() { const z = ZONES[zoneAt(P.x, P.y)].id; return z === 'sklad' || z === 'skarena'; }
@@ -2477,7 +2477,7 @@ function spawnDBoss(i) {
   DG.bosses[i] = { m, cd: 0 };
 }
 function enterDungeon() {
-  if (!S.dgOpen) return toast('Склад Хэйхэ откроется по сюжету: тебя туда приведёт Мира.', 3);
+  if (!S.dgOpen) return toast('Склад Хэйхэ откроется по сюжету — в конце района «Склады» (~33 ур.).', 3);
   if (P.lvl < 10) return toast('Склад открывается с 10 ур.', 2);
   closePanel(); DG.retX = P.x; DG.retY = P.y;
   if (!DG.entered) { DG.entered = true; for (let i = 0; i < 10; i++) spawnDBoss(i); }
@@ -2736,7 +2736,7 @@ function codexStats() {
 }
 function grantTitle(id) { if (P.titles[id]) return; P.titles[id] = 1; toast('Новый титул: «' + TITLES[id].n + '» (Снаряжение → Облик)', 4); log('Титул: ' + TITLES[id].n); }
 function grantSkin(id) { if (P.skins[id]) return; P.skins[id] = 1; zkSee('s:' + id); recalc(); toast('Новый облик: ' + SKINS[id].n, 4); }
-function hakoQuestHook(i) { addCoins(60 + i * 25); if (i === 11) grantTitle('k9'); if (i === 13) { grantTitle('kuro'); grantSkin('rose'); } }
+function hakoQuestHook(i) { addCoins(60 + i * 25); if (i === 11) grantTitle('k9'); if (i === 13) grantSkin('rose'); }
 function cmpOf(g) { if (g.slot !== 'ring') return P.gear[g.slot]; const a = P.gear.ring1, b = P.gear.ring2; if (!a || !b) return null; return gearScore(a) < gearScore(b) ? a : b; }
 function canSell(g) { return g.rank >= 5 && !g.bound; }
 function gearScore(g) { return (g.atk || 0) * 14 + (g.hp || 0) * 1.6 + (g.def || 0) * 11; }
@@ -4328,7 +4328,7 @@ const DUNS = {
     { n: 'Трон Хэйхэ', lv: 430, b: LV(430, ['Почётный страж Ма', 'Правая рука Ю', 'Левая рука Цзо', 'Наставник семьи У', 'Королева клана Мудань', 'Наследники Гуан и Ань', 'Мех-генерал «Поднебесная»', 'Совет старейшин', 'Тень трона', 'Вечный патриарх Хэйхэ']) },
   ] },
   office: { n: 'Офис MorningStar', short: 'Офис', limit: 3, ground: ['#0a0e18', '#0c1222'], neon: ['#2de2e6', '#8a5cff'], floors: [
-    { n: 'Лифтовой холл', lv: 0, b: LV(25, ['Охранный дрон ОХ-1', 'Администратор На', 'Аналитик Цзян', 'Сисадмин Лу', 'HR-директор Ся', 'Юристы Тянь и Шэнь', 'Андроид «Секьюрити»', 'Вице-президент Оу', 'ИИ «Утренняя звезда» v0.9', 'Директор филиала Шуй']) },
+    { n: 'Лифтовой холл', lv: 0, b: LV(45, ['Охранный дрон ОХ-1', 'Администратор На', 'Аналитик Цзян', 'Сисадмин Лу', 'HR-директор Ся', 'Юристы Тянь и Шэнь', 'Андроид «Секьюрити»', 'Вице-президент Оу', 'ИИ «Утренняя звезда» v0.9', 'Директор филиала Шуй']) },
     { n: 'Серверная', lv: 45, b: LV(45, ['Дрон-ликвидатор ОХ-7', 'Кибер-курьер Чань', 'Хакер Мяо', 'Нейроинженер Кун', 'Куратор Разломов Мин', 'Прототипы А-1 и А-2', 'Тяжёлый мех «Атлас»', 'Финдиректор Хэ', 'ИИ «Утренняя звезда» v1.3', 'Глава отдела «Хронос»']) },
     { n: 'Этаж директоров', lv: 95, b: LV(95, ['Элитный страж Ноа', 'Стратег Лэна', 'Глава охраны Гарм', 'Профессор Энь', 'Агент «Сумерки»', 'Клоны И, Эр и Сань', 'Мех «Титан-Ω»', 'Член совета Си Хэ', 'ИИ «Утренняя звезда» v2.0', 'Гендиректор Люцифер Мори']) },
     { n: 'Хронолаборатория', lv: 145, b: LV(145, ['Портальный страж Σ', 'Доктор Ин', 'Хроно-солдат № 0', 'Кукловод Жэнь', 'Пожиратель секунд', 'Двойник героя', 'Ядро-сторож «Гелиос»', 'Председатель совета Ву', 'ИИ «Утренняя звезда» Ω', 'Основатель MorningStar']) },
@@ -4542,12 +4542,12 @@ function lvlBanner(l) {
 }
 
 // ---- сюжет: Офис открывается квестом в конце главы 2 (в первый же день)
-Q[QR0 + 7].reward = () => { P.officeOpen = true; toast('Открыт Офис MorningStar: Режимы → Зал боссов', 5); log('Открыт Офис MorningStar'); };
-Q[QR0 + 7].end = [['Мира', 'Ржавый ряд дышит свободнее. А Бо рассказал главное: Ган платили люди MorningStar.'], ['Мира', 'У корпорации здесь офис. Я достала пропуск. Пора нанести им визит.']];
-Q.push({ t: 'Визит в MorningStar', type: 'dboss', dun: 'office', lvl: 23,
-  d: q => inDungeon() && DGC.dun === 'office' ? `Победи любого босса Офиса ${q.c}/1` : 'Тапни сюда — Зал боссов → Офис MorningStar',
-  hint: 'В Офисе лимит 3 босса в день. Шмот падает реже, чем на Складе, но чаще редкий.',
-  end: [['Мира', 'Они знают, что мы здесь. Хорошо. Пусть боятся.'], ['', 'Конец главы 2 в прототипе. Дальше — район «Склады».']] });
+Q[QR0 + 7].reward = () => { addCoins(3000); };
+Q[QR0 + 7].end = [['Мира', 'Ржавый ряд дышит свободнее. А Бо рассказал главное: Ган платили люди MorningStar.'], ['Мира', 'Офис корпорации — в Деловом квартале, за портом. Дойдём и туда. Сначала порт.']];
+// 10.12: подземелья открываются в конце районов «Склады» (Склад Хэйхэ) и «Деловой квартал» (Офис) — см. dev/districts.js
+Q.push({ t: 'Дорога в порт', type: 'goto', pos: POS.gen, lvl: 23, // точку выезда в порт ставит dev/districts.js d: () => 'Иди к восточному выезду из Ржавого ряда',
+  hint: 'Восточный выезд — за Логовом Гана. Тапни по заданию — автопуть доведёт.',
+  end: [['Мира', 'Порт Хэйхэ. Здесь их склад — и, если повезёт, ответы.']] });
 qs.push({ c: 0, stage: 0, started: false });
 
 const _adminF = adminBoost; adminBoost = function () { _adminF(); P.officeOpen = true; };
@@ -5176,7 +5176,7 @@ renderSiki = function () {
 SHOP.push({ id: 'coupon', g: '🎫', n: 'Купон сборки ×1', d: 'одна Сборка Духа · только за 💠', p: 100, hide: () => shopTab !== 'frag', give: () => { P.coupon = (P.coupon || 0) + 1; } });
 // события: купоны за главы сюжета (в полной игре — ивенты и события сервера)
 const _completeQuestG = completeQuest;
-completeQuest = function () { const q = Q[qi]; _completeQuestG.apply(this, arguments); if (q && (q.t === 'Первый трофей' || q.t === 'Вести для Миры' || q.t === 'Визит в MorningStar')) { P.coupon = (P.coupon || 0) + 5; toast('🎫 Событие главы: Купоны сборки ×5 (Ещё → Удача → Призыв)', 4); } };
+completeQuest = function () { const q = Q[qi]; _completeQuestG.apply(this, arguments); if (q && (q.t === 'Склад Хэйхэ' || q.t === 'Вести для Миры' || q.t === 'Визит в MorningStar')) { P.coupon = (P.coupon || 0) + 5; toast('🎫 Событие главы: Купоны сборки ×5 (Ещё → Удача → Призыв)', 4); } };
 const _abG = adminBoost; adminBoost = function () { _abG(); P.coupon = 30; P.frag = Math.max(P.frag || 0, 20000); };
 Object.assign(window.CHRONO, { doPull, GS, GPOOL, grantBot });
 </script>
@@ -12280,67 +12280,7 @@ catHtml = (function (_c) { return function () { return _c().replace(/grid-templa
 { const _cp = closePanel; closePanel = function () { const B = $('panelBody'); if (B) B.classList.remove('skw'); return _cp.apply(this, arguments); }; }
 { const _op = openPanel; openPanel = function (t, h) { const B = $('panelBody'); if (B) B.classList.remove('skw'); return _op.apply(this, arguments); }; }
 </script>
-<script>
-/* ============ ТАЙНИКИ на картах Ю-7 и Ржавого ряда (10.12.2026) ============
-   В каждой зоне 2–6 спрятанных тайников. Места считаются по формуле от карты (hash), у всех одинаковые.
-   Видно только вблизи (мерцание с 7 клеток), открывается, когда подходишь вплотную.
-   Награды: за тайник — кредиты и опыт (иногда 💎), за всю зону — 💎20, за весь район — 💎100 и кредиты.
-   Прогресс — P.cache.f (ключ "x_y"), сохраняется вместе с персонажем. */
-(function () {
-  const REG = [{ id: 'yu7', n: 'Ю-7', y0: OY, y1: OY2 }, { id: 'rust', n: 'Ржавый ряд', y0: OY2, y1: 304 }];
-  const SKIP = { block: 1, sklad: 1, skarena: 1 }, SEE = 7, MIN_GAP = 7;
-  const C = []; const byZone = {}; // { x, y, k, z, r }
-  (function build() {
-    const tiles = {};
-    for (const R of REG) for (let y = R.y0; y < R.y1; y++) for (let x = 1; x < MW - 1; x++) { const i = idx(x, y); if (grid[i] !== 1 || gateTile[i]) continue; const zi = zoneOf[i], z = ZONES[zi]; if (!z || SKIP[z.id] || z.id.startsWith('ia_') || z.id === 'torii') continue;
-      let ok = true; for (let dy = -1; dy <= 1 && ok; dy++) for (let dx = -1; dx <= 1; dx++) if (grid[idx(x + dx, y + dy)] !== 1) { ok = false; break; } // не у самой стены
-      (tiles[zi] = tiles[zi] || { r: R.id, all: 0, c: [] }).all++; if (ok) tiles[zi].c.push([x, y]); }
-    for (const zi in tiles) { const T = tiles[zi], want = Math.max(2, Math.min(6, Math.round(T.all / 150))), pick = [];
-      T.c.sort((a, b) => hash(a[0] * 7 + 11, a[1] * 13 + 5) - hash(b[0] * 7 + 11, b[1] * 13 + 5));
-      for (const [x, y] of T.c) { if (pick.length >= want) break; if (dist(x, y, POS.respawn[0], POS.respawn[1]) < 4) continue; if (pick.some(q => dist(q[0], q[1], x, y) < MIN_GAP)) continue; pick.push([x, y]); }
-      for (const [x, y] of pick) { const c = { x: x + 0.5, y: y + 0.5, k: x + '_' + y, z: +zi, r: T.r }; C.push(c); (byZone[zi] = byZone[zi] || []).push(c); } }
-  })();
-  const CS = () => { if (!P.cache || typeof P.cache !== 'object') P.cache = { f: {}, zd: {}, rd: {}, hint: 0 }; const c = P.cache; c.f = c.f || {}; c.zd = c.zd || {}; c.rd = c.rd || {}; return c; };
-  const found = c => !!CS().f[c.k];
-  const zoneCnt = zi => { const L = byZone[zi] || []; return [L.filter(found).length, L.length]; };
-  const regCnt = rid => { const L = C.filter(c => c.r === rid); return [L.filter(found).length, L.length]; };
-  window.CACHE = { list: C, zoneCnt, regCnt, REG };
-
-  function open(c) {
-    const st = CS(); if (st.f[c.k]) return; st.f[c.k] = Date.now();
-    const lv = P.lvl || 1, cr = 200 + lv * 15, ex = Math.max(10, Math.round(expNeed(lv) * 0.03)); const out = ['кредиты +' + cr.toLocaleString('ru-RU'), 'опыт +' + ex];
-    try { addCoins(cr); } catch (e) {} try { addExp(ex); } catch (e) {}
-    if (hash(c.x * 3 | 0, c.y * 5 | 0) < 0.25) { P.gems = (P.gems || 0) + 5; out.push('💎5'); }
-    const z = ZONES[c.z], [zf, zt] = zoneCnt(c.z), R = REG.find(r => r.id === c.r), [rf, rt] = regCnt(c.r);
-    try { floatText(c.x, c.y - 0.3, '宝 ТАЙНИК', '#ffd36a', true); if (window.VFX) { const s2 = { fl: 'spark', c: '#ffd36a', c2: '#fff6d8' }; VFX.vRing(c.x, c.y, 1.2, s2, 0.45, 1); VFX.spk(c.x, c.y, 0.4, 16, 3, s2); } } catch (e) {}
-    try { SFX.play('loot'); } catch (e) {}
-    let msg = `宝 Тайник найден · ${z.name} ${zf}/${zt} · ${out.join(', ')}`;
-    if (zf === zt && !st.zd[c.z]) { st.zd[c.z] = 1; P.gems = (P.gems || 0) + 20; msg = `宝 Все тайники зоны «${z.name}» найдены! 💎20 · ${out.join(', ')}`; try { SFX.play('level'); } catch (e) {} }
-    if (rf === rt && !st.rd[c.r]) { st.rd[c.r] = 1; const big = 5000 + lv * 200; P.gems = (P.gems || 0) + 100; try { addCoins(big); } catch (e) {} msg = `🏆 Все тайники района «${R.n}» (${rt}) найдены! 💎100 и кредиты +${big.toLocaleString('ru-RU')}`; try { SFX.play('win'); } catch (e) {} }
-    toast(msg, 4); try { log(msg); } catch (e) {} try { if (typeof renderHud === 'function') renderHud(); saveGame(true); } catch (e) {}
-  }
-
-  // поиск рядом: раз в 0,2 с
-  let t = 0; const _u = update; update = function (dt) { _u.apply(this, arguments); t += dt; if (t < 0.2) return; t = 0;
-    try { if (!S.started || P.dead || (typeof inInstance === 'function' && inInstance())) return; const st = CS();
-      for (const c of C) { if (st.f[c.k]) continue; const d = dist(c.x, c.y, P.x, P.y); if (d < 0.9) { open(c); break; }
-        if (d < SEE && !st.hint) { st.hint = 1; toast('Что-то блестит рядом… В каждой зоне спрятаны тайники: подойди вплотную, чтобы открыть', 4.5); } } } catch (e) {} };
-
-  // отрисовка: мерцание на земле, ближе — сундучок
-  window.cacheDraw = function (R) { try { if (!S.started) return; const st = CS(), tm = S.time;
-    for (const c of C) { if (st.f[c.k]) continue; const d = dist(c.x, c.y, P.x, P.y); if (d > SEE) continue;
-      const a = Math.min(1, (SEE - d) / 3), pul = 0.5 + 0.5 * Math.sin(tm * 3 + c.x); ctx.globalAlpha = a * (0.35 + 0.35 * pul);
-      circleG(c.x, c.y, 0.45 + 0.1 * pul, 'rgba(255,211,106,0.25)', '#ffd36a', 1.5);
-      ctx.globalAlpha = a; const b = 0.28, h = 0.38, top = [proj(c.x - b, c.y - b, h), proj(c.x + b, c.y - b, h), proj(c.x + b, c.y + b, h), proj(c.x - b, c.y + b, h)];
-      const fr = [proj(c.x - b, c.y + b, 0), proj(c.x + b, c.y + b, 0), proj(c.x + b, c.y + b, h), proj(c.x - b, c.y + b, h)], sd = [proj(c.x + b, c.y - b, 0), proj(c.x + b, c.y + b, 0), proj(c.x + b, c.y + b, h), proj(c.x + b, c.y - b, h)];
-      poly(sd, '#5a3a14', '#ffd36a', 1); poly(fr, '#7a4e1a', '#ffd36a', 1); poly(top, '#a8722a', '#ffe9a8', 1.2);
-      if (d < 3.5) { const p = proj(c.x, c.y, 0.9 + 0.08 * Math.sin(tm * 4)); ctx.font = "800 13px 'Exo 2', sans-serif"; ctx.textAlign = 'center'; ctx.fillStyle = '#000'; ctx.fillText('宝', p[0] + 1, p[1] + 1); ctx.fillStyle = '#ffd36a'; ctx.fillText('宝', p[0], p[1]); }
-      ctx.globalAlpha = 1; } } catch (e) { ctx.globalAlpha = 1; } };
-
-  // счётчик в подписи миникарты
-  const _rh = renderHud; renderHud = function () { const r = _rh.apply(this, arguments); try { const el = document.getElementById('mmLabel'), zi = zoneAt(P.x, P.y); if (el && byZone[zi] && !/宝/.test(el.textContent)) { const [f, n] = zoneCnt(zi); el.textContent += ` · 宝 ${f}/${n}`; } } catch (e) {} return r; };
-})();
-</script>
+<!-- тайники: dev/extras.js (10.12.2026) -->
 <script>
 /* ============ ЖУРНАЛ БМ и стабилизация (10.12.2026) ============
    1) Древо пары работает, только пока партнёр онлайн и в отряде. Друзья-боты выходят из сети случайно,
