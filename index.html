@@ -10725,11 +10725,18 @@ let tk = 0, lastN = 0;
 const SFX = (() => {
   const LS = 'tw_snd', cfg = { sfx: 1, mus: 1, vol: 0.7, sfxV: 1, musV: 1, ui: 1 }; try { Object.assign(cfg, JSON.parse(localStorage.getItem(LS) || '{}')); } catch (e) {}
   let ac = null, master, gS, gM, nb, started = false; const last = {};
+  // ---- сэмплы (Patch / Kenney, CC0): лежат рядом с index.html в sfx/<имя>.ogg
+  const FILES = { hit: 1, crit: 1, hurt: 1, hurtBig: 1, shot: 1, boom: 1, boomHit: 1, bossDie: 1, die: 1, win: 1, level: 1, tele: 1, phase: 1, summon: 1, kill: 1, click: 1, coin: 1, loot: 1, gacha0: 1, gacha1: 1, gacha2: 1, flare: 1, ult: 1 };
+  const buf = {}, bufBase = (() => { try { return new URL('sfx/', document.currentScript && document.currentScript.src || location.href).href; } catch (e) { return 'sfx/'; } })();
+  function loadSamples() { if (!ac) return; for (const nm of Object.keys(FILES)) { if (buf[nm] || buf[nm] === false) continue;
+      fetch(bufBase + nm + '.ogg').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(ab => ac.decodeAudioData(ab)).then(d => { buf[nm] = d; }).catch(() => { buf[nm] = false; }); } }
+  function playBuf(nm, o = {}) { const b = buf[nm]; if (!b) return false; const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; s.playbackRate.value = (o.rate || 1) * (0.97 + Math.random() * 0.06);
+    g.gain.value = o.v == null ? 0.55 : o.v; s.connect(g); g.connect(o.out || gS); s.start(ac.currentTime + (o.delay || 0)); return true; }
   const save = () => { try { localStorage.setItem(LS, JSON.stringify(cfg)); } catch (e) {} };
   function init() { if (ac) return ac; const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; try { ac = new C(); } catch (e) { return null; }
     master = ac.createGain(); master.gain.value = cfg.vol; const cp = ac.createDynamicsCompressor(); master.connect(cp); cp.connect(ac.destination);
     gS = ac.createGain(); gS.gain.value = cfg.sfx ? cfg.sfxV : 0; gS.connect(master); gM = ac.createGain(); gM.gain.value = cfg.mus ? 0.55 * cfg.musV : 0; gM.connect(master);
-    nb = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return ac; }
+    nb = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; loadSamples(); return ac; }
   function unlock() { const a = init(); if (!a) return; if (a.state !== 'running') a.resume(); if (!started) { started = true; music.start(); } }
   ['pointerdown', 'touchstart', 'keydown'].forEach(ev => document.addEventListener(ev, unlock, { passive: true }));
   document.addEventListener('visibilitychange', () => { if (!ac) return; if (document.hidden) ac.suspend(); else ac.resume(); });
@@ -10790,7 +10797,8 @@ const SFX = (() => {
     s_drain: () => tone(300, 0.4, { slide: 600, type: 'triangle', v: 0.1 })
   };
   const GAP = { hit: 0.05, crit: 0.05, swing: 0.08, shot: 0.06, kill: 0.04, click: 0.03, coin: 0.1, tele: 0.2, boom: 0.06, hurt: 0.08 };
-  function play(name, o) { if (!ac || !cfg.sfx || ac.state !== 'running') return; const f = R[name]; if (!f) return; const t = ac.currentTime, g = GAP[name] == null ? 0.03 : GAP[name]; if (last[name] && t - last[name] < g) return; last[name] = t; try { f(o || {}); } catch (e) {} }
+  const BVOL = { click: 0.3, gacha1: 0.4, gacha2: 0.35, coin: 0.5, loot: 0.45, hit: 0.5, crit: 0.55, hurt: 0.4, kill: 0.4, shot: 0.45, tele: 0.4, summon: 0.45, phase: 0.6, win: 0.5, level: 0.5, gacha0: 0.55, flare: 0.6, boom: 0.6, boomHit: 0.65, bossDie: 0.7, hurtBig: 0.6, ult: 0.65, die: 0.55 };
+  function play(name, o) { if (!ac || !cfg.sfx || ac.state !== 'running') return; const f = R[name]; if (!f) return; const t = ac.currentTime, g = GAP[name] == null ? 0.03 : GAP[name]; if (last[name] && t - last[name] < g) return; last[name] = t; try { f(o || {}); } catch (e) {} if (FILES[name]) playBuf(name, { v: BVOL[name] }); }
   // ---- музыка: процедурная, пентатоника ре минор, два настроения
   const music = (() => { const SC = [146.83, 174.61, 196, 220, 261.63, 293.66, 349.23, 392, 440, 523.25, 587.33], BASS = [73.42, 87.31, 98, 110, 73.42, 98, 87.31, 110]; let timer = null, next = 0, step = 0, mood = 'calm', md = null, fb = null, melo = 5;
     const dur = () => 60 / (mood === 'battle' ? 124 : 84) / 2;
