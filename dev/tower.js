@@ -30,7 +30,8 @@
   const F = f => 1.6 * (1 + 0.05 * (f - 1) + 0.0004 * (f - 1) * (f - 1)); // сила этажа против героя без очков
   const NEED = f => Math.max(0, Math.round(100 * (Math.pow(F(f), 2 / 3) - 1))); // столько очков (поровну в атаку/ОЗ/защиту) делают этаж «как обычный бой»
   const START = () => Math.ceil(NEED(1) * 1.15);                            // карта: +15% к нужному на 1-й этаж
-  const PTS_CAP = f => Math.max(4, Math.round((NEED(f + 1) - NEED(f)) * 1.35) + 2); // очки в капсуле
+  // капсулы закрыты, игрок выбирает вслепую: из 6 капсул очки лежат в 2 (крупная и поменьше), поэтому одна крупная ≈ 5,5 прироста «нужно» за этаж
+  const PTS_CAP = f => Math.max(8, Math.round((NEED(f + 1) - NEED(f)) * 5.5) + 4);
   const ST = { atk: ['Атака', '+3% атаки', '#ff6a3a'], hp: ['Здоровье', '+3% ОЗ', '#3ddc84'], def: ['Защита', '−3% урона по тебе (в башне)', '#2de2e6'], crit: ['Крит', '+0,5% шанса и +1% силы крита', '#ffd36a'] };
   const used = t => t.alloc.atk + t.alloc.hp + t.alloc.def + t.alloc.crit;
   const free = t => t.pts - used(t);
@@ -110,13 +111,13 @@
 
   /* ---------- капсулы ---------- */
   function rollCaps(f) { const boss = ftype(f) === 'boss', lv = P.lvl, nd = () => Math.max(1, Math.round(expNeed(lv) * (boss ? 0.06 : 0.025))), L = [];
-    L.push({ k: 'pts', n: PTS_CAP(f) * (boss ? 2 : 1), t: '塔 Очки башни' });
+    L.push({ k: 'pts', n: PTS_CAP(f), t: '塔 Очки башни' }, { k: 'pts', n: Math.max(3, Math.round(PTS_CAP(f) * 0.6)), t: '塔 Очки башни' });
     const pool = [() => ({ k: 'exp', n: nd(), t: '✦ Опыт' }), () => ({ k: 'cr', n: Math.round((3000 + lv * 120) * (boss ? 2.5 : 1)), t: '💰 Кредиты' }),
       () => ({ k: 't3', n: boss ? 6 : 2, t: 'Звёздная хроносталь' }), () => ({ k: 't4', n: boss ? 2 : 1, t: 'Хроносталь Разлома' }), () => ({ k: 'seal', n: boss ? 3 : 1, t: 'Печать кузнеца' }),
       () => ({ k: 'cata', n: 1, t: 'Катализатор горна' }), () => ({ k: 'ess', n: boss ? 120 : 40, t: '芯 Ци-эссенция' }),
-      () => ({ k: 'chip', n: Math.min(2, Math.floor(Math.random() * (1 + f / 40 + (boss ? 1 : 0)))), t: '芯 Имплант' }), () => ({ k: 'pts', n: Math.max(2, Math.round(PTS_CAP(f) * 0.6)), t: '塔 Очки башни' })];
-    while (L.length < 6) { const it = pick(pool)(); if (L.filter(x => x.k === it.k).length >= (it.k === 'pts' ? 2 : 1)) continue; L.push(it); }
-    if (Math.random() < (boss ? 0.6 : 0.03) && (P.neuro || 0) < 6) L[1 + Math.floor(Math.random() * 5)] = { k: 'neuro', n: 1, t: '脑 Нейрогель' };
+      () => ({ k: 'chip', n: Math.min(2, Math.floor(Math.random() * (1 + f / 40 + (boss ? 1 : 0)))), t: '芯 Имплант' })];
+    while (L.length < 6) { const it = pick(pool)(); if (L.some(x => x.k === it.k)) continue; L.push(it); }
+    if (Math.random() < (boss ? 0.6 : 0.03) && (P.neuro || 0) < 6) L[2 + Math.floor(Math.random() * 4)] = { k: 'neuro', n: 1, t: '脑 Нейрогель' };
     return L.sort(() => Math.random() - 0.5); }
   const TIERN = ['Обычный', 'Высший', 'Истинный'];
   const capTxt = c => c.k === 'chip' ? `${c.t} (${TIERN[c.n]})` : c.k === 'pts' ? `${c.t} +${c.n}` : `${c.t} ×${c.n.toLocaleString('ru-RU')}`;
@@ -127,11 +128,16 @@
     else if (c.k === 'neuro') { P.neuro = (P.neuro || 0) + 1; recalc(); } }
   function modal(html) { let m = $('twModal'); if (!m) { m = document.createElement('div'); m.id = 'twModal'; document.body.appendChild(m); } m.innerHTML = `<div class="tw-box">${html}</div>`; m.classList.remove('hidden'); return m; }
   const closeModal = () => { const m = $('twModal'); if (m) m.classList.add('hidden'); };
-  function capsules() { if (!TW.on) return; const f = TW.f, boss = ftype(f) === 'boss', L = rollCaps(f); let left = boss ? 2 : 1; const got = [];
-    const draw = () => { const m = modal(`<div class="tw-h">Этаж ${f} пройден${boss ? ' · босс: выбери 2 капсулы' : ' · выбери капсулу'}</div>
-      <div class="tw-caps">${L.map((c, i) => `<button class="tw-cap ${c.taken ? 'got' : ''} k-${c.k}" data-c="${i}" ${c.taken || !left ? 'disabled' : ''}><i>${c.k === 'pts' ? '塔' : c.k === 'neuro' ? '脑' : c.k === 'chip' || c.k === 'ess' ? '芯' : '宝'}</i><span>${capTxt(c)}</span></button>`).join('')}</div>
-      <div class="tw-sub">Очки башни на карте: ${card().pts} (свободно ${free(card())})</div>`);
-      m.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { const c = L[+b.dataset.c]; if (c.taken || !left) return; c.taken = 1; left--; give(c); got.push(capTxt(c)); toast('Капсула: ' + capTxt(c), 2); try { SFX.play('loot'); } catch (e) {} if (left) draw(); else setTimeout(after, 350); }); };
+  // капсулы закрыты: что внутри — узнаёшь, только открыв. После выбора показываем, что было в остальных
+  function capsules() { if (!TW.on) return; const f = TW.f, boss = ftype(f) === 'boss', L = rollCaps(f); let left = boss ? 2 : 1, shown = false;
+    const ico = c => (c.k === 'pts' ? '塔' : c.k === 'neuro' ? '脑' : c.k === 'chip' || c.k === 'ess' ? '芯' : '宝');
+    const draw = () => { const m = modal(`<div class="tw-h">Этаж ${f} пройден · ${left ? (boss ? `босс: открой ${left === 2 ? '2 капсулы' : 'ещё 1 капсулу'}` : 'открой 1 капсулу') : 'что было в капсулах'}</div>
+      <div class="tw-caps">${L.map((c, i) => c.taken ? `<button class="tw-cap got k-${c.k}" disabled><i>${ico(c)}</i><span>${capTxt(c)}</span></button>`
+        : shown ? `<button class="tw-cap miss k-${c.k}" disabled><i>${ico(c)}</i><span>${capTxt(c)}</span></button>`
+        : `<button class="tw-cap shut" data-c="${i}"><i>?</i><span>Капсула ${i + 1}</span></button>`).join('')}</div>
+      <div class="tw-sub">${shown ? 'Зелёные — твои. Остальное было в закрытых.' : 'Внутри: очки башни (в 2 капсулах из 6), опыт, кредиты, материалы, импланты, Ци, иногда Нейрогель.'} Очки на карте: ${card().pts}.</div>`);
+      m.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { const c = L[+b.dataset.c]; if (c.taken || !left || shown) return; c.taken = 1; left--; give(c); toast('Капсула: ' + capTxt(c), 2.2); try { SFX.play(c.k === 'pts' || c.k === 'neuro' ? 'level' : 'loot'); } catch (e) {}
+        if (!left) { shown = true; draw(); setTimeout(after, 1800); } else draw(); }); };
     draw(); }
   function after() { const f = TW.f, t = card();
     if (f >= FLOORS) { modal(`<div class="tw-h">👑 Все ${FLOORS} этажей пройдены!</div><div class="tw-sub">Время этажей: ${fmtT(t.time)}. Результат — в Рейтингах («Часовая башня»).</div><div class="tw-btns"><button class="btnN gold" id="twExit">Выйти из башни</button></div>`); $('twExit').onclick = () => { closeModal(); leave(); }; return; }
@@ -264,7 +270,7 @@
   .tw-box{width:min(92vw,420px);background:#0d0b1c;border:1px solid #8a7bff;border-radius:14px;padding:14px;box-shadow:0 0 30px rgba(138,123,255,.35);color:#e6e3ff;font-family:'Exo 2',sans-serif}
   .tw-h{font:800 15px 'Russo One',sans-serif;color:#c8bfff;margin-bottom:8px;text-align:center}.tw-sub{font-size:12px;color:#9aa0b8;margin:8px 0;text-align:center}
   .tw-caps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tw-cap{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border-radius:12px;border:1px solid #3a3366;background:linear-gradient(#1a1533,#0f0c22);color:#e6e3ff;font-size:11px;min-height:78px}
-  .tw-cap i{font-style:normal;font-size:20px;color:#ffd36a}.tw-cap.k-pts i{color:#8a7bff}.tw-cap.k-neuro{border-color:#ff3ea5}.tw-cap.got{border-color:#3ddc84;background:#12301f}.tw-cap:disabled:not(.got){opacity:.45}
+  .tw-cap i{font-style:normal;font-size:20px;color:#ffd36a}.tw-cap.k-pts i{color:#8a7bff}.tw-cap.k-neuro{border-color:#ff3ea5}.tw-cap.got{border-color:#3ddc84;background:#12301f}.tw-cap.miss{opacity:.45}.tw-cap.shut{border-color:#8a7bff;background:radial-gradient(#2a2160,#0f0c22);cursor:pointer}.tw-cap.shut i{color:#c8bfff;font-size:26px}
   .tw-row{display:grid;grid-template-columns:1fr auto 30px 34px 34px 40px;align-items:center;gap:5px;margin:6px 0}.tw-row small{font-size:10px;color:#9aa0b8;grid-column:1/2}.tw-row b{grid-column:1/2}
   .tw-row button{background:#1a1533;border:1px solid #3a3366;color:#e6e3ff;border-radius:8px;padding:4px 0}.tw-row em{font-style:normal;text-align:center;font-weight:800}
   .tw-btns{display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap}`; document.head.appendChild(css);
