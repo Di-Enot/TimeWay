@@ -1989,6 +1989,7 @@ function render() {
   if (P.path && P.path.length) { ctx.setLineDash([4, 6]); ctx.strokeStyle = 'rgba(45,226,230,0.55)'; ctx.lineWidth = 2; ctx.beginPath(); let p = proj(P.x, P.y); ctx.moveTo(p[0], p[1]); for (const q of P.path) { p = proj(q[0], q[1]); ctx.lineTo(p[0], p[1]); } ctx.stroke(); ctx.setLineDash([]); }
   // маркер квеста
   const qt = questTarget(); if (qt && !qt.mob) { const p = proj(qt.x, qt.y, 1.6 + Math.sin(S.time * 4) * 0.15); ctx.fillStyle = '#ffb547'; ctx.shadowColor = '#ffb547'; ctx.shadowBlur = 12; poly([[p[0] - 8, p[1] - 10], [p[0] + 8, p[1] - 10], [p[0], p[1]]], '#ffb547'); ctx.shadowBlur = 0; circleG(qt.x, qt.y, 0.8, 'rgba(255,181,71,0.12)', 'rgba(255,181,71,0.6)', 1.5); }
+  if (typeof cacheDraw === 'function') cacheDraw(R); // тайники (под стенами, чтобы стены их перекрывали)
   // список отрисовки
   const list = [];
   const pd = proj(P.x, P.y)[2];
@@ -11038,6 +11039,7 @@ window.flareCast = flareCast; window.ciWin = ciWin;
       row('Конструктор интерфейса', 'расставь кнопки как удобно, можно менять размер', '<button class="btnN gold" data-st="act" data-a="hudedit">Открыть</button>') +
       row('Язык', 'другие языки — позже', '<span class="st-id">Русский</span>') +
       row('Чудо-оружие', 'показывать на герое', sw('g', 'ww', !wh)) +
+      row('Журнал БМ', 'когда и почему менялась боевая мощь', '<button class="btnN gold" data-st="act" data-a="bmlog">Открыть</button>') +
       row('Сохранение', 'авто каждые 15 с, после заданий и при сворачивании', '<button class="btnN gold" data-st="act" data-a="save">Сохранить</button>') +
       row('Удалить сохранение', 'нельзя отменить', '<button class="btnN" id="stWipe" style="border-color:#ff5470;color:#ff7a8f" data-st="act" data-a="wipe">Удалить</button>') +
       SECT('Поддержка') +
@@ -11123,6 +11125,7 @@ window.flareCast = flareCast; window.ciWin = ciWin;
       else if (a === 'diag') copy(diag());
       else if (a === 'bot') { try { const w = window.Telegram && Telegram.WebApp; if (w && w.openTelegramLink) w.openTelegramLink('https://t.me/TimeWay_bot'); else window.open('https://t.me/TimeWay_bot', '_blank'); } catch (e2) {} }
       else if (a === 'report') { const v = ($$('stRep').value || '').trim(); if (!v) return toast('Напиши, что случилось', 2); let L = []; try { L = JSON.parse(localStorage.getItem('tw_reports') || '[]'); } catch (e2) {} L.push({ t: Date.now(), acc: accId(), ch: charId(), text: v }); try { localStorage.setItem('tw_reports', JSON.stringify(L.slice(-20))); } catch (e2) {} $$('stRep').value = ''; toast('Сохранено на устройстве', 2); }
+      else if (a === 'bmlog') { if (window.bmLogOpen) bmLogOpen(); }
       else if (a === 'testSnd') { SFX.unlock(); SFX.play('coin'); setTimeout(() => SFX.play('ult'), 250); }
       else if (a === 'testHap') buzz('boss', true); } });
   pb.addEventListener('input', e => {
@@ -12250,6 +12253,110 @@ catHtml = (function (_c) { return function () { return _c().replace(/grid-templa
 }; }
 { const _cp = closePanel; closePanel = function () { const B = $('panelBody'); if (B) B.classList.remove('skw'); return _cp.apply(this, arguments); }; }
 { const _op = openPanel; openPanel = function (t, h) { const B = $('panelBody'); if (B) B.classList.remove('skw'); return _op.apply(this, arguments); }; }
+</script>
+<script>
+/* ============ ТАЙНИКИ на картах Ю-7 и Ржавого ряда (10.12.2026) ============
+   В каждой зоне 2–6 спрятанных тайников. Места считаются по формуле от карты (hash), у всех одинаковые.
+   Видно только вблизи (мерцание с 7 клеток), открывается, когда подходишь вплотную.
+   Награды: за тайник — кредиты и опыт (иногда 💎), за всю зону — 💎20, за весь район — 💎100 и кредиты.
+   Прогресс — P.cache.f (ключ "x_y"), сохраняется вместе с персонажем. */
+(function () {
+  const REG = [{ id: 'yu7', n: 'Ю-7', y0: OY, y1: OY2 }, { id: 'rust', n: 'Ржавый ряд', y0: OY2, y1: 304 }];
+  const SKIP = { block: 1, sklad: 1, skarena: 1 }, SEE = 7, MIN_GAP = 7;
+  const C = []; const byZone = {}; // { x, y, k, z, r }
+  (function build() {
+    const tiles = {};
+    for (const R of REG) for (let y = R.y0; y < R.y1; y++) for (let x = 1; x < MW - 1; x++) { const i = idx(x, y); if (grid[i] !== 1 || gateTile[i]) continue; const zi = zoneOf[i], z = ZONES[zi]; if (!z || SKIP[z.id] || z.id.startsWith('ia_') || z.id === 'torii') continue;
+      let ok = true; for (let dy = -1; dy <= 1 && ok; dy++) for (let dx = -1; dx <= 1; dx++) if (grid[idx(x + dx, y + dy)] !== 1) { ok = false; break; } // не у самой стены
+      (tiles[zi] = tiles[zi] || { r: R.id, all: 0, c: [] }).all++; if (ok) tiles[zi].c.push([x, y]); }
+    for (const zi in tiles) { const T = tiles[zi], want = Math.max(2, Math.min(6, Math.round(T.all / 150))), pick = [];
+      T.c.sort((a, b) => hash(a[0] * 7 + 11, a[1] * 13 + 5) - hash(b[0] * 7 + 11, b[1] * 13 + 5));
+      for (const [x, y] of T.c) { if (pick.length >= want) break; if (dist(x, y, POS.respawn[0], POS.respawn[1]) < 4) continue; if (pick.some(q => dist(q[0], q[1], x, y) < MIN_GAP)) continue; pick.push([x, y]); }
+      for (const [x, y] of pick) { const c = { x: x + 0.5, y: y + 0.5, k: x + '_' + y, z: +zi, r: T.r }; C.push(c); (byZone[zi] = byZone[zi] || []).push(c); } }
+  })();
+  const CS = () => { if (!P.cache || typeof P.cache !== 'object') P.cache = { f: {}, zd: {}, rd: {}, hint: 0 }; const c = P.cache; c.f = c.f || {}; c.zd = c.zd || {}; c.rd = c.rd || {}; return c; };
+  const found = c => !!CS().f[c.k];
+  const zoneCnt = zi => { const L = byZone[zi] || []; return [L.filter(found).length, L.length]; };
+  const regCnt = rid => { const L = C.filter(c => c.r === rid); return [L.filter(found).length, L.length]; };
+  window.CACHE = { list: C, zoneCnt, regCnt, REG };
+
+  function open(c) {
+    const st = CS(); if (st.f[c.k]) return; st.f[c.k] = Date.now();
+    const lv = P.lvl || 1, cr = 200 + lv * 15, ex = Math.max(10, Math.round(expNeed(lv) * 0.03)); const out = ['кредиты +' + cr.toLocaleString('ru-RU'), 'опыт +' + ex];
+    try { addCoins(cr); } catch (e) {} try { addExp(ex); } catch (e) {}
+    if (hash(c.x * 3 | 0, c.y * 5 | 0) < 0.25) { P.gems = (P.gems || 0) + 5; out.push('💎5'); }
+    const z = ZONES[c.z], [zf, zt] = zoneCnt(c.z), R = REG.find(r => r.id === c.r), [rf, rt] = regCnt(c.r);
+    try { floatText(c.x, c.y - 0.3, '宝 ТАЙНИК', '#ffd36a', true); if (window.VFX) { const s2 = { fl: 'spark', c: '#ffd36a', c2: '#fff6d8' }; VFX.vRing(c.x, c.y, 1.2, s2, 0.45, 1); VFX.spk(c.x, c.y, 0.4, 16, 3, s2); } } catch (e) {}
+    try { SFX.play('loot'); } catch (e) {}
+    let msg = `宝 Тайник найден · ${z.name} ${zf}/${zt} · ${out.join(', ')}`;
+    if (zf === zt && !st.zd[c.z]) { st.zd[c.z] = 1; P.gems = (P.gems || 0) + 20; msg = `宝 Все тайники зоны «${z.name}» найдены! 💎20 · ${out.join(', ')}`; try { SFX.play('level'); } catch (e) {} }
+    if (rf === rt && !st.rd[c.r]) { st.rd[c.r] = 1; const big = 5000 + lv * 200; P.gems = (P.gems || 0) + 100; try { addCoins(big); } catch (e) {} msg = `🏆 Все тайники района «${R.n}» (${rt}) найдены! 💎100 и кредиты +${big.toLocaleString('ru-RU')}`; try { SFX.play('win'); } catch (e) {} }
+    toast(msg, 4); try { log(msg); } catch (e) {} try { if (typeof renderHud === 'function') renderHud(); saveGame(true); } catch (e) {}
+  }
+
+  // поиск рядом: раз в 0,2 с
+  let t = 0; const _u = update; update = function (dt) { _u.apply(this, arguments); t += dt; if (t < 0.2) return; t = 0;
+    try { if (!S.started || P.dead || (typeof inInstance === 'function' && inInstance())) return; const st = CS();
+      for (const c of C) { if (st.f[c.k]) continue; const d = dist(c.x, c.y, P.x, P.y); if (d < 0.9) { open(c); break; }
+        if (d < SEE && !st.hint) { st.hint = 1; toast('Что-то блестит рядом… В каждой зоне спрятаны тайники: подойди вплотную, чтобы открыть', 4.5); } } } catch (e) {} };
+
+  // отрисовка: мерцание на земле, ближе — сундучок
+  window.cacheDraw = function (R) { try { if (!S.started) return; const st = CS(), tm = S.time;
+    for (const c of C) { if (st.f[c.k]) continue; const d = dist(c.x, c.y, P.x, P.y); if (d > SEE) continue;
+      const a = Math.min(1, (SEE - d) / 3), pul = 0.5 + 0.5 * Math.sin(tm * 3 + c.x); ctx.globalAlpha = a * (0.35 + 0.35 * pul);
+      circleG(c.x, c.y, 0.45 + 0.1 * pul, 'rgba(255,211,106,0.25)', '#ffd36a', 1.5);
+      ctx.globalAlpha = a; const b = 0.28, h = 0.38, top = [proj(c.x - b, c.y - b, h), proj(c.x + b, c.y - b, h), proj(c.x + b, c.y + b, h), proj(c.x - b, c.y + b, h)];
+      const fr = [proj(c.x - b, c.y + b, 0), proj(c.x + b, c.y + b, 0), proj(c.x + b, c.y + b, h), proj(c.x - b, c.y + b, h)], sd = [proj(c.x + b, c.y - b, 0), proj(c.x + b, c.y + b, 0), proj(c.x + b, c.y + b, h), proj(c.x + b, c.y - b, h)];
+      poly(sd, '#5a3a14', '#ffd36a', 1); poly(fr, '#7a4e1a', '#ffd36a', 1); poly(top, '#a8722a', '#ffe9a8', 1.2);
+      if (d < 3.5) { const p = proj(c.x, c.y, 0.9 + 0.08 * Math.sin(tm * 4)); ctx.font = "800 13px 'Exo 2', sans-serif"; ctx.textAlign = 'center'; ctx.fillStyle = '#000'; ctx.fillText('宝', p[0] + 1, p[1] + 1); ctx.fillStyle = '#ffd36a'; ctx.fillText('宝', p[0], p[1]); }
+      ctx.globalAlpha = 1; } } catch (e) { ctx.globalAlpha = 1; } };
+
+  // счётчик в подписи миникарты
+  const _rh = renderHud; renderHud = function () { const r = _rh.apply(this, arguments); try { const el = document.getElementById('mmLabel'), zi = zoneAt(P.x, P.y); if (el && byZone[zi] && !/宝/.test(el.textContent)) { const [f, n] = zoneCnt(zi); el.textContent += ` · 宝 ${f}/${n}`; } } catch (e) {} return r; };
+})();
+</script>
+<script>
+/* ============ ЖУРНАЛ БМ и стабилизация (10.12.2026) ============
+   1) Древо пары работает, только пока партнёр онлайн и в отряде. Друзья-боты выходят из сети случайно,
+      а пересчёт раньше не запускался — БМ «застревал» и потом прыгал. Теперь при смене статуса БМ пересчитывается сразу.
+   2) Журнал: каждое изменение БМ больше чем на 5% пишется с причиной (какое действие вызвало пересчёт) и снимком состояния.
+      Плюс сравнение «БМ в сохранении → БМ после загрузки». Настройки → Основные → Журнал БМ. */
+(function () {
+  const LK = 'tw_bmlog', MAX = 40, n = x => (typeof x === 'number' && isFinite(x) ? x : 0);
+  let log = []; try { log = JSON.parse(localStorage.getItem(LK) || '[]'); if (!Array.isArray(log)) log = []; } catch (e) { log = []; }
+  const save = () => { try { localStorage.setItem(LK, JSON.stringify(log.slice(-MAX))); } catch (e) {} };
+  const safe = f => { try { return f(); } catch (e) { return '?'; } };
+  function snap() { // что влияет на БМ — чтобы сравнить две записи и увидеть, что поменялось
+    const g = P.gear || {}; let gs = 0, ge = 0; for (const k in g) if (g[k]) { gs += n(g[k].atk) + n(g[k].hp) / 10 + n(g[k].def); ge += n(g[k].ench); }
+    return { lvl: P.lvl, atk: Math.round(n(P.atk)), hp: Math.round(n(P.maxHp)), def: Math.round(n(P.def)), crit: +n(P.crit).toFixed(1), cdm: Math.round(n(P.critDmg)),
+      gear: Math.round(gs), ench: ge, pair: safe(() => P.en && P.en.partner ? (partnerNear() ? 'рядом' : 'не в отряде') : 'нет'),
+      party: safe(() => (P.party || []).length), clan: safe(() => P.clan ? Object.values(P.clan.tree || {}).reduce((a, b) => a + b, 0) : '-'),
+      dop: safe(() => dopLvl()), bots: safe(() => (P.botSlots || []).filter(Boolean).length + '+' + (P.botSup || []).filter(Boolean).length),
+      zd: safe(() => zdOpen() ? 'да' : 'нет'), star: safe(() => starPct()), ill: safe(() => +illPct().toFixed(1)), ride: safe(() => P.ride ? P.ride.lvl + '★' + P.ride.stars : '-'),
+      ww: safe(() => (smWE() || {}).id || '-'), sub: P.sub == null ? '-' : P.sub, zone: safe(() => (ZONES[zoneAt(P.x, P.y)] || {}).name || '') };
+  }
+  function caller() { const st = (new Error().stack || '').split('\n').slice(3).map(l => (l.match(/at ([\w$.]+)/) || [])[1]).filter(f => f && !/recalc|_r\b|_rc|_recalc|Object\.|HTMLButton|HTMLDocument|EventTarget/.test(f));
+    return st.slice(0, 3).join(' ← ') || 'загрузка/таймер'; }
+  function add(kind, from, to, why) { log.push({ t: Date.now(), kind, from, to, why, s: snap() }); if (log.length > MAX) log = log.slice(-MAX); save(); }
+  let last = null;
+  const _r = recalc; recalc = function () { const r = _r.apply(this, arguments);
+    try { if (S.started && isFinite(P.bm)) { if (last != null && last > 0 && Math.abs(P.bm - last) / last >= 0.05) add('изменение', last, P.bm, caller()); last = P.bm; } } catch (e) {} return r; };
+  // сравнение с сохранением при загрузке
+  const _lg = loadGame; loadGame = function (d) { const saved = d && d.P ? n(d.P.bm) : 0; last = null; const r = _lg.apply(this, arguments);
+    try { last = P.bm; if (saved > 0 && Math.abs(P.bm - saved) / saved >= 0.05) add('загрузка', saved, P.bm, 'в сохранении было одно, после пересчёта — другое'); } catch (e) {} return r; };
+  // пересчёт при смене статуса партнёра (онлайн / в отряде)
+  let pn = null; setInterval(() => { try { if (!S.started || !P.en || !P.en.partner) { pn = null; return; } const now = partnerNear(); if (pn !== null && now !== pn) { recalc(); if (typeof renderHud === 'function') renderHud(); } pn = now; } catch (e) {} }, 2000);
+  // окно журнала
+  const fmt = v => Math.round(v).toLocaleString('ru-RU');
+  window.bmLogOpen = function () {
+    const rows = log.slice().reverse().map(e => { const d = new Date(e.t), up = e.to >= e.from, pct = e.from ? Math.round((e.to - e.from) / e.from * 100) : 0;
+      return `<div class="ci-card"><b style="color:${up ? '#3ddc84' : '#ff5470'}">${fmt(e.from)} → ${fmt(e.to)} (${pct > 0 ? '+' : ''}${pct}%)</b> · ${e.kind}<br><small style="color:#9aa0b8">${d.toLocaleDateString('ru-RU')} ${d.toLocaleTimeString('ru-RU')} · ${e.why}</small><br><small>${Object.entries(e.s).map(([k, v]) => k + ': ' + v).join(' · ')}</small></div>`; }).join('');
+    openPanel('📈 Журнал БМ', `<p class="hk-note">Сюда пишется каждое изменение БМ больше чем на 5%: когда, из-за чего и что было у персонажа в этот момент. Если БМ прыгнул без причины — нажми «Скопировать» и пришли текст разработчику.</p><div class="hk-act"><button class="btnN gold" id="bmlCopy">⧉ Скопировать журнал</button><button class="btnN" id="bmlClr">Очистить</button></div>${rows || '<p class="hk-note">Пока пусто: сильных изменений БМ не было.</p>'}`);
+    const c = document.getElementById('bmlCopy'); if (c) c.onclick = () => { const t = JSON.stringify({ v: typeof VER !== 'undefined' ? VER : '', bm: P.bm, now: snap(), log }, null, 0);
+      try { navigator.clipboard.writeText(t).then(() => toast('Журнал скопирован', 1.5), () => prompt('Скопируй текст:', t)); } catch (e) { prompt('Скопируй текст:', t); } };
+    const x = document.getElementById('bmlClr'); if (x) x.onclick = () => { log = []; save(); bmLogOpen(); };
+  };
+})();
 </script>
 </body>
 </html>
