@@ -10722,12 +10722,13 @@ let tk = 0, lastN = 0;
 }
 </script>
 <script>
-/* ============ ЗВУК: синтез WebAudio (без файлов) — эффекты, интерфейс, музыка ============ */
+/* ============ ЗВУК: сэмплы (sfx/, music/ — Patch, CC0) + синтез WebAudio как запасной вариант ============ */
 const SFX = (() => {
   const LS = 'tw_snd', cfg = { sfx: 1, mus: 1, vol: 0.7, sfxV: 1, musV: 1, ui: 1, steps: 1 }; try { Object.assign(cfg, JSON.parse(localStorage.getItem(LS) || '{}')); } catch (e) {}
   let ac = null, master, gS, gM, nb, started = false; const last = {};
   // ---- сэмплы (Patch / Kenney, CC0): лежат рядом с index.html в sfx/<имя>.ogg
   const FILES = { hit: 1, crit: 1, hurt: 1, hurtBig: 1, shot: 1, boom: 1, boomHit: 1, bossDie: 1, die: 1, win: 1, level: 1, tele: 1, phase: 1, summon: 1, kill: 1, click: 1, coin: 1, loot: 1, gacha0: 1, gacha1: 1, gacha2: 1, flare: 1, ult: 1 };
+  for (const nm of ['swing', 'dodge', 'shield', 's_arc', 's_cross', 's_slam', 's_crack', 's_nova', 's_dash', 's_buff', 's_dome', 's_pillar', 's_link', 's_glyph', 's_fan', 's_summon', 's_serpent', 's_souls', 's_drain']) FILES[nm] = 1; // бой и умения: живые сэмплы вместо синтеза
   for (const sf of ['concrete', 'grass', 'wood', 'dirt']) for (let i = 0; i < 4; i++) FILES['step_' + sf + '_' + i] = 1; // шаги по поверхностям
   const buf = {}, bufBase = (() => { try { return new URL('sfx/', document.currentScript && document.currentScript.src || location.href).href; } catch (e) { return 'sfx/'; } })();
   function loadSamples() { if (!ac) return; for (const nm of Object.keys(FILES)) { if (buf[nm] || buf[nm] === false) continue;
@@ -10799,14 +10800,14 @@ const SFX = (() => {
     s_drain: () => tone(300, 0.4, { slide: 600, type: 'triangle', v: 0.1 })
   };
   const GAP = { hit: 0.05, crit: 0.05, swing: 0.08, shot: 0.06, kill: 0.04, click: 0.03, coin: 0.1, tele: 0.2, boom: 0.06, hurt: 0.08 };
-  const BVOL = { click: 0.3, gacha1: 0.4, gacha2: 0.35, coin: 0.5, loot: 0.45, hit: 0.5, crit: 0.55, hurt: 0.4, kill: 0.4, shot: 0.45, tele: 0.4, summon: 0.45, phase: 0.6, win: 0.5, level: 0.5, gacha0: 0.55, flare: 0.6, boom: 0.6, boomHit: 0.65, bossDie: 0.7, hurtBig: 0.6, ult: 0.65, die: 0.55 };
-  function play(name, o) { if (!ac || !cfg.sfx || ac.state !== 'running') return; const f = R[name]; if (!f) return; const t = ac.currentTime, g = GAP[name] == null ? 0.03 : GAP[name]; if (last[name] && t - last[name] < g) return; last[name] = t; try { f(o || {}); } catch (e) {} if (FILES[name]) playBuf(name, { v: BVOL[name] }); }
+  const BVOL = { click: 0.3, gacha1: 0.4, gacha2: 0.35, coin: 0.5, loot: 0.45, hit: 0.5, crit: 0.55, hurt: 0.4, kill: 0.4, shot: 0.45, tele: 0.4, summon: 0.45, phase: 0.6, win: 0.5, level: 0.5, gacha0: 0.55, flare: 0.6, boom: 0.6, boomHit: 0.65, bossDie: 0.7, hurtBig: 0.6, ult: 0.65, die: 0.55, swing: 0.32, dodge: 0.45, shield: 0.45, s_arc: 0.45, s_cross: 0.45, s_slam: 0.6, s_crack: 0.55, s_nova: 0.5, s_dash: 0.45, s_buff: 0.4, s_dome: 0.45, s_pillar: 0.55, s_link: 0.4, s_glyph: 0.4, s_fan: 0.45, s_summon: 0.45, s_serpent: 0.45, s_souls: 0.45, s_drain: 0.45 };
+  function play(name, o) { if (!ac || !cfg.sfx || ac.state !== 'running') return; const f = R[name]; if (!f) return; const t = ac.currentTime, g = GAP[name] == null ? 0.03 : GAP[name]; if (last[name] && t - last[name] < g) return; last[name] = t; if (FILES[name] && buf[name] && playBuf(name, { v: BVOL[name] == null ? 0.5 : BVOL[name], rate: o && o.rate })) return; try { f(o || {}); } catch (e) {} }
   // шаг: случайный из 4 вариантов поверхности, тише во время боя, чтобы не забивать удары
   const SVOL = { concrete: 0.2, grass: 0.22, wood: 0.2, dirt: 0.2 }; let stLast = -1;
   function step(sf, quiet) { if (!ac || !cfg.sfx || !cfg.steps || ac.state !== 'running') return; let i = Math.random() * 4 | 0; if (i === stLast) i = (i + 1) % 4; stLast = i;
     playBuf('step_' + sf + '_' + i, { v: (SVOL[sf] || 0.2) * (quiet ? 0.6 : 1) }); }
   // ---- музыка: процедурная, пентатоника ре минор, два настроения
-  const music = (() => { const SC = [146.83, 174.61, 196, 220, 261.63, 293.66, 349.23, 392, 440, 523.25, 587.33], BASS = [73.42, 87.31, 98, 110, 73.42, 98, 87.31, 110]; let timer = null, next = 0, step = 0, mood = 'calm', md = null, fb = null, melo = 5;
+  const synthMusic = (() => { const SC = [146.83, 174.61, 196, 220, 261.63, 293.66, 349.23, 392, 440, 523.25, 587.33], BASS = [73.42, 87.31, 98, 110, 73.42, 98, 87.31, 110]; let timer = null, next = 0, step = 0, mood = 'calm', md = null, fb = null, melo = 5;
     const dur = () => 60 / (mood === 'battle' ? 124 : 84) / 2;
     function pluck(f, t, v) { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.45); o.connect(g); g.connect(gM); if (fb) g.connect(fb); o.start(t); o.stop(t + 0.5); }
     function pad(f, t, len) { for (const dt of [-6, 6]) { const o = ac.createOscillator(), g = ac.createGain(), fl = ac.createBiquadFilter(); o.type = 'sawtooth'; o.frequency.value = f; o.detune.value = dt; fl.type = 'lowpass'; fl.frequency.value = 600; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.035, t + 0.8); g.gain.setValueAtTime(0.035, t + len - 0.6); g.gain.linearRampToValueAtTime(0.0001, t + len); o.connect(fl); fl.connect(g); g.connect(gM); o.start(t); o.stop(t + len + 0.1); } }
@@ -10818,14 +10819,39 @@ const SFX = (() => {
     function tick() { if (!ac || ac.state !== 'running') { next = ac ? ac.currentTime + 0.1 : 0; return; } if (!cfg.mus) { next = ac.currentTime + 0.2; return; } while (next < ac.currentTime + 0.4) { sched(step, Math.max(next, ac.currentTime)); next += dur(); step++; } }
     function moodCheck() { if (typeof S === 'undefined' || !S.started) return; let b = false; try { if (!P.dead) for (const m of S.mobs) { if (!m.dead && m.aggro && dist(m.x, m.y, P.x, P.y) < 12) { b = true; break; } } if (S.teles && S.teles.length) b = true; } catch (e) {} mood = b ? 'battle' : 'calm'; }
     return { start() { if (timer || !ac) return; fb = ac.createDelay(1); fb.delayTime.value = 0.32; const fg = ac.createGain(); fg.gain.value = 0.3; fb.connect(fg); fg.connect(fb); fb.connect(gM); next = ac.currentTime + 0.2; timer = setInterval(tick, 110); md = setInterval(moodCheck, 1000); } }; })();
+  // ---- музыка: живые треки (Patch, CC0) из music/, кроссфейд по настроению и району; если файлы не грузятся — синтез
+  const music = (() => { const TR = { city: 'calm_city', lantern: 'calm_lantern', corp: 'calm_corp', park: 'calm_park', deep: 'calm_deep', battle: 'battle', boss: 'boss' };
+    const VOL = { city: 0.8, lantern: 0.75, corp: 0.7, park: 0.75, deep: 0.75, battle: 0.8, boss: 0.85 };
+    const DMAP = { sklad: 'city', u7: 'city', docks: 'city', rust: 'lantern', lantern: 'lantern', biz: 'corp', tower: 'corp', park: 'park', metro: 'deep', core: 'deep' };
+    const base = (() => { try { return new URL('../music/', bufBase).href; } catch (e) { return 'music/'; } })();
+    const deck = {}; let cur = null, md = null, fails = 0, fell = false, lastFight = -99, lastBoss = -99, fightSince = 0;
+    function fallback() { if (fell) return; fell = true; for (const k in deck) try { deck[k].el.pause(); } catch (e) {} synthMusic.start(); }
+    function get(k) { if (deck[k]) return deck[k]; const el = new Audio(); el.loop = true; el.preload = 'auto'; const d = deck[k] = { el, g: ac.createGain(), bad: false, stopT: 0 };
+      d.g.gain.value = 0; try { const src = ac.createMediaElementSource(el); src.connect(d.g); d.g.connect(gM); } catch (e) { d.bad = true; fallback(); return d; }
+      el.addEventListener('error', () => { d.bad = true; if (++fails >= 2) fallback(); }); el.src = base + TR[k] + '.ogg'; return d; }
+    function ramp(g, v, s) { const t = ac.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(v, t + s); }
+    function to(k) { if (cur === k || fell) return; const fade = k === 'battle' || k === 'boss' ? 1.2 : 2.5;
+      if (cur && deck[cur]) { const o = deck[cur]; ramp(o.g, 0, fade); clearTimeout(o.stopT); o.stopT = setTimeout(() => { try { o.el.pause(); } catch (e) {} }, fade * 1000 + 150); }
+      cur = k; if (!k) return; const d = get(k); if (d.bad) return; clearTimeout(d.stopT); if ((k === 'boss' || k === 'battle') && d.el.paused) try { d.el.currentTime = 0; } catch (e) {}
+      const p = d.el.play(); if (p && p.catch) p.catch(() => { blocked = d; }); ramp(d.g, VOL[k] || 0.8, fade); }
+    let blocked = null; ['pointerdown', 'touchend', 'keydown'].forEach(ev => document.addEventListener(ev, () => { if (blocked && !fell) { const d = blocked; blocked = null; if (deck[cur] === d) { const p = d.el.play(); if (p && p.catch) p.catch(() => {}); } } }, { passive: true })); // iOS: повтор play() из жеста
+    function pick() { const now = performance.now() / 1000; let n = 0, boss = false, elite = false;
+      try { if (!P.dead) for (const m of S.mobs) { if (m.dead || !m.aggro || dist(m.x, m.y, P.x, P.y) > 14) continue; n++; if (m.dboss || m.d && m.d.boss) boss = true; else if (m.d && m.d.elite) elite = true; } if (S.teles && S.teles.length) n += 2; } catch (e) {}
+      if (n) { if (!fightSince) fightSince = now; } else fightSince = 0;
+      if (boss) lastBoss = now; if (elite || n >= 3 || n && now - fightSince > 4) lastFight = now;
+      if (now - lastBoss < 7) return 'boss'; if (now - lastFight < 8) return 'battle';
+      let dk = 'u7'; try { dk = districtOf(P.y); } catch (e) {} return DMAP[dk] || 'city'; }
+    function check() { if (!ac || ac.state !== 'running' || fell) return; if (!cfg.mus) { if (cur) to(null); return; } if (typeof S === 'undefined' || !S.started) { to('city'); return; } to(pick()); }
+    document.addEventListener('visibilitychange', () => { const d = cur && deck[cur]; if (!d || fell) return; try { if (document.hidden) d.el.pause(); else { const p = d.el.play(); if (p && p.catch) p.catch(() => {}); } } catch (e) {} });
+    return { start() { if (md || !ac) return; if (typeof Audio === 'undefined') return fallback(); check(); md = setInterval(check, 1000); }, get state() { return { cur, fell, fails, t: cur && deck[cur] ? +deck[cur].el.currentTime.toFixed(1) : 0 }; } }; })();
   // ---- настройки
   const label = k => (k === 'sfx' ? 'Звуки: ' : 'Музыка: ') + (cfg[k] ? 'вкл' : 'выкл');
   function bind() { const a = document.getElementById('sndSfx'), m = document.getElementById('sndMus'), v = document.getElementById('sndVol'); if (a) a.onclick = () => { cfg.sfx = cfg.sfx ? 0 : 1; if (gS) gS.gain.value = cfg.sfx; a.textContent = label('sfx'); save(); if (cfg.sfx) play('click'); };
-    if (m) m.onclick = () => { cfg.mus = cfg.mus ? 0 : 1; if (gM) gM.gain.value = cfg.mus ? 0.55 : 0; m.textContent = label('mus'); save(); };
+    if (m) m.onclick = () => { cfg.mus = cfg.mus ? 0 : 1; if (gM) gM.gain.value = cfg.mus ? 0.55 * cfg.musV : 0; m.textContent = label('mus'); save(); };
     if (v) v.oninput = () => { cfg.vol = v.value / 100; if (master) master.gain.value = cfg.vol; save(); }; }
   R.flare = () => { tone(150, 0.9, { type: 'sawtooth', v: 0.25, slide: 500 }); boomA(1.2, 0.6); arp([659, 880, 1175, 1568], 0.06, { d: 0.5, v: 0.12 }); noise(0.7, { type: 'highpass', f: 4000, v: 0.06 });};
   function apply() { if (gS) gS.gain.value = cfg.sfx ? cfg.sfxV : 0; if (gM) gM.gain.value = cfg.mus ? 0.55 * cfg.musV : 0; if (master) master.gain.value = cfg.vol; save(); }
-  return { play, step, cfg, label, bind, unlock, apply, names: Object.keys(R), get ready() { return !!ac; } };
+  return { play, step, cfg, label, bind, unlock, apply, music: () => music.state, names: Object.keys(R), get ready() { return !!ac; } };
 })();
 window.SFX = SFX;
 // ---- подключение к игре

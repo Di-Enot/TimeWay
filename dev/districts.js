@@ -55,7 +55,7 @@ function distRegister(id, o) { DREG[id] = o; DIST_INFO[id] = { n: o.n, sub: o.su
 // босс с подмогой по порогам здоровья: [[доля, тип, текст], …]
 function bossCalls(type, lvl, calls, col) { const _dd = dealDamage; dealDamage = function (m, mult, opts) { const r = _dd.apply(this, arguments);
   if (m && m.type === type && !m.dead) { const f = m.hp / m.maxHp; for (const [th, kind, txt] of calls) if (f < th && !(m.calls || []).includes(th)) {
-    (m.calls = m.calls || []).push(th); for (let i = 0; i < 2; i++) { const s = spawnMob(kind, m.x + rnd(-2, 2), m.y + rnd(-2, 2), lvl, null); s.aggro = true; } floatText(m.x, m.y - 1, txt, col || '#ff6a3a', true); } }
+    (m.calls = m.calls || []).push(th); for (let i = 0; i < 2; i++) { const s = spawnMob(kind, m.x + rnd(-2, 2), m.y + rnd(-2, 2), lvl, null); s.aggro = true; s.bossLink = m; } floatText(m.x, m.y - 1, txt, col || '#ff6a3a', true); } }
   return r; }; }
 const NAMED_MOBS = {}; // у вида «mafia» над головой пишется имя
 { const _sm = spawnMob; spawnMob = function (type, x, y, lvl, sp) { const m = _sm.apply(this, arguments); if (m && NAMED_MOBS[type]) m.name = MOBS[type].name; return m; }; }
@@ -82,12 +82,12 @@ Object.assign(ZONE_CENTER, { pier: DK(36, 88), cont: DK(44, 40), cranes: DK(108,
 Object.assign(CHECKPOINTS, { dgate: DK(14, 60), pier: DK(14, 60), cont: DK(14, 60), droad: DK(14, 60), dstation: DK(78, 62), cranes: DK(78, 62), cold: DK(78, 62), rift3: DK(78, 62), hq: DK(78, 62) });
 
 Object.assign(MOBS, {
-  thug: { name: 'Боевик Хэйхэ', hp: 115, dmg: 8, spd: 2.4, range: 1.2, aggro: 5, aint: 1.2, exp: 42, r: 0.4, look: 'android', col: '#ff6a3a' },
-  smug: { name: 'Контрабандист', hp: 90, dmg: 8, spd: 2.0, range: 5, aggro: 7, aint: 1.9, exp: 44, r: 0.38, look: 'android', col: '#7fd8ff', ranged: true },
-  loader: { name: 'Дрон-грузчик', hp: 100, dmg: 8, spd: 1.9, range: 4.5, aggro: 7, aint: 2.0, exp: 46, r: 0.4, look: 'drone', col: '#ffd54a', ranged: true },
-  crane: { name: 'Кран-мех «Журавль-0»', hp: 3200, dmg: 24, spd: 1.6, range: 2.0, aggro: 9, aint: 1.6, exp: 1300, r: 0.85, look: 'mech', col: '#ffd54a', elite: true },
-  eel: { name: 'Угорь времени', hp: 100, dmg: 8, spd: 2.8, range: 1.0, aggro: 5, aint: 1.0, exp: 48, r: 0.36, look: 'bug', col: '#3d8bff' },
-  syhei: { name: 'Управляющий Сы Хэйхэ', hp: 6800, dmg: 26, spd: 2.1, range: 2.2, aggro: 12, aint: 1.5, exp: 3400, r: 1.1, look: 'mafia', col: '#ff6a3a', boss: true },
+  thug: { name: 'Боевик Хэйхэ', hp: 115, dmg: 8, spd: 2.4, range: 1.2, aggro: 5, aint: 1.2, exp: 20, r: 0.4, look: 'android', col: '#ff6a3a' },
+  smug: { name: 'Контрабандист', hp: 90, dmg: 8, spd: 2.0, range: 5, aggro: 7, aint: 1.9, exp: 21, r: 0.38, look: 'android', col: '#7fd8ff', ranged: true },
+  loader: { name: 'Дрон-грузчик', hp: 100, dmg: 8, spd: 1.9, range: 4.5, aggro: 7, aint: 2.0, exp: 21, r: 0.4, look: 'drone', col: '#ffd54a', ranged: true },
+  crane: { name: 'Кран-мех «Журавль-0»', hp: 3200, dmg: 24, spd: 1.6, range: 2.0, aggro: 9, aint: 1.6, exp: 161, r: 0.85, look: 'mech', col: '#ffd54a', elite: true },
+  eel: { name: 'Угорь времени', hp: 100, dmg: 8, spd: 2.8, range: 1.0, aggro: 5, aint: 1.0, exp: 22, r: 0.36, look: 'bug', col: '#3d8bff' },
+  syhei: { name: 'Управляющий Сы Хэйхэ', hp: 6800, dmg: 26, spd: 2.1, range: 2.2, aggro: 12, aint: 1.5, exp: 402, r: 1.1, look: 'mafia', col: '#ff6a3a', boss: true },
 });
 NAMED_MOBS.syhei = 1;
 
@@ -176,12 +176,12 @@ Object.assign(ZONE_CENTER, { plaza: BZ(38, 86), mall: BZ(40, 40), servers: BZ(11
 Object.assign(CHECKPOINTS, { bgate: BZ(14, 90), plaza: BZ(14, 90), mall: BZ(14, 90), bwalk: BZ(14, 90), bstation: BZ(80, 66), servers: BZ(80, 66), garage: BZ(80, 66), rift4: BZ(80, 66), bhq: BZ(80, 66) });
 
 Object.assign(MOBS, {
-  guard: { name: 'Охранник MorningStar', hp: 125, dmg: 9, spd: 2.3, range: 1.3, aggro: 5, aint: 1.2, exp: 56, r: 0.4, look: 'android', col: '#ffd54a' },
-  courier: { name: 'Дрон-курьер', hp: 105, dmg: 9, spd: 2.6, range: 4.5, aggro: 7, aint: 1.8, exp: 58, r: 0.38, look: 'drone', col: '#ff3ea5', ranged: true },
-  cmage: { name: 'Маг корпорации', hp: 100, dmg: 10, spd: 1.9, range: 6, aggro: 8, aint: 2.2, exp: 64, r: 0.38, look: 'android', col: '#b07cff', ranged: true, puddle: true },
-  audit: { name: 'Охранный мех «Аудит»', hp: 3800, dmg: 27, spd: 1.7, range: 2.0, aggro: 9, aint: 1.6, exp: 1700, r: 0.9, look: 'mech', col: '#ff3ea5', elite: true, shielded: true },
-  moth: { name: 'Стеклянный мотылёк', hp: 110, dmg: 9, spd: 2.9, range: 1.0, aggro: 5, aint: 1.0, exp: 62, r: 0.36, look: 'bug', col: '#9ff7f9' },
-  wen: { name: 'Вице-президент Вэнь', hp: 8200, dmg: 29, spd: 2.1, range: 2.2, aggro: 12, aint: 1.5, exp: 4600, r: 1.1, look: 'mafia', col: '#ffd54a', boss: true },
+  guard: { name: 'Охранник MorningStar', hp: 125, dmg: 9, spd: 2.3, range: 1.3, aggro: 5, aint: 1.2, exp: 22, r: 0.4, look: 'android', col: '#ffd54a' },
+  courier: { name: 'Дрон-курьер', hp: 105, dmg: 9, spd: 2.6, range: 4.5, aggro: 7, aint: 1.8, exp: 23, r: 0.38, look: 'drone', col: '#ff3ea5', ranged: true },
+  cmage: { name: 'Маг корпорации', hp: 100, dmg: 10, spd: 1.9, range: 6, aggro: 8, aint: 2.2, exp: 24, r: 0.38, look: 'android', col: '#b07cff', ranged: true, puddle: true },
+  audit: { name: 'Охранный мех «Аудит»', hp: 2300, dmg: 24, spd: 1.7, range: 2.0, aggro: 9, aint: 1.6, exp: 177, r: 0.9, look: 'mech', col: '#ff3ea5', elite: true, shielded: true },
+  moth: { name: 'Стеклянный мотылёк', hp: 110, dmg: 9, spd: 2.9, range: 1.0, aggro: 5, aint: 1.0, exp: 24, r: 0.36, look: 'bug', col: '#9ff7f9' },
+  wen: { name: 'Вице-президент Вэнь', hp: 8200, dmg: 29, spd: 2.1, range: 2.2, aggro: 12, aint: 1.5, exp: 441, r: 1.1, look: 'mafia', col: '#ffd54a', boss: true },
 });
 NAMED_MOBS.wen = 1;
 
@@ -269,12 +269,12 @@ Object.assign(ZONE_CENTER, { nmarket: LF(40, 30), teah: LF(36, 74), temple: LF(1
 Object.assign(CHECKPOINTS, { lgate: LF(14, 30), nmarket: LF(14, 30), teah: LF(14, 30), lroad: LF(14, 30), lstation: LF(72, 52), temple: LF(72, 52), mahjong: LF(72, 52), rift5: LF(72, 52), pagoda: LF(72, 52) });
 
 Object.assign(MOBS, {
-  triad: { name: 'Боец Триады', hp: 135, dmg: 10, spd: 2.5, range: 1.2, aggro: 5, aint: 1.1, exp: 72, r: 0.4, look: 'android', col: '#ff3c5a' },
-  knife: { name: 'Метатель ножей', hp: 105, dmg: 10, spd: 2.1, range: 5, aggro: 7, aint: 1.8, exp: 74, r: 0.38, look: 'android', col: '#ffb547', ranged: true },
-  shishi: { name: 'Механический лев «Шиши»', hp: 4400, dmg: 30, spd: 2.4, range: 1.8, aggro: 9, aint: 1.4, exp: 2200, r: 0.9, look: 'hound', col: '#ffd36a', elite: true },
-  wisp: { name: 'Блуждающий огонёк', hp: 95, dmg: 10, spd: 2.2, range: 4.5, aggro: 7, aint: 1.9, exp: 76, r: 0.36, look: 'drone', col: '#9ff7f9', ranged: true },
-  centi: { name: 'Тень-многоножка', hp: 120, dmg: 10, spd: 3.0, range: 1.0, aggro: 5, aint: 1.0, exp: 78, r: 0.38, look: 'bug', col: '#b07cff' },
-  lunhun: { name: 'Красный Дракон Лун Хун', hp: 9800, dmg: 32, spd: 2.2, range: 2.3, aggro: 12, aint: 1.4, exp: 6200, r: 1.15, look: 'mafia', col: '#ff3c5a', boss: true },
+  triad: { name: 'Боец Триады', hp: 135, dmg: 10, spd: 2.5, range: 1.2, aggro: 5, aint: 1.1, exp: 24, r: 0.4, look: 'android', col: '#ff3c5a' },
+  knife: { name: 'Метатель ножей', hp: 105, dmg: 10, spd: 2.1, range: 5, aggro: 7, aint: 1.8, exp: 25, r: 0.38, look: 'android', col: '#ffb547', ranged: true },
+  shishi: { name: 'Механический лев «Шиши»', hp: 3600, dmg: 27, spd: 2.4, range: 1.8, aggro: 9, aint: 1.4, exp: 194, r: 0.9, look: 'hound', col: '#ffd36a', elite: true },
+  wisp: { name: 'Блуждающий огонёк', hp: 95, dmg: 10, spd: 2.2, range: 4.5, aggro: 7, aint: 1.9, exp: 25, r: 0.36, look: 'drone', col: '#9ff7f9', ranged: true },
+  centi: { name: 'Тень-многоножка', hp: 120, dmg: 10, spd: 3.0, range: 1.0, aggro: 5, aint: 1.0, exp: 26, r: 0.38, look: 'bug', col: '#b07cff' },
+  lunhun: { name: 'Красный Дракон Лун Хун', hp: 9800, dmg: 32, spd: 2.2, range: 2.3, aggro: 12, aint: 1.4, exp: 485, r: 1.15, look: 'mafia', col: '#ff3c5a', boss: true },
 });
 NAMED_MOBS.lunhun = 1;
 
@@ -362,12 +362,12 @@ Object.assign(ZONE_CENTER, { statues: PK(36, 96), lake: PK(40, 48), greenh: PK(1
 Object.assign(CHECKPOINTS, { pgate: PK(14, 100), statues: PK(14, 100), lake: PK(14, 100), proad: PK(14, 100), pstation: PK(76, 74), rides: PK(76, 74), greenh: PK(76, 74), rift6: PK(76, 74), pump: PK(76, 74) });
 
 Object.assign(MOBS, {
-  warden: { name: 'Ржавый смотритель', hp: 150, dmg: 11, spd: 2.2, range: 1.3, aggro: 5, aint: 1.3, exp: 90, r: 0.42, look: 'android', col: '#9be15d' },
-  wildyk: { name: 'Одичавший ёкай', hp: 140, dmg: 11, spd: 3.0, range: 1.1, aggro: 6, aint: 1.0, exp: 92, r: 0.45, look: 'hound', col: '#ff7ac0' },
-  spore: { name: 'Споровый дрон', hp: 120, dmg: 11, spd: 1.9, range: 5, aggro: 7, aint: 2.0, exp: 94, r: 0.38, look: 'drone', col: '#9be15d', ranged: true, puddle: true },
-  gardener: { name: 'Садовник-07', hp: 5200, dmg: 33, spd: 1.7, range: 2.2, aggro: 9, aint: 1.6, exp: 2800, r: 0.95, look: 'mech', col: '#3ddc84', elite: true, shielded: true },
-  tbug: { name: 'Хроно-жук', hp: 135, dmg: 11, spd: 3.0, range: 1.0, aggro: 5, aint: 1.0, exp: 96, r: 0.38, look: 'bug', col: '#ffd36a' },
-  sairen: { name: 'Доктор Сайрен Ко', hp: 11500, dmg: 35, spd: 2.1, range: 2.4, aggro: 12, aint: 1.4, exp: 8000, r: 1.1, look: 'mafia', col: '#2de2e6', boss: true },
+  warden: { name: 'Ржавый смотритель', hp: 150, dmg: 11, spd: 2.2, range: 1.3, aggro: 5, aint: 1.3, exp: 27, r: 0.42, look: 'android', col: '#9be15d' },
+  wildyk: { name: 'Одичавший ёкай', hp: 140, dmg: 11, spd: 3.0, range: 1.1, aggro: 6, aint: 1.0, exp: 27, r: 0.45, look: 'hound', col: '#ff7ac0' },
+  spore: { name: 'Споровый дрон', hp: 120, dmg: 11, spd: 1.9, range: 5, aggro: 7, aint: 2.0, exp: 28, r: 0.38, look: 'drone', col: '#9be15d', ranged: true, puddle: true },
+  gardener: { name: 'Садовник-07', hp: 2400, dmg: 25, spd: 1.7, range: 2.2, aggro: 9, aint: 1.6, exp: 214, r: 0.95, look: 'mech', col: '#3ddc84', elite: true, shielded: true },
+  tbug: { name: 'Хроно-жук', hp: 135, dmg: 11, spd: 3.0, range: 1.0, aggro: 5, aint: 1.0, exp: 28, r: 0.38, look: 'bug', col: '#ffd36a' },
+  sairen: { name: 'Доктор Сайрен Ко', hp: 7000, dmg: 27, spd: 2.1, range: 2.4, aggro: 12, aint: 1.4, exp: 535, r: 1.1, look: 'mafia', col: '#2de2e6', boss: true },
 });
 NAMED_MOBS.sairen = 1;
 
@@ -420,8 +420,8 @@ for (let i = QP0; i < Q.length; i++) qs.push({ c: 0, stage: 0, started: false })
 bossCalls('sairen', 62, [[0.7, 'wildyk', 'ЁКАИ, ЗАЩИТИТЬ КОЛОДЕЦ!'], [0.5, 'spore', 'ДРОНЫ, РАСПЫЛЕНИЕ!'], [0.3, 'cmage', 'ОТДЕЛ МАГИИ!']], '#2de2e6');
 // Колодец лечит Ко, пока рядом есть подмога
 { const _u = update; let tk = 0; update = function (dt) { _u.apply(this, arguments); tk += dt; if (tk < 1) return; tk = 0;
-  try { const b = S.mobs.find(m => m.type === 'sairen' && !m.dead); if (!b) return; const help = S.mobs.some(m => !m.dead && m !== b && (b.calls || []).length && dist(m.x, m.y, b.x, b.y) < 9);
-    if (help && b.hp < b.maxHp) { const h = Math.round(b.maxHp * 0.01); b.hp = Math.min(b.maxHp, b.hp + h); floatText(b.x, b.y - 1.2, '+' + h, '#2de2e6'); } } catch (e) {} }; }
+  try { const b = S.mobs.find(m => m.type === 'sairen' && !m.dead); if (!b) return; const help = S.mobs.some(m => !m.dead && m !== b && m.bossLink === b && dist(m.x, m.y, b.x, b.y) < 9);
+    if (help && b.hp < b.maxHp) { const h = Math.round(b.maxHp * 0.006); b.hp = Math.min(b.maxHp, b.hp + h); floatText(b.x, b.y - 1.2, '+' + h, '#2de2e6'); } } catch (e) {} }; }
 
 distRegister('park', { n: 'Мёртвый парк', sub: 'Росток · район 6 · ур. 56–66',
   land: () => POS.pLand, back: () => POS.pBack, backTo: () => POS.lExitLand, backLbl: 'Квартал Фонарей',
@@ -459,12 +459,12 @@ Object.assign(ZONE_CENTER, { platform: MT(40, 20), tunnels: MT(44, 64), depot: M
 Object.assign(CHECKPOINTS, { mgate: MT(14, 14), platform: MT(14, 14), tunnels: MT(14, 14), mroad: MT(14, 14), mstation: MT(78, 44), depot: MT(78, 44), fpit: MT(78, 44), rift7: MT(78, 44), portal: MT(78, 44) });
 
 Object.assign(MOBS, {
-  cyworker: { name: 'Рабочий-киборг', hp: 165, dmg: 12, spd: 2.2, range: 1.3, aggro: 5, aint: 1.3, exp: 112, r: 0.42, look: 'android', col: '#7fd8ff' },
-  tdrone: { name: 'Тоннельный дрон', hp: 135, dmg: 12, spd: 2.4, range: 5, aggro: 7, aint: 1.8, exp: 114, r: 0.38, look: 'drone', col: '#ff9a3a', ranged: true },
-  imag: { name: 'Маг с имплантами', hp: 130, dmg: 13, spd: 2.0, range: 6, aggro: 8, aint: 2.1, exp: 118, r: 0.4, look: 'android', col: '#ff3ea5', ranged: true, puddle: true },
-  krot: { name: 'Проходческий щит «Крот»', hp: 6200, dmg: 36, spd: 1.5, range: 2.4, aggro: 9, aint: 1.7, exp: 3500, r: 1.0, look: 'mech', col: '#ff9a3a', elite: true, shielded: true },
-  techo: { name: 'Эхо из тоннеля', hp: 150, dmg: 12, spd: 3.1, range: 1.0, aggro: 5, aint: 1.0, exp: 120, r: 0.38, look: 'bug', col: '#9ff7f9' },
-  gulei: { name: 'Прораб «Фундамента» Гу Лэй', hp: 13500, dmg: 38, spd: 2.2, range: 2.4, aggro: 12, aint: 1.4, exp: 10000, r: 1.15, look: 'mafia', col: '#b07cff', boss: true },
+  cyworker: { name: 'Рабочий-киборг', hp: 165, dmg: 12, spd: 2.2, range: 1.3, aggro: 5, aint: 1.3, exp: 30, r: 0.42, look: 'android', col: '#7fd8ff' },
+  tdrone: { name: 'Тоннельный дрон', hp: 135, dmg: 12, spd: 2.4, range: 5, aggro: 7, aint: 1.8, exp: 30, r: 0.38, look: 'drone', col: '#ff9a3a', ranged: true },
+  imag: { name: 'Маг с имплантами', hp: 130, dmg: 13, spd: 2.0, range: 6, aggro: 8, aint: 2.1, exp: 31, r: 0.4, look: 'android', col: '#ff3ea5', ranged: true, puddle: true },
+  krot: { name: 'Проходческий щит «Крот»', hp: 2600, dmg: 27, spd: 1.5, range: 2.4, aggro: 9, aint: 1.7, exp: 237, r: 1.0, look: 'mech', col: '#ff9a3a', elite: true, shielded: true },
+  techo: { name: 'Эхо из тоннеля', hp: 150, dmg: 12, spd: 3.1, range: 1.0, aggro: 5, aint: 1.0, exp: 31, r: 0.38, look: 'bug', col: '#9ff7f9' },
+  gulei: { name: 'Прораб «Фундамента» Гу Лэй', hp: 7400, dmg: 29, spd: 2.2, range: 2.4, aggro: 12, aint: 1.4, exp: 593, r: 1.15, look: 'mafia', col: '#b07cff', boss: true },
 });
 NAMED_MOBS.gulei = 1;
 
@@ -561,13 +561,13 @@ Object.assign(ZONE_CENTER, { atrium: TW(40, 92), skybr: TW(44, 44), sparkfl: TW(
 Object.assign(CHECKPOINTS, { tgate: TW(14, 104), atrium: TW(14, 104), skybr: TW(14, 104), tgal: TW(14, 104), tstation: TW(78, 68), sparkfl: TW(78, 68), dhangar: TW(78, 68), rift8: TW(78, 68), crown: TW(78, 68) });
 
 Object.assign(MOBS, {
-  storm: { name: 'Штурмовик MorningStar', hp: 180, dmg: 14, spd: 2.4, range: 1.3, aggro: 5, aint: 1.2, exp: 140, r: 0.42, look: 'android', col: '#ff3c5a' },
-  sniper: { name: 'Снайпер-киборг', hp: 145, dmg: 15, spd: 2.0, range: 7, aggro: 9, aint: 2.4, exp: 144, r: 0.4, look: 'android', col: '#ffd54a', ranged: true },
-  sdrone: { name: 'Боевой дрон «Звезда»', hp: 150, dmg: 14, spd: 2.5, range: 5, aggro: 7, aint: 1.9, exp: 146, r: 0.4, look: 'drone', col: '#ff3ea5', ranged: true, puddle: true },
-  titan: { name: 'Охранный титан «Рассвет»', hp: 7400, dmg: 40, spd: 1.6, range: 2.4, aggro: 9, aint: 1.6, exp: 4400, r: 1.05, look: 'mech', col: '#ffd54a', elite: true, shielded: true },
-  tshard: { name: 'Осколок завтрашнего дня', hp: 165, dmg: 14, spd: 3.1, range: 1.0, aggro: 5, aint: 1.0, exp: 150, r: 0.38, look: 'bug', col: '#fff1cf' },
-  pylon: { name: 'Пилон-щит', hp: 900, dmg: 12, spd: 0, range: 7, aggro: 8, aint: 3.2, exp: 300, r: 0.5, look: 'turret', col: '#ffd54a', beam: true },
-  semin: { name: 'Директор Шпилей Сэ Мин', hp: 15500, dmg: 42, spd: 2.2, range: 2.4, aggro: 12, aint: 1.4, exp: 12500, r: 1.15, look: 'mafia', col: '#ffd54a', boss: true },
+  storm: { name: 'Штурмовик MorningStar', hp: 180, dmg: 14, spd: 2.4, range: 1.3, aggro: 5, aint: 1.2, exp: 33, r: 0.42, look: 'android', col: '#ff3c5a' },
+  sniper: { name: 'Снайпер-киборг', hp: 145, dmg: 15, spd: 2.0, range: 7, aggro: 9, aint: 2.4, exp: 33, r: 0.4, look: 'android', col: '#ffd54a', ranged: true },
+  sdrone: { name: 'Боевой дрон «Звезда»', hp: 150, dmg: 14, spd: 2.5, range: 5, aggro: 7, aint: 1.9, exp: 34, r: 0.4, look: 'drone', col: '#ff3ea5', ranged: true, puddle: true },
+  titan: { name: 'Охранный титан «Рассвет»', hp: 3100, dmg: 29, spd: 1.6, range: 2.4, aggro: 9, aint: 1.6, exp: 263, r: 1.05, look: 'mech', col: '#ffd54a', elite: true, shielded: true },
+  tshard: { name: 'Осколок завтрашнего дня', hp: 165, dmg: 14, spd: 3.1, range: 1.0, aggro: 5, aint: 1.0, exp: 34, r: 0.38, look: 'bug', col: '#fff1cf' },
+  pylon: { name: 'Пилон-щит', hp: 900, dmg: 12, spd: 0, range: 7, aggro: 8, aint: 3.2, exp: 60, r: 0.5, look: 'turret', col: '#ffd54a', beam: true },
+  semin: { name: 'Директор Шпилей Сэ Мин', hp: 8400, dmg: 31, spd: 2.2, range: 2.4, aggro: 12, aint: 1.4, exp: 659, r: 1.15, look: 'mafia', col: '#ffd54a', boss: true },
 });
 NAMED_MOBS.semin = 1;
 
@@ -686,13 +686,13 @@ Object.assign(ZONE_CENTER, { crings: CR(40, 60), reactor: CR(74, 28), carchive: 
 Object.assign(CHECKPOINTS, { cgate: CR(14, 60), crings: CR(14, 60), croad: CR(14, 60), reactor: CR(74, 92), cstation: CR(74, 92), carchive: CR(74, 92), rift9: CR(74, 92), cheart: CR(74, 92) });
 
 Object.assign(MOBS, {
-  legion: { name: 'Легионер из будущего', hp: 200, dmg: 16, spd: 2.4, range: 1.3, aggro: 5, aint: 1.2, exp: 175, r: 0.43, look: 'android', col: '#ff2340' },
-  chound: { name: 'Хроно-гончая', hp: 185, dmg: 16, spd: 3.2, range: 1.1, aggro: 6, aint: 1.0, exp: 178, r: 0.45, look: 'hound', col: '#b07cff' },
-  cwatch: { name: 'Страж Ядра', hp: 175, dmg: 17, spd: 2.2, range: 6, aggro: 8, aint: 2.1, exp: 182, r: 0.4, look: 'drone', col: '#2de2e6', ranged: true, puddle: true },
-  vorb: { name: 'Командир BlackRose Ворон', hp: 9200, dmg: 46, spd: 2.5, range: 2.2, aggro: 10, aint: 1.3, exp: 6000, r: 1.0, look: 'mafia', col: '#ff3c5a', elite: true },
-  pshard: { name: 'Осколок портала', hp: 195, dmg: 16, spd: 3.2, range: 1.0, aggro: 5, aint: 1.0, exp: 186, r: 0.38, look: 'bug', col: '#ff7ac0' },
-  anchor: { name: 'Якорь времени', hp: 1300, dmg: 14, spd: 0, range: 7, aggro: 8, aint: 3.0, exp: 400, r: 0.5, look: 'turret', col: '#ff2340', beam: true },
-  aurora: { name: 'Аврора — Утренняя Звезда', hp: 21000, dmg: 48, spd: 2.3, range: 2.5, aggro: 14, aint: 1.3, exp: 20000, r: 1.25, look: 'mafia', col: '#ff2340', boss: true },
+  legion: { name: 'Легионер из будущего', hp: 200, dmg: 16, spd: 2.4, range: 1.3, aggro: 5, aint: 1.2, exp: 37, r: 0.43, look: 'android', col: '#ff2340' },
+  chound: { name: 'Хроно-гончая', hp: 185, dmg: 16, spd: 3.2, range: 1.1, aggro: 6, aint: 1.0, exp: 37, r: 0.45, look: 'hound', col: '#b07cff' },
+  cwatch: { name: 'Страж Ядра', hp: 175, dmg: 17, spd: 2.2, range: 6, aggro: 8, aint: 2.1, exp: 38, r: 0.4, look: 'drone', col: '#2de2e6', ranged: true, puddle: true },
+  vorb: { name: 'Командир BlackRose Ворон', hp: 5600, dmg: 34, spd: 2.5, range: 2.2, aggro: 10, aint: 1.3, exp: 293, r: 1.0, look: 'mafia', col: '#ff3c5a', elite: true },
+  pshard: { name: 'Осколок портала', hp: 195, dmg: 16, spd: 3.2, range: 1.0, aggro: 5, aint: 1.0, exp: 38, r: 0.38, look: 'bug', col: '#ff7ac0' },
+  anchor: { name: 'Якорь времени', hp: 1300, dmg: 14, spd: 0, range: 7, aggro: 8, aint: 3.0, exp: 70, r: 0.5, look: 'turret', col: '#ff2340', beam: true },
+  aurora: { name: 'Аврора — Утренняя Звезда', hp: 12500, dmg: 37, spd: 2.3, range: 2.5, aggro: 14, aint: 1.3, exp: 733, r: 1.25, look: 'mafia', col: '#ff2340', boss: true },
 });
 NAMED_MOBS.vorb = 1; NAMED_MOBS.aurora = 1;
 
@@ -793,6 +793,15 @@ distRegister('core', { n: 'Хроно-ядро', sub: 'Росток · райо�
     { n: 'Эхо города', r: 'дух Ядра', p: CR(140, 64), c: '#fff1cf', look: 'old', from: () => !!P.storyDone,
       l: () => ['Я — всё время, которое у города украли. Теперь оно вернулось.', 'Спасибо, хроноохотник. Город запомнит. Медленно — но навсегда.', 'Иди. Впереди ещё много «сейчас».'] },
   ] });
+
+// задания-действия (постоять у точки): пока задание текущее, спавнеры вокруг точки молчат, а мобы у самой точки уходят
+const quietQ = () => { const q = curQ(); return q && q.type === 'interact' && q.pos && q.pos[1] >= DIST_Y0 ? q : null; };
+{ const _as = addSpawner; addSpawner = function (sp) { const on = sp.on;
+  if (sp.area) sp.on = () => { const q = quietQ(); if (q && q.pos[0] > sp.area[0] - 8 && q.pos[0] < sp.area[2] + 8 && q.pos[1] > sp.area[1] - 8 && q.pos[1] < sp.area[3] + 8) return false; return on ? on() : true; };
+  return _as.call(this, sp); }; }
+{ const _u = update; let tk = 0; update = function (dt) { _u.apply(this, arguments); tk += dt; if (tk < 0.5) return; tk = 0;
+  try { const q = quietQ(); if (!q || dist(P.x, P.y, q.pos[0], q.pos[1]) > 14) return;
+    for (const m of S.mobs) if (!m.dead && !m.d.boss && !m.d.elite && !m.bossLink && dist(m.x, m.y, q.pos[0], q.pos[1]) < 9) { m.dead = true; m.hp = 0; m.noLoot = true; S.fx.push({ type: 'spawn', x: m.x, y: m.y, life: 0.5, t: 0 }); } } catch (e) {} }; }
 
 // щиты босса (пилоны, якоря) исчезают вместе с ним
 { const _u = update; let tk = 0; update = function (dt) { _u.apply(this, arguments); tk += dt; if (tk < 0.5) return; tk = 0;
