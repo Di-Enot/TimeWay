@@ -1,0 +1,62 @@
+#!/usr/bin/env python3
+"""Сборка игры с новыми районами.
+
+  python3 dev/build.py beta   -> beta.html  (отдельное хранилище, плашка БЕТА)
+  python3 dev/build.py main   -> index.html (перенос в основную игру; index.html должен быть исходным, без районов)
+
+Источник — index.html. Новое: dev/districts.js (движок районов + районы), правки ниже.
+"""
+import sys, pathlib
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+mode = sys.argv[1] if len(sys.argv) > 1 else 'beta'
+src = (ROOT / 'index.html').read_text(encoding='utf-8')
+if 'РАЙОНЫ 3–9: ОБЩИЙ ДВИЖОК' in src:
+    sys.exit('index.html уже содержит районы — сборка из него не нужна')
+s = src
+
+def rep(a, b, n=1):
+    global s
+    c = s.count(a)
+    if c != n:
+        sys.exit(f'Правка не применилась ({c} совпадений вместо {n}): {a[:80]!r}')
+    s = s.replace(a, b)
+
+# 1) карта вдвое длиннее: место под районы 3–9 (y 750..1619)
+rep('const MW = 172, MH = 745, OY = 52, OY2 = 184;', 'const MW = 172, MH = 1620, OY = 52, OY2 = 184;')
+
+# 2) поиск пути: буферы переиспользуются (карта большая, не выделяем 2,5 МБ на каждый путь)
+rep('  const N = MW * MH, g = new Float32Array(N).fill(1e9), from = new Int32Array(N).fill(-1), closed = new Uint8Array(N);',
+    '  const N = MW * MH; if (!FP_BUF || FP_BUF.N !== N) FP_BUF = { N, g: new Float32Array(N).fill(1e9), from: new Int32Array(N).fill(-1), closed: new Uint8Array(N), t: [] };\n'
+    '  const g = FP_BUF.g, from = FP_BUF.from, closed = FP_BUF.closed, tch = FP_BUF.t; for (let k = 0; k < tch.length; k++) { const i = tch[k]; g[i] = 1e9; from[i] = -1; closed[i] = 0; } tch.length = 0;')
+rep('function findPath(sx, sy, tx, ty) {', 'let FP_BUF = null;\nfunction findPath(sx, sy, tx, ty) {')
+rep('g[si] = 0; push(H(s[0], s[1]), si);', 'g[si] = 0; tch.push(si); push(H(s[0], s[1]), si);')
+rep('if (ng < g[ni]) { g[ni] = ng; from[ni] = ci; push(ng + H(nx, ny), ni); }', 'if (ng < g[ni]) { g[ni] = ng; from[ni] = ci; tch.push(ni); push(ng + H(nx, ny), ni); }')
+
+# 3) карта района: новые районы
+rep("const RUST = typeof districtOf === 'function' && districtOf(P.y) === 'rust'; WM.oy = RUST ? OY2 : OY; const yEnd = RUST ? 304 : OY2 - 4;\n"
+    "  $('wmTitle').textContent = RUST ? 'Ржавый ряд' : 'Ю-7'; $('wmSub').textContent = (RUST ? 'Росток · район 2 · ур. 12–22' : 'Росток · район 1 · ур. 1–11') + ' · тап по карте — идти';",
+    "const MI = typeof distMapInfo === 'function' ? distMapInfo() : null, RUST = !MI && typeof districtOf === 'function' && districtOf(P.y) === 'rust'; WM.oy = MI ? MI.oy : RUST ? OY2 : OY; const yEnd = MI ? MI.yEnd : RUST ? 304 : OY2 - 4;\n"
+    "  $('wmTitle').textContent = MI ? MI.title : RUST ? 'Ржавый ряд' : 'Ю-7'; $('wmSub').textContent = (MI ? MI.sub : RUST ? 'Росток · район 2 · ур. 12–22' : 'Росток · район 1 · ур. 1–11') + ' · тап по карте — идти';")
+
+# 4) тайники и в новых районах
+rep("  const REG = [{ id: 'yu7', n: 'Ю-7', y0: OY, y1: OY2 }, { id: 'rust', n: 'Ржавый ряд', y0: OY2, y1: 304 }];",
+    "  const REG = [{ id: 'yu7', n: 'Ю-7', y0: OY, y1: OY2 }, { id: 'rust', n: 'Ржавый ряд', y0: OY2, y1: 304 }].concat(window.NEW_DISTRICTS_REG || []);")
+
+# 5) код районов — сразу после жителей и Миры
+dist = (ROOT / 'dev' / 'districts.js').read_text(encoding='utf-8')
+anchor = 'const NPCS = ['
+i = s.index(anchor); j = s.index('</script>', i) + len('</script>')
+s = s[:j] + '\n<script>\n' + dist + '\n</script>' + s[j:]
+
+if mode == 'beta':
+    shim = (ROOT / 'dev' / 'beta_shim.js').read_text(encoding='utf-8')
+    rep('<meta charset="utf-8">', '<meta charset="utf-8">\n<script>\n' + shim + '</script>')
+    rep('<title>TimeWay</title>', '<title>TimeWay · бета</title>')
+    out = ROOT / 'beta.html'
+elif mode == 'main':
+    out = ROOT / 'index.html'
+else:
+    sys.exit('режим: beta или main')
+out.write_text(s, encoding='utf-8')
+print('собрано:', out.name, len(s), 'байт')
