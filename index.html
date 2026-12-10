@@ -1591,6 +1591,12 @@ function recalc() {
   const ratio = P.maxHp && isFinite(P.hp / P.maxHp) ? P.hp / P.maxHp : 1; P.atk = atk; P.maxHp = Math.round(hp); P.def = def; P.hp = Math.min(P.maxHp, Math.round(P.maxHp * ratio));
   P.bm = Math.round(atk * 14 + hp * 1.6 + def * 11 + fin(P.unlocked) * 120 + (P.yokai ? 400 : 0) + (P.siki ? 250 : 0) + (P.crit + P.eva) * 40 + P.critDmg * 15);
 }
+// 10.12 (решение Димы): мобы на карте города опыта не дают — опыт идёт с заданий и из Хронопетли.
+// Налёт — немного (×0,3), Свалка — совсем чуть-чуть (×0,1), остальные режимы — как были.
+function mobExpK(m) { try { if (m.ir) { const k = typeof IR !== 'undefined' && IR ? IR.kind : ''; return k === 'nalet' ? 0.3 : k === 'svalka' ? 0.1 : 1; }
+  if (m.dboss || m.obu || m.epu || m.ep || m.fw || m.fx) return 1; const z = ZONES[zoneAt(m.x, m.y)], zid = z ? z.id : '';
+  if (zid.startsWith('ia_') || zid === 'sklad' || zid === 'skarena' || zid === 'torii') return 1;
+  return (m.y >= OY && m.y < 304) || m.y >= 750 ? 0 : 1; } catch (e) { return 1; } }
 function addExp(n) {
   if (P.lvl >= LVL_CAP) { P.exp = 0; return; }
   P.exp += n;
@@ -1758,7 +1764,7 @@ function killMob(m) {
   addCoins(2 + Math.round(m.lvl * 0.6) + (m.d.elite || m.d.boss ? 40 : 0));
   if (typeof kataDrop === 'function') kataDrop(m);
   m.dead = true; S.fx.push({ type: 'burst', x: m.x, y: m.y, col: m.d.col, life: 0.5, t: 0 });
-  addExp(Math.round(m.d.exp * 0.85 * (1 + 0.15 * (m.lvl - 1))));
+  { const k = mobExpK(m); if (k > 0) addExp(Math.round(m.d.exp * 0.85 * (1 + 0.15 * (m.lvl - 1)) * k)); }
   if (P.target === m) P.target = null;
   if (P.siki && Math.random() < 0.35) { P.cells++; floatText(m.x, m.y + 0.3, '+⚡', '#ffe14a'); }
   const q = curQ(); if (q && q.type === 'kill' && q.mob === m.type) { qs[qi].c++; if (qs[qi].c >= q.n) completeQuest(); renderQuest(); }
@@ -2522,7 +2528,7 @@ function dungeonLoot(m) {
   DG.limit--;
   const n = 1 + (Math.random() < 0.3 + m.tier * 0.04 ? 1 : 0); const got = [];
   for (let i = 0; i < n; i++) { const slot = DROP_SLOTS[Math.floor(Math.random() * DROP_SLOTS.length)], g = slot === 'weapon' ? makeGear(slot, 4, rollRarity(m.tier), Math.random() < 0.6 ? P.cls : Object.keys(CLS)[Math.floor(Math.random() * 5)], Math.floor(Math.random() * 2)) : makeGear(slot, 4, rollRarity(m.tier), Math.random() < 0.5 ? 'm' : 'f'); addGear(g); got.push(`<span style="color:${RAR[g.rar].c}">${g.name} (${RAR[g.rar].n})</span>`); }
-  const ex = Math.round(40 + m.lvl * 6); addExp(ex); P.cells += 3; if (P.ride) P.batt += 3; addCoins(150 + m.lvl * 5);
+  const ex = Math.round(10 + m.lvl * 1.5); addExp(ex); P.cells += 3; // боссы подземелий — минимум опыта if (P.ride) P.batt += 3; addCoins(150 + m.lvl * 5);
   S.fx.push({ type: 'ring', x: m.x, y: m.y, r: 0, max: 3, col: '#ffb547', life: 0.8, t: 0 });
   log(m.name + ' повержен. Трофеи в Снаряжении');
   // без окна: добыча всплывает над боссом и пишется в чат и «Журнал трофеев»
@@ -4424,7 +4430,7 @@ dungeonLoot = function (m) {
   if (off && !peace && P.aura && P.aura.echo) { for (let r = 0; r < mult; r++) { const k = 2 + (m.fl || 0) * 2 + Math.floor(Math.random() * 4) + (buff ? 6 : 0); P.shards = (P.shards || 0) + k; got.push(`<span style="color:#b07cff">Осколки Ки ×${k}</span>`);
     if (Math.random() < 0.15 + (m.fl || 0) * 0.03 + (buff ? 0.4 : 0)) { const gold = Math.random() < 0.2 + (buff ? 0.3 : 0); giveFace(gold); got.push(`<span style="color:${gold ? '#ffb547' : '#b07cff'}">Грань ауры${gold ? ' (своего Пути)' : ''}</span>`); if (gold) rareCast('Грань ауры своего Пути', DUNS.office.n); } } }
   if (!got.length) got.push('<span style="color:#9aa0b8">хроносталь и кредиты</span>');
-  const ex = Math.round((40 + m.lvl * 6) * (off ? 1.3 : 1)); addExp(ex); P.cells += 3; if (P.ride) P.batt += 3; addCoins(Math.round((150 + m.lvl * 5) * (off ? 1.5 : 1))); P.steel.t1 += off ? 3 : 0;
+  const ex = Math.round((10 + m.lvl * 1.5) * (off ? 1.3 : 1)); addExp(ex); // боссы Склада и Офиса — минимум опыта P.cells += 3; if (P.ride) P.batt += 3; addCoins(Math.round((150 + m.lvl * 5) * (off ? 1.5 : 1))); P.steel.t1 += off ? 3 : 0;
   S.fx.push({ type: 'ring', x: m.x, y: m.y, r: 0, max: 3, col: off ? '#2de2e6' : '#ffb547', life: 0.8, t: 0 });
   log(m.name + ' повержен. Трофеи в Снаряжении');
   got.forEach((g, k) => setTimeout(() => floatText(m.x, m.y - 0.4 - k * 0.35, '+ ' + g.replace(/<[^>]+>/g, ''), '#ffb547', true), k * 250));
