@@ -2,17 +2,17 @@
 """Сборка игры с новыми районами.
 
   python3 dev/build.py beta   -> beta.html  (отдельное хранилище, плашка БЕТА)
-  python3 dev/build.py main   -> index.html (перенос в основную игру; index.html должен быть исходным, без районов)
+  python3 dev/build.py main   -> index.html (основная игра с районами)
 
-Источник — index.html. Новое: dev/districts.js (движок районов + районы), правки ниже.
+Источник — dev/base.html (игра без районов; правки общего кода — туда, затем сборка обоих). Новое: dev/districts.js (движок районов + районы), правки ниже.
 """
 import sys, pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 mode = sys.argv[1] if len(sys.argv) > 1 else 'beta'
-src = (ROOT / 'index.html').read_text(encoding='utf-8')
+src = (ROOT / 'dev' / 'base.html').read_text(encoding='utf-8')
 if 'РАЙОНЫ 3–9: ОБЩИЙ ДВИЖОК' in src:
-    sys.exit('index.html уже содержит районы — сборка из него не нужна')
+    sys.exit('dev/base.html уже содержит районы — это должен быть исходник без них')
 s = src
 
 def rep(a, b, n=1):
