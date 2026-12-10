@@ -43,6 +43,12 @@ rep("const RUST = typeof districtOf === 'function' && districtOf(P.y) === 'rust'
 rep("  const REG = [{ id: 'yu7', n: 'Ю-7', y0: OY, y1: OY2 }, { id: 'rust', n: 'Ржавый ряд', y0: OY2, y1: 304 }];",
     "  const REG = [{ id: 'yu7', n: 'Ю-7', y0: OY, y1: OY2 }, { id: 'rust', n: 'Ржавый ряд', y0: OY2, y1: 304 }].concat(window.NEW_DISTRICTS_REG || []);")
 
+# 6) конец сюжета: текст по последнему готовому району
+rep("l.innerHTML = '<div class=\"qitem\"><span class=\"t\" style=\"color:#3ddc84\">[Сюжет] Глава 2 завершена</span><br><span class=\"d\">Доки — в следующей версии</span></div>';",
+    "l.innerHTML = '<div class=\"qitem\"><span class=\"t\" style=\"color:#3ddc84\">[Сюжет] ' + (window.STORY_END ? STORY_END.done + ' — пройдено' : 'Глава 2 завершена') + '</span><br><span class=\"d\">' + (window.STORY_END ? STORY_END.next + ' — в следующей версии' : 'Доки — в следующей версии') + '</span></div>';")
+rep("'Ю-7 и Ржавый ряд за нами. Пока ищу следующий сигнал — не сиди без дела.'",
+    "(window.STORY_END ? STORY_END.done + ' за нами' : 'Ю-7 и Ржавый ряд за нами') + '. Пока ищу следующий сигнал — не сиди без дела.'")
+
 # 5) код районов — сразу после жителей и Миры
 dist = (ROOT / 'dev' / 'districts.js').read_text(encoding='utf-8')
 anchor = 'const NPCS = ['
