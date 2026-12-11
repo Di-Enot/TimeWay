@@ -5615,7 +5615,7 @@ function svalkaReward(n, party) { { const k = 1 + (n - 1) * 0.15, s = [];
       kaoAdd('q', 8, 'Свалка'); s.push('Репутация «Квартал» +8'); if (typeof suzuParty === 'function') s.push(...suzuParty(party)); return s; }
 }
 function svalkaSweep() { const d = dayCnt(); if (svalkaLeft() <= 0) return toast('Заходы закончились', 2); d.sv = (d.sv || 0) + 1; const s = svalkaReward(1, []); openPanel('⚙ Свалка · зачистка', `<div class="ir-loot">${s.map(x => `<div>${x}</div>`).join('')}</div>`); }
-function loopSweep() { const d = dayCnt(); if (loopLeft() <= 0) return toast('Заходы закончились', 2); d.loop = (d.loop || 0) + 1; const ex = Math.round(45 * 12 * 0.85 * (1 + 0.15 * (P.lvl - 1)) * 3 * (1 + dopV('loopExp') / 100)); addExp(ex); openPanel('⟳ Хронопетля · зачистка', `<div class="ir-loot"><div>Опыт +${ex.toLocaleString('ru-RU')} (как соло-заход без усилителя)</div></div>`); }
+function loopSweep() { const d = dayCnt(); if (loopLeft() <= 0) return toast('Заходы закончились', 2); d.loop = (d.loop || 0) + 1; const ex = Math.round(expNeed(P.lvl) * loopBudget(P.lvl) / 2.8 * (1 + dopV('loopExp') / 100)); /* 11.12.2026: = потолок соло-захода (раньше линейная формула давала ~2 уровня, в 5 раз больше боя) */ addExp(ex); openPanel('⟳ Хронопетля · зачистка', `<div class="ir-loot"><div>Опыт +${ex.toLocaleString('ru-RU')} (как соло-заход без усилителя)</div></div>`); }
 
 // ================= НАЛЁТ =================
 function naletTier() { return P.lvl >= 130 ? 3 : P.lvl >= 80 ? 2 : P.lvl >= 30 ? 1 : 0; }
