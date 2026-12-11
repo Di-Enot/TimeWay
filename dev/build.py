@@ -59,6 +59,11 @@ extra = (ROOT / 'dev' / 'extras.js').read_text(encoding='utf-8')
 k = s.rindex('</body>')
 s = s[:k] + '<script>\n' + extra + '\n</script>\n' + s[k:]
 
+# 8) гибкая админка — в обеих сборках (работает только при P.admin)
+adm = (ROOT / 'dev' / 'admin.js').read_text(encoding='utf-8')
+k = s.rindex('</body>')
+s = s[:k] + '<script>\n' + adm + '\n</script>\n' + s[k:]
+
 if mode == 'beta':
     # Часовая башня и импланты с 110 ур. — пока только в бете
     tw = (ROOT / 'dev' / 'tower.js').read_text(encoding='utf-8')

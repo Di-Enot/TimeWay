@@ -2753,10 +2753,10 @@ let hkStoreSeen = false, hkGridTop = null, hkExpAsk = false, tapT = 0, hkCard = 
 let hkSec = 'bag', hkBag = 'items', hkSel = -1, zkView = null;
 const css = (o) => Object.entries(o).map(([k, v]) => k + ':' + v).join(';');
 function wbar() { const g = P.gear.weapon, c = g ? RAR[g.rar].c : '#4a4f6a';
-  return `<div class="hk-wbar" ${g ? 'data-eqs="weapon"' : ''} style="--wc:${c}"><span class="wg" style="color:${c}">${g ? gG(g) : '刀'}</span><span class="wt"><small>ОРУЖИЕ · ${CLS[P.cls].name.toUpperCase()}</small><b style="color:${c}">${g ? g.name : 'нет оружия'} ${g && typeof enTag === 'function' ? enTag(g, 'inl') : ''}</b>${g ? `<i>Р${g.rank} · ${RAR[g.rar].n}</i>` : ''}</span></div>`; }
+  return `<div class="hk-wbar" data-slt="weapon" ${g ? 'data-eqs="weapon"' : ''} style="--wc:${c}"><span class="wg" style="color:${c}">${g ? gG(g) : '刀'}</span><span class="wt"><small>ОРУЖИЕ · ${CLS[P.cls].name.toUpperCase()}</small><b style="color:${c}">${g ? g.name : 'нет оружия'} ${g && typeof enTag === 'function' ? enTag(g, 'inl') : ''}</b>${g ? `<i>Р${g.rank} · ${RAR[g.rar].n}</i>` : ''}</span></div>`; }
 function hkHead() {
   const sl = (s) => { const g = P.gear[s]; const c = g ? RAR[g.rar].c : 'rgba(138,92,255,.5)'; const ring = s.startsWith('ring');
-    return `<div class="hk-eq${ring && !g ? ' lock' : ''}" ${g ? `data-eqs="${s}"` : ''} style="border-color:${c}"><span class="g" style="color:${g ? c : '#4a4f6a'}">${g ? gG(g) : SLOT_G[s]}</span>${g ? `<span class="r" style="color:${c}">Р${g.rank}</span>${typeof enTag === 'function' ? enTag(g) : ''}` : `<span class="e">${ring ? 'Колесо' : GEAR[s].name}</span>`}</div>`; };
+    return `<div class="hk-eq${ring && !g ? ' lock' : ''}" data-slt="${s}" ${g ? `data-eqs="${s}"` : ''} style="border-color:${c}"><span class="g" style="color:${g ? c : '#4a4f6a'}">${g ? gG(g) : SLOT_G[s]}</span>${g ? `<span class="r" style="color:${c}">Р${g.rank}</span>${typeof enTag === 'function' ? enTag(g) : ''}` : `<span class="e">${ring ? 'Колесо' : GEAR[s].name}</span>`}</div>`; };
   const sk = SKINS[P.skin];
   return `<div class="hk-cur"><span>💰 <b>${P.coins.toLocaleString('ru-RU')}</b> кр</span><span>🔩 ${P.scrap}</span><span style="color:#2de2e6">💠 ${P.frag || 0}</span><span class="gem">💎 <b>${P.gems}</b> <i id="hkGem">+</i></span></div>
   <div class="hk-top"><div class="hk-col">${['helm', 'armor', 'legs', 'boots', 'belt'].map(sl).join('')}</div>
