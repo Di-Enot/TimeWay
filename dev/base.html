@@ -2988,7 +2988,7 @@ const YK = {
 const YK_RAR = { R: '#4aa8ff', SR: '#b07cff', SSR: '#ffb547' };
 const YK_SUP_SHARE = 0.3;
 function giveYk(id) { if (P.yk[id]) { P.yk[id].sh += 10; return; } P.yk[id] = { lv: 1, st: 1, sh: 0 }; if (!P.ykMain) P.ykMain = id; else if (!P.ykSup) P.ykSup = id; if (typeof zkSee === 'function') zkSee('y:' + id); recalc(); toast('Новый Демон: ' + YK[id].n, 3); }
-function ykStat(id) { const y = P.yk[id], b = YK[id].base, k = (1 + 0.08 * (y.lv - 1)) * (1 + 0.15 * (y.st - 1)); return { hp: b.hp * k, atk: b.atk * k, def: b.def * k }; }
+function ykStat(id) { const y = P.yk[id], b = YK[id].base, k = (1 + 0.08 * ((y.lv || 1) - 1)) * (1 + 0.15 * ((y.st || 1) - 1)); return { hp: b.hp * k, atk: b.atk * k, def: b.def * k }; }
 function ykStats() {
   const o = { hp: 0, atk: 0, def: 0 };
   if (P.ykMain && P.yk[P.ykMain]) { const s = ykStat(P.ykMain); o.hp += s.hp; o.atk += s.atk; o.def += s.def; }
@@ -11451,6 +11451,7 @@ body.noanim #handHint .hh-h{animation:none}
     const L = [];
     try { GU_EV.forEach(e => L.push({ id: e.id, n: e.n, ic: e.ic, c: e.c, days: e.days, h: e.h, m: e.m, dur: e.dur, need: 'clan', d: e.d })); } catch (e) {}
     try { const D = EP_DAYS, lv = EP_LV; [['Осколки', 11, 0, 300], ['Гавани', 16, 0, 240], ['Города', 21, 30, 150]].forEach((p, i) => L.push({ id: 'ew' + i, n: 'Война Эпох · ' + p[0], ic: '刻', c: '#ff3c5a', days: D, h: p[1], m: p[2], dur: p[3], need: 'lvl', lv, d: 'Сервер против сервера. Вход: Режимы → Межсерверное.' })); } catch (e) {}
+    try { (window.CAL_EXTRA || []).forEach(e => L.push(e)); } catch (e) {}
     return L;
   }
   function lock(e) { if (e.need === 'clan' && !P.clan) return 'нужен клан'; if (e.need === 'lvl' && P.lvl < e.lv && !P.admin) return 'с ' + e.lv + ' ур.'; return ''; }

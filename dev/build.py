@@ -23,7 +23,7 @@ def rep(a, b, n=1):
     s = s.replace(a, b)
 
 # 1) карта вдвое длиннее: место под районы 3–9 (y 750..1619)
-rep('const MW = 172, MH = 745, OY = 52, OY2 = 184;', 'const MW = 172, MH = 1620, OY = 52, OY2 = 184;')
+rep('const MW = 172, MH = 745, OY = 52, OY2 = 184;', 'const MW = 172, MH = 1800, OY = 52, OY2 = 184;')  # 1620..1800 — соло-события (dev/events.js)
 
 # 2) поиск пути: буферы переиспользуются (карта большая, не выделяем 2,5 МБ на каждый путь)
 rep('  const N = MW * MH, g = new Float32Array(N).fill(1e9), from = new Int32Array(N).fill(-1), closed = new Uint8Array(N);',
@@ -68,6 +68,11 @@ s = s[:k] + '<script>\n' + adm + '\n</script>\n' + s[k:]
 tw = (ROOT / 'dev' / 'tower.js').read_text(encoding='utf-8')
 k = s.rindex('</body>')
 s = s[:k] + '<script>\n' + tw + '\n</script>\n' + s[k:]
+
+# 10) соло-события: Арена героя и Королевская битва (11.12.2026)
+ev = (ROOT / 'dev' / 'events.js').read_text(encoding='utf-8')
+k = s.rindex('</body>')
+s = s[:k] + '<script>\n' + ev + '\n</script>\n' + s[k:]
 
 if mode == 'beta':
     shim = (ROOT / 'dev' / 'beta_shim.js').read_text(encoding='utf-8')
