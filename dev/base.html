@@ -1852,7 +1852,11 @@ function startQuest() {
 }
 function completeQuest() {
   const q = curQ(); if (!q || qs[qi].done) return; qs[qi].done = true;
-  const need = expToLevel(q.lvl); addExp(need + 25);
+  // 11.12.2026: задание платит полную цену — опыт от уровня предыдущего задания до своего (без шага уровня — полуровень).
+  // Раньше оно только «дотягивало» до q.lvl, и опыт с ежедневок/режимов, набранный до задания, сгорал. Отставшего героя по-прежнему подтягивает до q.lvl.
+  const prevL = qi > 0 && Q[qi - 1] ? Q[qi - 1].lvl : 1; let full = 0; for (let k = prevL; k < q.lvl; k++) full += expNeed(k);
+  if (full <= 0) full = Math.round(expNeed(q.lvl) * 0.5);
+  const need = Math.max(full, expToLevel(q.lvl)); addExp(need + 25);
   if (q.reward) q.reward();
   hakoQuestHook(qi);
   if (q.end) for (const l of q.end) S.dlgQueue.push(l);
