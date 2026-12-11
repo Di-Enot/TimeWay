@@ -7857,7 +7857,8 @@ Object.defineProperty(window.CHRONO, 'FWT', { get: () => FWT }); Object.definePr
 //   [Гавань 1] — [Город] — [Гавань 2]
 //   [Осколок A1]            [Осколок A2]
 // 11.12.2026 (Дима): этап кончается подсчётом. Убиты все мобы локации → 9 мин подсчёта → локация серверу с большим числом очков, дальше закрыта.
-// 19:00 — каждый чистит свои Осколки. 19:30 — Гавани. 20:00 — недобитое закрывается по очкам (Битва флагов). 21:30 — Город и заново Гавани. Итог Города — конец войны.
+// Этапы 12:00 (Осколки), 16:00 (+Гавани), 21:30 (+Город). Убитый моб возрождается к началу следующего этапа; вечерние — на следующий день войны в 12:00.
+// Зайти можно в любое время, но только на доступные локации (свои Осколки + соседние с вашими). Подсчёт не закрывает локацию.
 // Локация: 13 мобов (Главный 50, 4 элиты по 20, 8 по 10 = 210). Очки — серверу добившего. Итог — через 9 мин после последнего моба:
 // у кого больше очков, тот владелец; владение открывает проход на соседние. Доступ: свои Осколки + соседние с твоими локациями. 00:00 — сброс.
 // Неделя: личный рейтинг (очки + 10 за убийство игрока врага); топ-10 — награды, топ-3 — уникальный сундук и титул.
@@ -7912,29 +7913,30 @@ const epLoc = id => EP_LOC.find(l => l.id === id);
 const epSrv = s => s === 'A' ? EP_ME : s === 'B' ? EP_EN : '—';
 const epFoe = s => s === 'A' ? 'B' : 'A';
 function epNewDay(test) { const L = {}; for (const l of EP_LOC) L[l.id] = { own: null, mobs: EP_SPOTS.map(() => ({ alive: false, hp: 1 })), pA: 0, pB: 0, cap: null, lastKill: null, spawned: false };
-  EW = { test, t0: test ? Date.now() - 476 * 600 : Date.now(), vmPer: test ? 0.6 : 60, /* тест стартует за 4 мин до 19:00 */ L, done: {}, log: [], pw: { A: 1, B: 0.85 + ktHash(Math.floor(Date.now() / 864e5)) % 30 / 100 } }; EPS().days++; epSave(); }
+  EW = { test, t0: test ? Date.now() - 56 * 600 : Date.now(), vmPer: test ? 0.6 : 60, /* тест стартует за 4 мин до 12:00 */ L, done: {}, log: [], pw: { A: 1, B: 0.85 + ktHash(Math.floor(Date.now() / 864e5)) % 30 / 100 } }; EPS().days++; epSave(); }
 // виртуальные минуты от 11:00
 function epVm() { if (!EW) return -1; if (EW.test) return (Date.now() - EW.t0) / 1000 / EW.vmPer; const msk = new Date(Date.now() + 3 * 3600e3); return msk.getUTCHours() * 60 + msk.getUTCMinutes() + msk.getUTCSeconds() / 60 - 660; }
 const EP_TALLY = 9; // минут подсчёта после последнего моба
-const EP_EVENTS = [{ vm: 480, tiers: [0], n: 'Осколки открыты — каждый сервер забирает свои' }, { vm: 510, tiers: [1], n: 'Открыты Гавани!' }, { vm: 540, tiers: [], close: [0, 1], n: 'Перерыв до 21:30: недобитые локации отданы по очкам' }, { vm: 630, tiers: [2, 1], n: 'Нефритовый город открыт, Гавани — заново!' }, { vm: 780, end: true, n: 'Полночь: война окончена' }];
-function epPhase(vm) { vm = vm == null ? epVm() : vm; return vm < 480 ? 0 : vm < 510 ? 1 : vm < 540 ? 2 : vm < 630 ? 5 : vm < 780 ? 3 : 4; } // 5 — перерыв 20:00–21:30 (Битва флагов), всё закрыто
-const EP_PH = ['до начала (19:00)', 'Осколки', 'Гавани', 'Город', 'Завершено', 'Перерыв до 21:30'];
+// этап возрождает убитых мобов на всех открытых локациях (respawn: только мёртвых), новые виды локаций появляются целиком
+const EP_EVENTS = [{ vm: 60, tiers: [0], n: 'Этап 1: Осколки открыты — каждый сервер забирает свои' }, { vm: 300, tiers: [0, 1], n: 'Этап 2: открыты Гавани, мобы Осколков возродились' }, { vm: 630, tiers: [0, 1, 2], n: 'Этап 3: Нефритовый город открыт, мобы возродились везде' }, { vm: 780, end: true, n: 'Полночь: день войны окончен' }];
+function epPhase(vm) { vm = vm == null ? epVm() : vm; return vm < 60 ? 0 : vm < 300 ? 1 : vm < 630 ? 2 : vm < 780 ? 3 : 4; }
+const EP_PH = ['до начала (12:00)', 'Этап 1 · Осколки', 'Этап 2 · Гавани', 'Этап 3 · Город', 'Завершено'];
 const epTierOpen = (t, ph) => ph >= 1 && ph <= 3 && t <= ph - 1;
 // доступ: свои Осколки всегда; утром — только свои; днём и вечером — соседние с твоими локациями
-function epAccess(side, id) { if (!EW) return false; const l = epLoc(id), ph = epPhase(); if (!epTierOpen(l.t, ph) || EW.L[id].res || !EW.L[id].spawned) return false; if (l.home === side) return true; if (ph === 1) return false; if (EW.L[id].own === side) return true; return l.nb.some(n => EW.L[n].own === side); }
-function epSpawn(id) { const s = EW.L[id]; s.mobs.forEach(m => { m.alive = true; m.hp = 1; }); s.pA = 0; s.pB = 0; s.cap = null; s.lastKill = null; s.tally = null; s.res = false; s.spawned = true; if (EL && EL.id === id) epLiveMobs(); }
+function epAccess(side, id) { if (!EW) return false; const l = epLoc(id), ph = epPhase(); if (!epTierOpen(l.t, ph)) return false; if (l.home === side) return true; if (ph === 1) return false; if (EW.L[id].own === side) return true; return l.nb.some(n => EW.L[n].own === side); }
+function epSpawn(id) { const s = EW.L[id]; if (s.spawned && s.mobs.every(m => m.alive)) return; s.mobs.forEach(m => { if (!m.alive) { m.alive = true; m.hp = 1; } }); s.pA = 0; s.pB = 0; s.cap = null; s.lastKill = null; s.tally = null; s.res = false; s.spawned = true; if (EL && EL.id === id) epLiveMobs(); }
 function epAlive(id) { return EW.L[id].mobs.filter(m => m.alive).length; }
 function epCredit(id, k, side, byMe) { const s = EW.L[id], sp = EP_SPOTS[k], pts = EP_PTS[sp.k]; s.mobs[k].alive = false; s['p' + side] += pts; if (byMe) { EPS().pts += pts; }
   if (!s.mobs.some(m => m.alive) && s.tally == null) { s.lastKill = epVm(); s.tally = s.lastKill + EP_TALLY; const l = epLoc(id); EW.log.unshift(`${epClock()} · «${l.n}» зачищен — подсчёт ${EP_TALLY} мин`); if (EL && EL.id === id) toast(`Все мобы убиты — подсчёт очков ${EP_TALLY} мин`, 3); } }
 function epResolve(id) { const s = EW.L[id], l = epLoc(id), was = s.own; if (s.res) return; s.res = true; s.tally = null; let w = s.pA > s.pB ? 'A' : s.pB > s.pA ? 'B' : was; s.own = w; s.cap = w;
   const msg = w ? `Сервер <b>${epSrv(w)}</b> ${was === w ? 'удержал' : 'захватил'} «${l.n}» — ${epSrv('A')} ${s.pA} : ${s.pB} ${epSrv('B')}` : `«${l.n}» остался ничьим`;
   EW.log.unshift(`${epClock()} · ${msg.replace(/<[^>]+>/g, '')}`); if (typeof srvAnnounce === 'function' && (P.lvl >= EP_LV || P.admin)) srvAnnounce(`刻 ${msg}`, w === 'A' ? '#2de2e6' : '#ff3e5f', msg.replace(/<[^>]+>/g, ''));
-  if (EL && EL.id === id) { toast(w === 'A' ? `✓ Подсчёт: «${l.n}» наш (${s.pA}:${s.pB})! Открыт проход дальше` : w ? `✕ Подсчёт: «${l.n}» за ${epSrv('B')} (${s.pA}:${s.pB})` : `Подсчёт: «${l.n}» — ничья`, 3.5); setTimeout(() => { if (EL && EL.id === id) epLeave(true); }, 2500); }
-  if (id === 'C') setTimeout(() => { if (EW && !EW.over) epEndDay(); }, 3000); epSave(); }
+  if (EL && EL.id === id) { toast(w === 'A' ? `✓ Подсчёт: «${l.n}» наш (${s.pA}:${s.pB})! Открыт проход дальше` : w ? `✕ Подсчёт: «${l.n}» за ${epSrv('B')} (${s.pA}:${s.pB})` : `Подсчёт: «${l.n}» — ничья`, 3.5); }
+  epSave(); }
 function epClock(vm) { vm = vm == null ? epVm() : vm; const m = Math.max(0, Math.round(660 + vm)); return `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; }
 // ---- главный тик: события расписания, итоги, фоновая имитация обоих серверов
-function epTick() { if (!EW || EW.over) return; const vm = epVm(); if (EL && epPhase(vm) === 5) { epLeave(true); toast('刻 Перерыв: локации закрыты до 21:30', 3); }
-  for (const e of EP_EVENTS) { if (EW.done[e.vm] || vm < e.vm) continue; EW.done[e.vm] = 1; if (e.end) { if (EW.L.C.spawned && !EW.L.C.res) epResolve('C'); epEndDay(); return; } if (e.close) for (const l of EP_LOC) if (e.close.includes(l.t) && EW.L[l.id].spawned && !EW.L[l.id].res) epResolve(l.id); for (const l of EP_LOC) if (e.tiers.includes(l.t)) epSpawn(l.id); EW.log.unshift(`${epClock(e.vm)} · ${e.n}`); if (P.lvl >= EP_LV || P.admin) toast('刻 Война Эпох · ' + e.n, 3); if (typeof srvAnnounce === 'function' && e.vm % 300 === 0 && (P.lvl >= EP_LV || P.admin)) srvAnnounce('刻 <b>Война Эпох</b> · ' + e.n, '#ffd36a', e.n); }
+function epTick() { if (!EW || EW.over) return; const vm = epVm();
+  for (const e of EP_EVENTS) { if (EW.done[e.vm] || vm < e.vm) continue; EW.done[e.vm] = 1; if (e.end) { epEndDay(); return; } for (const l of EP_LOC) if (e.tiers.includes(l.t)) epSpawn(l.id); EW.log.unshift(`${epClock(e.vm)} · ${e.n}`); if (P.lvl >= EP_LV || P.admin) toast('刻 Война Эпох · ' + e.n, 3); if (typeof srvAnnounce === 'function' && e.vm % 300 === 0 && (P.lvl >= EP_LV || P.admin)) srvAnnounce('刻 <b>Война Эпох</b> · ' + e.n, '#ffd36a', e.n); }
   for (const l of EP_LOC) { const s = EW.L[l.id]; if (s.tally != null && !s.res && vm >= s.tally) epResolve(l.id); } if (EW.over) return;
   // имитация: на каждой открытой локации с живыми мобами стороны с доступом выбивают мобов
   const base = EW.test ? 0.22 : 0.035; // мобов в секунду на локацию при полном внимании стороны (реально ~5 мин на зачистку)
@@ -7950,7 +7952,7 @@ setInterval(() => { if (!S.started) return; const msk = new Date(Date.now() + 3 
   if (EP_DAYS.includes(d) && m >= 660 && (!EW || (EW.test ? false : EW.key !== key))) { epNewDay(false); EW.key = key; } }, 5000);
 function epSave() { EPS(); }
 // ================= ИГРОК В ЛОКАЦИИ =================
-function epEnter(id) { if (!EW || EW.over) return toast('Война Эпох сейчас не идёт (ПН-СР-ПТ с 19:00)', 2.5); if (P.lvl < EP_LV && !P.admin) return toast(`Война Эпох — с ${EP_LV} ур.`, 2);
+function epEnter(id) { if (!EW || EW.over) return toast('Война Эпох сейчас не идёт (ПН-СР-ПТ с 12:00)', 2.5); if (P.lvl < EP_LV && !P.admin) return toast(`Война Эпох — с ${EP_LV} ур.`, 2);
   const l = epLoc(id); if (!epAccess('A', id)) return toast(epTierOpen(l.t, epPhase()) ? `Нет прохода: нужна соседняя локация (${l.nb.map(n => epLoc(n).n).join(', ')})` : 'Локация ещё закрыта', 2.5);
   if (typeof fmOn === 'function' && fmOn()) return; if (typeof wmOn === 'function' && wmOn()) return;
   if (EL) epLeave(true); closePanel(); const T = EP_TIER[l.t], z = ZONES[Z.ia_ep]; z.name = `${l.n} · Война Эпох`; z.ground = T.ground; z.neon = T.neon; buildMinimap();
@@ -8008,7 +8010,7 @@ const _drawAimEP = drawAim; drawAim = function () { _drawAimEP(); const qp = $('
   epHud(); };
 const _dmEP = drawMob; drawMob = function (m) { _dmEP(m); if (m.epu && !m.dead) { const p = proj(m.x, m.y, 1.9); ctx.fillStyle = 'rgba(0,0,0,.7)'; ctx.fillRect(p[0] - 13, p[1], 26, 4); ctx.fillStyle = '#ff3e5f'; ctx.fillRect(p[0] - 13, p[1], 26 * Math.max(0, m.hp / m.maxHp), 4); ctx.font = "700 9px 'Exo 2'"; ctx.textAlign = 'center'; ctx.fillStyle = '#ff9aaa'; ctx.fillText(m.name, p[0], p[1] - 3); } };
 // HUD как в ДХ: слева «Очки локации» и «Список целей» (тап — бежать к цели), справа круглые «Выйти» и «Карта войны»; режим боя — «Сервер»
-function epNextResp(t) { return null; const vm = epVm(), e = EP_EVENTS.find(q => q.vm > vm && q.tiers && q.tiers.includes(t)); return e ? Math.max(0, Math.ceil((e.vm - vm) * 60)) : null; } // секунды игрового времени (в тесте время ×100)
+function epNextResp(t) { const vm = epVm(), e = EP_EVENTS.find(q => q.vm > vm && q.tiers && q.tiers.includes(t)); return e ? Math.max(0, Math.ceil((e.vm - vm) * 60)) : null; } // секунды игрового времени (в тесте время ×100)
 const epHms = sec => `${Math.floor(sec / 3600)}:${String(Math.floor(sec / 60) % 60).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
 let epHudFold = false;
 function epHudBuild() { let h = $('epHud'); if (!h) { h = document.createElement('div'); h.id = 'epHud'; $('ui').appendChild(h); } let b = $('epBtns'); if (!b) { b = document.createElement('div'); b.id = 'epBtns'; $('ui').appendChild(b); }
@@ -8023,14 +8025,14 @@ function epHud() { let h = $('epHud'); if (!h || h.dataset.loc !== EL.id || !h.q
   const bl = epBarLayers(EL.id); $('epsOwn').innerHTML = (EW.test ? '<i style="color:#ffb547;font-style:normal">тест: время ×100</i><br>' : '') + `владелец: <b class="${s.own ? s.own.toLowerCase() : ''}">${s.own ? epSrv(s.own) : 'нет'}</b>${s.tally != null ? ` · подсчёт: <b>${epHms(Math.max(0, Math.ceil((s.tally - vm) * 60)))}</b>` : ' · итог — после зачистки'}${bl ? `<br>барьер: <b>${bl}/4</b>` : '<br><b style="color:#ffd36a">арена открыта</b>'}`;
   $('epsCnt').textContent = `${al}/${EP_SPOTS.length}`; const nr = epNextResp(l.t);
   EP_SPOTS.forEach((sp, k) => { const e = $('epsS' + k); if (!e) return; const st = s.mobs[k], m = st.alive && S.mobs.find(q => q.ep === EL.id && q.epk === k && !q.dead);
-    if (st.alive) { e.textContent = k === 0 && epBarLayers() > 0 ? `барьер ${epBarLayers()}/4` : m && m.hp < m.maxHp ? Math.ceil(m.hp / m.maxHp * 100) + '%' : 'на месте'; e.className = 'on'; } else { e.textContent = nr != null ? epHms(nr) : '—'; e.className = 'off'; } }); }
+    if (st.alive) { e.textContent = k === 0 && epBarLayers() > 0 ? `барьер ${epBarLayers()}/4` : m && m.hp < m.maxHp ? Math.ceil(m.hp / m.maxHp * 100) + '%' : 'на месте'; e.className = 'on'; } else { e.textContent = nr != null ? epHms(nr) : 'завтра 12:00'; e.className = 'off'; } }); }
 // мини-карта: соклановцы с сервера
 const _dmmEP = drawMinimap; drawMinimap = function () { _dmmEP(); if (!EL) return; const c = $('mm').getContext('2d'), sz = 184;
   for (const u of EL.units) if (u.side === 'A' && !u.dead) { const x = sz / 2 + (u.x - P.x) * 4.2, y = sz / 2 + (u.y - P.y) * 4.2; c.fillStyle = '#5dff8f'; c.fillRect(x - 2, y - 2, 4, 4); } };
 // ================= ОКНО: карта, рейтинг, правила =================
 let epTab = 'map', epSel = 'A1';
 function epNodeSt(id) { const l = epLoc(id), s = EW && EW.L[id], ph = epPhase(); if (!EW || EW.over) return { cls: 'lock', st: 'не идёт' };
-  if (!epTierOpen(l.t, ph)) return { cls: 'lock', st: `откроется в ${['', '19:00', '19:30', '21:30'][l.t + 1]}` };
+  if (!epTierOpen(l.t, ph)) return { cls: 'lock', st: `откроется в ${['', '12:00', '16:00', '21:30'][l.t + 1]}` };
   const acc = epAccess('A', id), al = epAlive(id), vm = epVm(); let st = al ? `${s.cap ? 'захвачено · ' : ''}мобы ${al}/${EP_SPOTS.length} · ${s.pA}:${s.pB}` : s.spawned ? 'зачищено' : 'ждём мобов';
   if (!acc) st = '🔒 нет прохода'; return { cls: (s.own ? s.own.toLowerCase() : 'n') + (acc ? '' : ' na'), st }; }
 function renderEP() { const ep = EPS(), ph = EW && !EW.over ? epPhase() : 4, lock = P.lvl < EP_LV && !P.admin;
@@ -8049,12 +8051,12 @@ function renderEP() { const ep = EPS(), ph = EW && !EW.over ? epPhase() : 4, loc
       + T.slice(0, 10).map((r, i) => `<div class="fw-tr ep-tr ${r.me ? 'me' : ''} ${i < 3 ? 'top' : ''}"><span>${['🥇', '🥈', '🥉'][i] || i + 1}</span><span>${r.name} <small>${r.srv}</small></span><span>${r.pts}</span><span>${r.kills}</span><span><b>${r.sc}</b></span></div>`).join('')
       + (me >= 10 ? `<div class="fw-tr ep-tr me"><span>${me + 1}</span><span>${P.name} <small>${EP_ME}</small></span><span>${ep.pts}</span><span>${ep.kills}</span><span><b>${ep.pts + ep.kills * 10}</b></span></div>` : '') + '</div>';
     h += `<div class="fw-rules">Рейтинг = очки за мобов + <b>10 за каждого убитого игрока</b> вражеского сервера. Считается за неделю, подводится в воскресенье 23:59.<br><b>Топ-10</b> — награды по месту. <b>Топ-3</b> — ещё уникальный сундук Эпохи и титул на неделю: 🥇 «Владыка Эпох», 🥈 «Полководец Эпох», 🥉 «Страж Эпох».</div>`; }
-  else h += `<div class="fw-rules"><b>Карта</b> на 2 сервера: у каждого 2 своих Осколка, между ними 2 Гавани и Нефритовый город. Чем выше вид локации, тем лучше лут.<br><br><b>Расписание (ПН-СР-ПТ):</b> 19:00 — каждый сервер забирает свои Осколки, друг другу не мешая. 19:30 — Гавани. 20:00 — перерыв на Битву флагов: недобитые локации отдаются по очкам. 21:30 — Нефритовый город и заново Гавани (у кого их нет — шанс пройти в Город). Подсчёт Города — конец войны.
+  else h += `<div class="fw-rules"><b>Карта</b> на 2 сервера: у каждого 2 своих Осколка, между ними 2 Гавани и Нефритовый город. Чем выше вид локации, тем лучше лут.<br><br><b>Расписание (ПН-СР-ПТ):</b> этап 1 — 12:00, каждый сервер забирает свои Осколки, друг другу не мешая. Этап 2 — 16:00, открываются Гавани. Этап 3 — 21:30, Нефритовый город. Убитые мобы возрождаются к началу следующего этапа, вечерние — на следующий день войны в 12:00. 00:00 — владение сбрасывается.
     <br><br><b>Локация</b> — «клевер» из 4 лепестков. По краям лепестков — 8 обычных (по 10 очков), во внутренних углах — 4 элиты (по 20), в центре — <b>Главный</b> (50) на арене за барьером. 4 респа — между лепестками, это мирные зоны.
     <br><br><b>Барьер:</b> 4 слоя; каждый убитый элитный снимает один слой. Убиты все 4 — арена открыта. Главный очень сильный, в соло его не убить — только толпой.
-    <br><br><b>Захват:</b> всего 210 очков, мобы не возрождаются. Когда убит последний — <b>${EP_TALLY} мин подсчёта</b>, и локация уходит серверу с большим числом очков. После подсчёта она закрыта. Очки за моба — серверу игрока топ-1 по урону. Владение открывает проход на соседние локации.
+    <br><br><b>Захват:</b> всего 210 очков. Когда убит последний моб — <b>${EP_TALLY} мин подсчёта</b>, и локация уходит серверу с большим числом очков. Новые мобы — только на следующем этапе. Очки за моба — серверу игрока топ-1 по урону. Владение открывает проход на соседние локации.
     <br><br><b>Лут:</b> с Главного — всем игрокам сервера-победителя на локации; с остальных — топ-5 по урону его сервера (остальные с ≥5% урона — доля ресурсов). Чем выше вид локации, тем сильнее мобы: Осколок → Гавань → Город.
-    <br><br><b>Доступ:</b> свои Осколки всегда; остальное — только соседнее с вашими локациями. В Город — только через Гавань. Гавани в 21:30 открываются заново — путь в Город есть у обоих серверов. Вход без лимита. На локациях — PvP.</div>`;
+    <br><br><b>Доступ:</b> свои Осколки всегда; остальное — только соседнее с вашими локациями. В Город — только через Гавань. Заходить можно в любое время на любую доступную локацию. Вход без лимита. На локациях — PvP.</div>`;
   h += '<div class="en-acts">'; if (!EW || EW.over) h += '<button class="btnN" id="epTest">Тест: день войны (ускоренно)</button>'; else if (EW.test) h += '<button class="btnN" id="epNext">Тест: следующая фаза</button>';
   h += '<button class="btnN" id="epWeek">Тест: подвести неделю</button></div>'; openPanel('Война Эпох', h);
   document.querySelectorAll('[data-ept]').forEach(b => b.onclick = () => { epTab = b.dataset.ept; renderEP(); }); document.querySelectorAll('[data-epn]').forEach(b => b.onclick = () => { epSel = b.dataset.epn; renderEP(); });
@@ -11067,7 +11069,7 @@ window.flareCast = flareCast; window.ciWin = ciWin;
     ['芯', 'Импланты', 'Чипы вживляются в 6 зон тела, до 24 слотов (3-й слот зоны с 20 ур., 4-й с 40). Школы не привязаны к классу, сеты школ меняют стиль боя. Девять характеристик: урон, крит. урон, меткость, шанс крита, здоровье, защита, маг. защита, уклонение, стойкость. Кибердека — центральный слот (💎1980), прокачка до 100 уровня только за 💎.'],
     ['甲', 'Экзоскелет', 'Внешний каркас с модами, не пересекается с имплантами. Вкладки по рангам: Р1 открывается на 100 ур., дальше 200, 300, 350, 400, 450, 500. В каждой по 8 модов (5 падают с мобов Войны Эпох, 3 — в Магазине Эпохи). Качество растёт слиянием: 3 золотых дают красный, дальше нужны Ядра эпохи. Сыворотки дают навсегда +атака, +ОЗ, +меткость, +защита.'],
     ['🎡', 'Колесо удачи', 'Открывается со 100 уровня, при первом заходе дарят 3 ключа. Пять колёс по уровню (100 / 200 / 300 / 400 / 500), ×1 и ×10. Бесплатный поиск раз в день, дальше ключи или 💎. «Удача сервера» (0–500) повышает шанс оранжевого кольца и обнуляется, когда кто-то на сервере его выбил. Веха даёт гарантированное кольцо. Чудо-оружие можно скрыть: «Настройки» → «Графика».'],
-    ['🌐', 'Война Эпох', 'С 100 уровня. Сервер против сервера: Осколки → Гавани → Нефритовый город. Расписание по МСК: 19:00 — Осколки, 19:30 — Гавани, 21:30 — Город и Гавани заново. Этап кончается подсчётом: все мобы убиты, через 9 мин локация уходит серверу с большим числом очков. В неделю идёт рейтинг очков (мобы + убийства игроков), топ-10 получает награды, топ-3 — сундук и титул. Моды Экзоскелета падают именно здесь.'],
+    ['🌐', 'Война Эпох', 'С 100 уровня. Сервер против сервера: Осколки → Гавани → Нефритовый город. Этапы по МСК: 12:00 — Осколки, 16:00 — Гавани, 21:30 — Город. Все мобы убиты — через 9 мин подсчёт, локация уходит серверу с большим числом очков. Мобы возрождаются к следующему этапу. В неделю идёт рейтинг очков (мобы + убийства игроков), топ-10 получает награды, топ-3 — сундук и титул. Моды Экзоскелета падают именно здесь.'],
     ['👥', 'Клан, друзья и союз', 'Друзья и Отряд — с 12 ур. Клан создаётся с 30 ур. (💠500): должности Мастер, Заместитель, Капитан, Участник, база с NPC, ежедневные задания клана, казна и древо. Вступить можно по списку или заявке, после выхода 24 часа до вступления в другой. Ещё есть Союз (Эн) — пара, и Сэмпай — наставник и ученик.'],
     ['💎', 'Валюты и Такара', '💎 хронокристаллы — донат, тратятся в Магазине Такары. 💠 хроноосколки — ивенты, тратятся в Лавке осколков (те же товары в 2 раза дороже). Кредиты и металлолом — игровые. Честный донат: уровни, ранги снаряжения и пробуждения не продаются, буст опыта ×2 — не более 2 раз в день.'],
     ['🚀', 'Как стать сильнее (чек-лист)', '1) Надень лучшее и закали слоты в Кузне. 2) Держи три умения на панели, вставь Мон. 3) Копи Ци: ульта Ёкая в окно босса, Вспышка — на толпу. 4) Бей боссов подземелья своего ранга за снаряжение. 5) Проходи Пробуждения — они открывают новые ранги. 6) Ставь импланты, Сикигами и экзоскелет. 7) Заходи в «События» за ежедневными делами.'],
@@ -11454,7 +11456,7 @@ body.noanim #handHint .hh-h{animation:none}
   function events() {
     const L = [];
     try { GU_EV.forEach(e => L.push({ id: e.id, n: e.n, ic: e.ic, c: e.c, days: e.days, h: e.h, m: e.m, dur: e.dur, need: 'clan', d: e.d })); } catch (e) {}
-    try { const D = EP_DAYS, lv = EP_LV; [['Осколки', 19, 0, 30], ['Гавани', 19, 30, 30], ['Города', 21, 30, 40]].forEach((p, i) => L.push({ id: 'ew' + i, n: 'Война Эпох · ' + p[0], ic: '刻', c: '#ff3c5a', days: D, h: p[1], m: p[2], dur: p[3], need: 'lvl', lv, d: 'Сервер против сервера. Вход: Режимы → Межсерверное.' })); } catch (e) {}
+    try { const D = EP_DAYS, lv = EP_LV; [['Осколки', 12, 0, 240], ['Гавани', 16, 0, 330], ['Города', 21, 30, 150]].forEach((p, i) => L.push({ id: 'ew' + i, n: 'Война Эпох · ' + p[0], ic: '刻', c: '#ff3c5a', days: D, h: p[1], m: p[2], dur: p[3], need: 'lvl', lv, d: 'Сервер против сервера. Вход: Режимы → Межсерверное.' })); } catch (e) {}
     try { (window.CAL_EXTRA || []).forEach(e => L.push(e)); } catch (e) {}
     return L;
   }
