@@ -8684,13 +8684,13 @@ const SUB_INFO = {
   mage: [{ d: 'Большой посох: техно-стихии, взрывы умений', b: 'Урон умений +12%' }, { d: 'Жезл и призыв: рядом бьётся дух-помощник', b: 'Дух-помощник (удар раз в 3 с) · ОЗ +8%' }],
   assassin: [{ d: 'Парные клинки: быстрые критические удары', b: 'Крит +6%' }, { d: 'Клинок на цепи: бьёт издалека, ускользает', b: 'Дальность +1,5 · уклонение +5%' }],
   gunner: [{ d: 'Пистолеты и винтовка: шквал выстрелов', b: 'Урон обычных атак +15%' }, { d: 'Большая пушка: залпы по площади', b: 'Урон умений по площади +20%' }],
-  occult: [{ d: 'Кибер-коса: ближний бой, пьёт жизнь', b: 'Вампиризм: 6% урона в ОЗ' }, { d: 'Два орба: тёмная магия на средней дистанции', b: 'Атака +10%' }] };
+  occult: [{ d: 'Кибер-коса: ближний бой, пьёт жизнь', b: 'Вампиризм: 6% урона в ОЗ · атака +8%' }, { d: 'Два орба: тёмная магия на средней дистанции', b: 'Атака +10%' }] };
 const subName = (cls, i) => CLS[cls].subs[i].split(' (')[0];
 const SUB_BASE_RANGE = {}; for (const k in CLS) SUB_BASE_RANGE[k] = CLS[k].range;
 // ---- бонусы подкласса
 function subApplyRange() { for (const k in CLS) CLS[k].range = SUB_BASE_RANGE[k]; if (P.cls === 'assassin' && P.sub === 1) CLS.assassin.range = SUB_BASE_RANGE.assassin + 1.5; }
 const _recalcSub = recalc; recalc = function () { _recalcSub(); if (P.sub == null) return; const k = P.cls + P.sub, r = P.maxHp ? P.hp / P.maxHp : 1;
-  if (k === 'warrior0' || k === 'occult1') P.atk *= 1.10; if (k === 'warrior1') { P.maxHp = Math.round(P.maxHp * 1.12); P.def *= 1.15; } if (k === 'mage1') P.maxHp = Math.round(P.maxHp * 1.08);
+  if (k === 'warrior0' || k === 'occult1') P.atk *= 1.10; if (k === 'occult0') P.atk *= 1.08; /* 11.12.2026: подтяжка Жнеца */ if (k === 'warrior1') { P.maxHp = Math.round(P.maxHp * 1.12); P.def *= 1.15; } if (k === 'mage1') P.maxHp = Math.round(P.maxHp * 1.08);
   if (k === 'assassin0') P.crit += 6; if (k === 'assassin1') P.eva += 5; P.hp = Math.min(P.maxHp, Math.round(P.maxHp * r)); subApplyRange(); };
 const _skDmgSub = skDmgK; skDmgK = function (sid) { let k = _skDmgSub(sid); const s = P.cls + P.sub, aoe = SKT[sid] && SKT[sid].kind === 'aoe';
   if (s === 'mage0') k *= 1.12; if (aoe && s === 'warrior0') k *= 1.15; if (aoe && s === 'gunner1') k *= 1.20; return k; };
@@ -8970,31 +8970,31 @@ const PATH_SK = {
     { n: 'Тысяча теней', tag: 'Ульта', d: 'Тени-клоны 6 раз бьют всех врагов в радиусе 5 м.', cd: 40, mult: 6.0, kind: 'aoe', r: 5, self: 1,
       run: X => { P.invisT = Math.max(P.invisT, 1); for (let i = 0; i < 6; i++) skLater(i * 0.15, () => { for (const o of skCirc(P.x, P.y, 5)) { skHit(o, 1.0, X); S.fx.push({ type: 'slash', x: o.x, y: o.y, a: 0, col: X.col, life: 0.2, t: 0 }); } fxGlyph(P.x + rnd(-2, 2), P.y + rnd(-2, 2), '影', X.col, 30, 0.4); }); fxRing(P.x, P.y, 5, X.col, 0.8); } }],
   assassin1: [ // Фантом — клинок на цепи
-    { n: 'Бросок цепи', tag: 'Дальний удар', d: 'Клинок на цепи бьёт цель до 5.5 м.', cd: 4, mult: 1.7, kind: 'single',
-      run: X => { const m = skNear(5.5, X); if (!m) return; skHit(m, 1.7, X); fxLine(P.x, P.y, Math.atan2(m.y - P.y, m.x - P.x), dist(P.x, P.y, m.x, m.y), 0.15, X.col); fxHit(m.x, m.y, X.col); } },
-    { n: 'Крюк', tag: 'Притягивание', d: 'Цепь притягивает цель к тебе: урон и оглушение 0.6 с.', cd: 8, mult: 1.3, kind: 'single',
-      run: X => { const m = skNear(6, X); if (!m) return; skPull(m, P.x, P.y, 6); skHit(m, 1.3, X); skStun(m, 0.6); fxLine(P.x, P.y, Math.atan2(m.y - P.y, m.x - P.x), dist(P.x, P.y, m.x, m.y), 0.15, X.col); } },
-    { n: 'Круг цепи', tag: 'Вращение', d: 'Раскручиваешь цепь: урон всем в радиусе 3.4 м.', cd: 10, mult: 1.2, kind: 'aoe', r: 3.4, self: 1,
-      run: X => { for (const o of skCirc(P.x, P.y, 3.4)) skHit(o, 1.2, X); fxRing(P.x, P.y, 3.4, X.col, 0.5); fxRing(P.x, P.y, 2.6, X.col, 0.4); } },
-    { n: 'Рывок по цепи', tag: 'Рывок к цели', d: 'Цепь цепляется за врага и тянет тебя к нему — мощный удар.', cd: 14, mult: 2.0, kind: 'single',
-      run: X => { const m = skNear(7, X); if (!m) return; const a = Math.atan2(m.y - P.y, m.x - P.x); skDash(a, Math.max(0, dist(P.x, P.y, m.x, m.y) - 0.9)); skHit(m, 2.0, X); fxHit(m.x, m.y, X.col, true); } },
+    { n: 'Бросок цепи', tag: 'Дальний удар', d: 'Клинок на цепи бьёт цель до 5.5 м.', cd: 4, mult: 2.6, kind: 'single',
+      run: X => { const m = skNear(5.5, X); if (!m) return; skHit(m, 2.6, X); fxLine(P.x, P.y, Math.atan2(m.y - P.y, m.x - P.x), dist(P.x, P.y, m.x, m.y), 0.15, X.col); fxHit(m.x, m.y, X.col); } },
+    { n: 'Крюк', tag: 'Притягивание', d: 'Цепь притягивает цель к тебе: урон и оглушение 0.6 с.', cd: 8, mult: 2.2, kind: 'single',
+      run: X => { const m = skNear(6, X); if (!m) return; skPull(m, P.x, P.y, 6); skHit(m, 2.2, X); skStun(m, 0.6); fxLine(P.x, P.y, Math.atan2(m.y - P.y, m.x - P.x), dist(P.x, P.y, m.x, m.y), 0.15, X.col); } },
+    { n: 'Круг цепи', tag: 'Вращение', d: 'Раскручиваешь цепь: урон всем в радиусе 3.4 м.', cd: 10, mult: 1.8, kind: 'aoe', r: 3.4, self: 1,
+      run: X => { for (const o of skCirc(P.x, P.y, 3.4)) skHit(o, 1.8, X); fxRing(P.x, P.y, 3.4, X.col, 0.5); fxRing(P.x, P.y, 2.6, X.col, 0.4); } },
+    { n: 'Рывок по цепи', tag: 'Рывок к цели', d: 'Цепь цепляется за врага и тянет тебя к нему — мощный удар.', cd: 14, mult: 3.4, kind: 'single',
+      run: X => { const m = skNear(7, X); if (!m) return; const a = Math.atan2(m.y - P.y, m.x - P.x); skDash(a, Math.max(0, dist(P.x, P.y, m.x, m.y) - 0.9)); skHit(m, 3.4, X); fxHit(m.x, m.y, X.col, true); } },
     { n: 'Мираж', tag: 'Уклонение', d: 'Двойник рядом, уклонение +30% на 6 с.', cd: 18, mult: 0, kind: 'buff',
       run: X => { skBuff('eva', 6, 0.3); skEnt({ k: 'clone', fol: 1, until: S.time + 6, col: X.col, x: P.x, y: P.y }); fxGlyph(P.x, P.y, '幻', X.col); } },
-    { n: 'Цепи бездны', tag: 'Ульта', d: 'Цепи сковывают всех в радиусе 4 м на 3 с и наносят огромный урон.', cd: 40, mult: 4.0, kind: 'aoe', r: 4, self: 1,
-      run: X => { for (const o of skCirc(P.x, P.y, 4)) { skHit(o, 4.0, X); skStun(o, 3); fxLine(P.x, P.y, Math.atan2(o.y - P.y, o.x - P.x), dist(P.x, P.y, o.x, o.y), 0.15, X.col, 0.8); } fxRing(P.x, P.y, 4, X.col, 0.8); fxGlyph(P.x, P.y, '锁', X.col, 60); } }],
+    { n: 'Цепи бездны', tag: 'Ульта', d: 'Цепи сковывают всех в радиусе 4 м на 3 с и наносят огромный урон.', cd: 40, mult: 6.0, kind: 'aoe', r: 4, self: 1,
+      run: X => { for (const o of skCirc(P.x, P.y, 4)) { skHit(o, 6.0, X); skStun(o, 3); fxLine(P.x, P.y, Math.atan2(o.y - P.y, o.x - P.x), dist(P.x, P.y, o.x, o.y), 0.15, X.col, 0.8); } fxRing(P.x, P.y, 4, X.col, 0.8); fxGlyph(P.x, P.y, '锁', X.col, 60); } }],
   gunner0: [ // Ганслингер — пистолеты и винтовка
-    { n: 'Двойной выстрел', tag: 'Два выстрела', d: 'Два быстрых выстрела по цели.', cd: 4, mult: 1.9, kind: 'single',
-      run: X => { const m = X.m; if (!m) return; skHit(m, 0.95, X); skLater(0.12, () => { skHit(m, 0.95, X); fxHit(m.x, m.y, X.col); }); fxLine(P.x, P.y, skAng(X), dist(P.x, P.y, m.x, m.y), 0.08, X.col, 0.2); } },
-    { n: 'Перекат с выстрелом', tag: 'Отскок', d: 'Перекат назад на 2.5 м и выстрел по цели.', cd: 8, mult: 1.6, kind: 'single',
-      run: X => { const a = skAng(X); skDash(a + Math.PI, 2.5); P.face = a; const m = X.m && !X.m.dead ? X.m : nearestMob(7); if (m) { skHit(m, 1.6, X); fxHit(m.x, m.y, X.col); } } },
-    { n: 'Веер пуль', tag: 'Конус', d: 'Веер пуль: урон всем в конусе на 5 м.', cd: 10, mult: 1.2, kind: 'aoe', r: 5,
-      run: X => { const a = skAng(X); for (const o of skCone(a, 5, 0.6)) skHit(o, 1.2, X); for (let i = -2; i <= 2; i++) fxLine(P.x, P.y, a + i * 0.25, 5, 0.06, X.col, 0.25); } },
-    { n: 'Снайперский выстрел', tag: 'Зарядка', d: 'Зарядка 0.6 с и выстрел огромной силы в одну цель (до 8 м).', cd: 14, mult: 3.4, kind: 'single',
-      run: X => { const m = skNear(8, X); if (!m) return; fxGlyph(P.x, P.y, '瞄', X.col, 26, 0.6); skLater(0.6, () => { if (m.dead) return; skHit(m, 3.4, X); fxLine(P.x, P.y, Math.atan2(m.y - P.y, m.x - P.x), dist(P.x, P.y, m.x, m.y), 0.12, '#ffffff', 0.3); fxHit(m.x, m.y, X.col, true); }); } },
-    { n: 'Режим стрельбы', tag: 'Скорость атаки', d: 'Скорость обычных атак +40% на 6 с.', cd: 18, mult: 0, kind: 'buff',
-      run: X => { skBuff('aspd', 6, 0.4); fxGlyph(P.x, P.y, '速', X.col); floatText(P.x, P.y, 'СКОРОСТЬ +40%', X.col, true); } },
-    { n: 'Свинцовый ливень', tag: 'Ульта', d: 'Шквал пуль 2 с по зоне 3.5 м — 10 волн урона.', cd: 40, mult: 5.5, kind: 'aoe', r: 3.5,
-      run: X => { const [x, y] = skTgtPt(X, 3); skEnt({ k: 'zone', x, y, r: 3.5, until: S.time + 2, rate: 0.2, mult: 0.55, X, col: X.col, rain: 1 }); } }],
+    { n: 'Двойной выстрел', tag: 'Два выстрела', d: 'Два быстрых выстрела по цели.', cd: 4, mult: 3.0, kind: 'single',
+      run: X => { const m = X.m; if (!m) return; skHit(m, 1.5, X); skLater(0.12, () => { skHit(m, 1.5, X); fxHit(m.x, m.y, X.col); }); fxLine(P.x, P.y, skAng(X), dist(P.x, P.y, m.x, m.y), 0.08, X.col, 0.2); } },
+    { n: 'Перекат с выстрелом', tag: 'Отскок', d: 'Перекат назад на 2.5 м и выстрел по цели.', cd: 8, mult: 2.4, kind: 'single',
+      run: X => { const a = skAng(X); skDash(a + Math.PI, 2.5); P.face = a; const m = X.m && !X.m.dead ? X.m : nearestMob(7); if (m) { skHit(m, 2.4, X); fxHit(m.x, m.y, X.col); } } },
+    { n: 'Веер пуль', tag: 'Конус', d: 'Веер пуль: урон всем в конусе на 5 м.', cd: 10, mult: 2.2, kind: 'aoe', r: 5,
+      run: X => { const a = skAng(X); for (const o of skCone(a, 5, 0.6)) skHit(o, 2.2, X); for (let i = -2; i <= 2; i++) fxLine(P.x, P.y, a + i * 0.25, 5, 0.06, X.col, 0.25); } },
+    { n: 'Снайперский выстрел', tag: 'Зарядка', d: 'Зарядка 0.6 с и выстрел огромной силы в одну цель (до 8 м).', cd: 14, mult: 5.5, kind: 'single',
+      run: X => { const m = skNear(8, X); if (!m) return; fxGlyph(P.x, P.y, '瞄', X.col, 26, 0.6); skLater(0.6, () => { if (m.dead) return; skHit(m, 5.5, X); fxLine(P.x, P.y, Math.atan2(m.y - P.y, m.x - P.x), dist(P.x, P.y, m.x, m.y), 0.12, '#ffffff', 0.3); fxHit(m.x, m.y, X.col, true); }); } },
+    { n: 'Режим стрельбы', tag: 'Скорость атаки', d: 'Скорость обычных атак +60% на 6 с.', cd: 18, mult: 0, kind: 'buff',
+      run: X => { skBuff('aspd', 6, 0.6); fxGlyph(P.x, P.y, '速', X.col); floatText(P.x, P.y, 'СКОРОСТЬ +60%', X.col, true); } },
+    { n: 'Свинцовый ливень', tag: 'Ульта', d: 'Шквал пуль 2 с по зоне 3.5 м — 10 волн урона.', cd: 40, mult: 6.5, kind: 'aoe', r: 3.5,
+      run: X => { const [x, y] = skTgtPt(X, 3); skEnt({ k: 'zone', x, y, r: 3.5, until: S.time + 2, rate: 0.2, mult: 0.65, X, col: X.col, rain: 1 }); } }],
   gunner1: [ // Канонир — большая пушка
     { n: 'Фугас', tag: 'Взрыв', d: 'Снаряд взрывается в точке цели: урон в радиусе 1.6 м.', cd: 4, mult: 1.4, kind: 'aoe', r: 1.6,
       run: X => { const [x, y] = skTgtPt(X, 3); for (const o of skCirc(x, y, 1.6)) skHit(o, 1.4, X); fxBurst(x, y, X.col); fxRing(x, y, 1.6, X.col); } },
@@ -9011,16 +9011,16 @@ const PATH_SK = {
   occult0: [ // Жнец — кибер-коса
     { n: 'Взмах косы', tag: 'Конус + вампиризм', d: 'Широкий взмах: урон в конусе, +1.5% ОЗ за каждого задетого.', cd: 4, mult: 1.5, kind: 'aoe', r: 3,
       run: X => { const a = skAng(X), hs = skCone(a, 3, 1.0); for (const o of hs) skHit(o, 1.5, X); skHeal(P.maxHp * 0.015 * hs.length); fxCone(a, 3, 1.0, X.col); } },
-    { n: 'Кровавая жатва', tag: 'Вращение + лечение', d: 'Вращение косой: урон вокруг, +3% ОЗ за каждого задетого.', cd: 8, mult: 1.3, kind: 'aoe', r: 2.6, self: 1,
-      run: X => { const hs = skCirc(P.x, P.y, 2.6); for (const o of hs) skHit(o, 1.3, X); skHeal(P.maxHp * 0.03 * hs.length); fxRing(P.x, P.y, 2.6, X.col, 0.5); } },
-    { n: 'Рывок жнеца', tag: 'Рывок', d: 'Рывок вперёд на 4 м, режешь всех на пути.', cd: 10, mult: 1.4, kind: 'single',
-      run: X => { const a = skAng(X), x0 = P.x, y0 = P.y, l = skDash(a, 4); for (const o of skLine(x0, y0, a, l + 0.8, 1)) skHit(o, 1.4, X); fxLine(x0, y0, a, l + 0.8, 0.8, X.col); } },
-    { n: 'Проклятие', tag: 'Ослабление', d: 'Проклятие в радиусе 2.5 м: враги получают +15% урона 8 с.', cd: 14, mult: 0.8, kind: 'aoe', r: 2.5,
-      run: X => { const [x, y] = skTgtPt(X, 3); for (const o of skCirc(x, y, 2.5)) { skHit(o, 0.8, X); o.skMark = { u: S.time + 8, v: 0.15 }; } fxRing(x, y, 2.5, X.col, 0.7); fxGlyph(x, y, '咒', X.col); } },
+    { n: 'Кровавая жатва', tag: 'Вращение + лечение', d: 'Вращение косой: урон вокруг, +3% ОЗ за каждого задетого.', cd: 8, mult: 1.6, kind: 'aoe', r: 2.6, self: 1,
+      run: X => { const hs = skCirc(P.x, P.y, 2.6); for (const o of hs) skHit(o, 1.6, X); skHeal(P.maxHp * 0.03 * hs.length); fxRing(P.x, P.y, 2.6, X.col, 0.5); } },
+    { n: 'Рывок жнеца', tag: 'Рывок', d: 'Рывок вперёд на 4 м, режешь всех на пути.', cd: 10, mult: 2.8, kind: 'single',
+      run: X => { const a = skAng(X), x0 = P.x, y0 = P.y, l = skDash(a, 4); for (const o of skLine(x0, y0, a, l + 0.8, 1)) skHit(o, 2.8, X); fxLine(x0, y0, a, l + 0.8, 0.8, X.col); } },
+    { n: 'Проклятие', tag: 'Ослабление', d: 'Проклятие в радиусе 2.5 м: враги получают +15% урона 8 с.', cd: 14, mult: 1.6, kind: 'aoe', r: 2.5,
+      run: X => { const [x, y] = skTgtPt(X, 3); for (const o of skCirc(x, y, 2.5)) { skHit(o, 1.6, X); o.skMark = { u: S.time + 8, v: 0.15 }; } fxRing(x, y, 2.5, X.col, 0.7); fxGlyph(x, y, '咒', X.col); } },
     { n: 'Пир', tag: 'Похищение жизни', d: 'Высасываешь жизнь врагов в 3 м: урон и +5% ОЗ за каждого (до 5).', cd: 18, mult: 1.0, kind: 'aoe', r: 3, self: 1,
       run: X => { const hs = skCirc(P.x, P.y, 3); for (const o of hs) { skHit(o, 1.0, X); fxLine(o.x, o.y, Math.atan2(P.y - o.y, P.x - o.x), dist(o.x, o.y, P.x, P.y), 0.1, '#3ddc84', 0.5); } skHeal(P.maxHp * 0.05 * Math.min(5, hs.length)); } },
-    { n: 'Жатва душ', tag: 'Ульта', d: 'Огромная коса пожинает всех в 4.5 м: урон и +3% ОЗ за каждого.', cd: 40, mult: 5.0, kind: 'aoe', r: 4.5, self: 1,
-      run: X => { fxGlyph(P.x, P.y, '魂', X.col, 64); skLater(0.25, () => { const hs = skCirc(P.x, P.y, 4.5); for (const o of hs) skHit(o, 5.0, X); skHeal(P.maxHp * 0.03 * hs.length); fxRing(P.x, P.y, 4.5, X.col, 0.6); fxRing(P.x, P.y, 3.2, '#ffffff', 0.4); }); } }],
+    { n: 'Жатва душ', tag: 'Ульта', d: 'Огромная коса пожинает всех в 4.5 м: урон и +3% ОЗ за каждого.', cd: 40, mult: 6.0, kind: 'aoe', r: 4.5, self: 1,
+      run: X => { fxGlyph(P.x, P.y, '魂', X.col, 64); skLater(0.25, () => { const hs = skCirc(P.x, P.y, 4.5); for (const o of hs) skHit(o, 6.0, X); skHeal(P.maxHp * 0.03 * hs.length); fxRing(P.x, P.y, 4.5, X.col, 0.6); fxRing(P.x, P.y, 3.2, '#ffffff', 0.4); }); } }],
   occult1: [ // Сферомант — два орба
     { n: 'Тёмная сфера', tag: 'Самонаведение', d: 'Самонаводящаяся сфера бьёт ближайшего врага (до 7 м).', cd: 4, mult: 1.7, kind: 'single',
       run: X => { const m = skNear(7, X); if (!m) return; skLater(0.2, () => { skHit(m, 1.7, X); fxBurst(m.x, m.y, X.col); }); fxLine(P.x, P.y, Math.atan2(m.y - P.y, m.x - P.x), dist(P.x, P.y, m.x, m.y), 0.2, X.col, 0.25); } },
