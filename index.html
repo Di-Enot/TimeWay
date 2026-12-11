@@ -3531,7 +3531,7 @@ const SHOP = [
   { id: 'deck', g: '神', n: 'Кибердека «Паньгу»', d: 'центр Имплантов: статы под класс, не тратит синхронизацию', q: 1, p: 1980, fragP: 9999, once: () => !!P.deck, give: () => { P.deck = { lv: 0 }; } },
   { id: 'skin', g: '衣', n: 'Облик «Кибер-демон»', d: '+2% атаки и ОЗ в коллекции', q: 1, p: 980, once: () => !!P.skins.oni, give: () => grantSkin('oni') },
 ];
-function today() { return new Date().toISOString().slice(0, 10); }
+function today() { return new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10); }
 function boostLeft() { return Math.max(0, P.boostUntil - Date.now()); }
 const _addExp = addExp; addExp = function (n) { _addExp(boostLeft() > 0 ? n * 2 : n); };
 let shopTab = 'gems';
@@ -4379,7 +4379,7 @@ const DSETS = {};                                // сохранённые на�
 const STAM_CD = { sklad: 3 * 3600e3 }; // Офис — лимит 3 в день (сброс в полночь), докупка только VIP (позже)
 function stam(d) {
   const s = (P.stam = P.stam || {})[d] || (P.stam[d] = { v: DUNS[d].limit, t: Date.now() }), max = DUNS[d].limit, now = Date.now();
-  if (!STAM_CD[d]) { const day = new Date().toISOString().slice(0, 10); if (s.day !== day) { s.day = day; s.v = max; } return s; }
+  if (!STAM_CD[d]) { const day = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10); if (s.day !== day) { s.day = day; s.v = max; } return s; }
   if (s.v >= max) s.t = now; else { const k = Math.floor((now - s.t) / STAM_CD[d]); if (k > 0) { s.v = Math.min(max, s.v + k); s.t = s.v >= max ? now : s.t + k * STAM_CD[d]; } }
   return s;
 }
@@ -5632,7 +5632,7 @@ Z.torii = ZONES.length; ZONES.push({ id: 'torii', name: 'Небесные вра
 MOBS.toriiBoss = { name: 'Страж Небесных врат', hp: 1000, dmg: 10, spd: 2.3, range: 1.9, aggro: 30, aint: 1.3, exp: 0, r: 0.75, look: 'mafia', col: '#ff3ea5', elite: true };
 
 // ---- состояние
-function tst() { const d = new Date().toISOString().slice(0, 10); const t = P.torii || (P.torii = { day: '', left: 0, won: {} }); if (t.day !== d) { t.day = d; t.left = TORII_DAY + VIP_TORII(); } return t; }
+function tst() { const d = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10); const t = P.torii || (P.torii = { day: '', left: 0, won: {} }); if (t.day !== d) { t.day = d; t.left = TORII_DAY + VIP_TORII(); } return t; }
 const toriiOpen = () => !!S.dgOpen;
 const toriiUnlocked = i => toriiOpen() && P.lvl >= TORII[i].lv;
 let toriiSel = 0, TF = null; // TF — текущий бой
@@ -5969,7 +5969,7 @@ toriiLoot = function (i, fight) {
 };
 
 // ---- Магазин: недельный лимит на хроносталь и Сердце горна
-function wkKey() { const d = new Date(), j = new Date(d.getFullYear(), 0, 1); return d.getFullYear() + '-' + Math.ceil(((d - j) / 864e5 + j.getDay() + 1) / 7); }
+function wkKey() { return weekKey(); } // та же неделя, что везде: с ПН 00:00 МСК
 function wkLeft(it) { const w = P.wk || (P.wk = { k: '', n: {} }); if (w.k !== wkKey()) { w.k = wkKey(); w.n = {}; } return it.wk - (w.n[it.id] || 0); }
 function wkUse(id) { wkLeft({ wk: 0, id }); P.wk.n[id] = (P.wk.n[id] || 0) + 1; }
 SHOP.splice(2, 0,
@@ -6310,7 +6310,7 @@ carve(2, 200, 12, 207, Z.ia_svalka); carve(12, 203, 18, 205, Z.ia_svalka); carve
 const SVALKA_IN = [3.5, 203.5], SVALKA_ROOMS = [[8, 203.5], [22.5, 204], [22.5, 216], [7, 216.5]], SVALKA_BOSS = [7, 217];
 function inInstance() { return !!IR || ZONES[zoneAt(P.x, P.y)].id.startsWith('ia_'); }
 
-const DAYKEY = () => new Date().toISOString().slice(0, 10);
+const DAYKEY = () => new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
 function dayCnt(key) { const d = DAYKEY(), o = (P.day = P.day || {}); if (o._d !== d) { for (const k in o) delete o[k]; o._d = d; } return o; }
 const dopV = (k) => (typeof dopBonus === 'function' ? dopBonus(k) : 0);
 const kaoAdd = (f, n, why) => { if (typeof kaoGain === 'function') kaoGain(f, n, why); };
@@ -6771,7 +6771,7 @@ function renderDop() {
     toast('Подарок Допуска: ' + got.join(', '), 4); renderDop(); };
   const j = $('dpJunk'); if (j) j.onchange = () => { d.junk = j.checked; }; const hd = $('dpHide'); if (hd) hd.onchange = () => { d.hide = hd.checked; renderDopBadge(); };
 }
-function weekKey() { const t = new Date(); const day = (t.getDay() + 6) % 7; t.setDate(t.getDate() - day); return t.toISOString().slice(0, 10); }
+function weekKey() { const t = new Date(Date.now() + 3 * 3600e3); const day = (t.getUTCDay() + 6) % 7; t.setUTCDate(t.getUTCDate() - day); return t.toISOString().slice(0, 10); } // неделя с ПН 00:00 МСК
 // кнопка в меню Такары
 (function () { const m = $('takaraMenu'); const b = document.createElement('button'); b.textContent = 'Допуск'; b.onclick = () => { m.classList.add('hidden'); renderDop(); }; m.insertBefore(b, m.firstChild); })();
 
@@ -8615,7 +8615,7 @@ function fwFinish() { if (!FWT || FWT.done) return; if (fmOn()) fwEndMatch(true)
 function fwResult(place, R, mv) { let pop = $('fwRes'); if (!pop) { pop = document.createElement('div'); pop.id = 'fwRes'; pop.className = 'fw-pop'; $('ui').appendChild(pop); }
   const D = FWT.divs[FWT.mine]; pop.innerHTML = `<div class="fw-box"><div class="fw-pt">旗 Битва флагов · итоги</div><div class="fw-big" style="color:${place === 1 ? '#ffd36a' : place <= 3 ? '#2de2e6' : '#e9ecff'}">${place}-е место</div><div class="fw-sub">${FW_DIVN[FWT.mine]} · ${D.table[P.clan.tag].p} очк. · ${D.table[P.clan.tag].w} ${fwPl(D.table[P.clan.tag].w, 'победа', 'победы', 'побед')} из ${D.table[P.clan.tag].g}</div>
     ${mv ? `<div class="fw-mv ${mv > 0 ? 'up' : 'dn'}">${mv > 0 ? '▲ Повышение: ' + FW_DIVN[FWT.mine - 1] : '▼ Понижение: ' + FW_DIVN[FWT.mine + 1]}</div>` : ''}
-    <div class="fw-sub">MVP клана: <b>${FWT.mvp[0]}</b> · вклад ${FWT.mvp[1]}</div><div class="fw-rw">${R.length ? R.map(x => '• ' + x).join('<br>') : 'Без наград — приходи в бой в следующую субботу'}${R.length ? '<br><small>Награды — в почте</small>' : ''}</div><button class="btnN gold" id="fwResOk">Ок</button></div>`;
+    <div class="fw-sub">MVP клана: <b>${FWT.mvp[0]}</b> · вклад ${FWT.mvp[1]}</div><div class="fw-rw">${R.length ? R.map(x => '• ' + x).join('<br>') : 'Без наград — приходи в следующий бой (СР и СБ, 20:00)'}${R.length ? '<br><small>Награды — в почте</small>' : ''}</div><button class="btnN gold" id="fwResOk">Ок</button></div>`;
   pop.classList.remove('hidden'); $('fwResOk').onclick = () => pop.classList.add('hidden'); }
 // ================= ЖИВОЙ БОЙ =================
 function fwUnit(side, i, nm, r) { const base = side === 'A' ? [WM_AX + 4, WM_CY] : [WM_BX - 4, WM_CY], o = { side, i, name: nm, r, maxHp: Math.round(P.maxHp * 0.85 * Math.pow(r, 0.6)), dps: P.atk * 1.05 * Math.pow(r, 0.6), dead: false, fx: true, respT: 0, pref: (i * 0.37) % 1, guard: i % 5 === 0, path: null, goal: null, reT: 0, swing: 0, base };
@@ -8709,7 +8709,7 @@ function renderFW() { const F = FWS(), c = P.clan; if (!c) return openPanel('Б�
     <br><br><b>Награды клана</b>: топ-3 каждого дивизиона — сундуки, Казна и Влияние (Элита ×3, I ×2, II ×1,4). <b>Титул «Чемпион флагов» на неделю — только клану №1 Элиты.</b></div>`;
   h += '<div class="en-acts">';
   if (fwOn() && FWT.round >= 0 && !fmOn() && fwMyOpp(FWT.round) !== 'BYE' && !(FWT.live && FWT.live.r === FWT.round)) h += `<button class="btnN gold" id="fwGo">旗 В бой: тур ${FWT.round + 1} против «${fwName(fwMyOpp(FWT.round))}»</button>`;
-  if (!fwOn() && !F.reg && isM) h += '<button class="btnN gold" id="fwReg">Записать клан на субботу</button>';
+  if (!fwOn() && !F.reg && isM) h += '<button class="btnN gold" id="fwReg">Записать клан на ближайшую битву</button>';
   if (fwOn() && FWT.test && FWT.round >= 0) h += '<button class="btnN" id="fwSkip">Тест: следующий тур</button>';
   if (!fwOn()) h += '<button class="btnN" id="fwTest">Тест: Битва флагов (ускоренно)</button>';
   h += '</div>'; openPanel('Битва флагов', h);
@@ -8720,10 +8720,10 @@ function renderFW() { const F = FWS(), c = P.clan; if (!c) return openPanel('Б�
 // живой таймер в окне
 setInterval(() => { if (S.panel === 'Битва флагов' && fwOn()) { const st = document.querySelector('.fw-st'); if (st && FWT.round < 0) st.textContent = `Сбор · старт через ${Math.max(0, Math.ceil((FWT.t0 - Date.now()) / 1000))} с`; } }, 1000);
 // настоящее расписание: суббота 20:00 МСК, если клан записан
-setInterval(() => { if (!S.started || !P.clan || fwOn()) return; const F = FWS(), msk = new Date(Date.now() + 3 * 3600e3); if (msk.getUTCDay() !== 6) return; const m = msk.getUTCHours() * 60 + msk.getUTCMinutes();
-  if (m >= 20 * 60 && m < 20 * 60 + 40 && F.reg && F.wk !== weekKey()) { F.wk = weekKey(); fwStart(false); FWT.t0 = mskStart(0, 20, 5); } }, 5000);
+setInterval(() => { if (!S.started || !P.clan || fwOn()) return; const F = FWS(), msk = new Date(Date.now() + 3 * 3600e3); if (![3, 6].includes(msk.getUTCDay())) return; const m = msk.getUTCHours() * 60 + msk.getUTCMinutes();
+  if (m >= 20 * 60 && m < 20 * 60 + 40 && F.reg && F.wk !== DAYKEY()) { F.wk = DAYKEY(); fwStart(false); FWT.t0 = mskStart(0, 20, 5); } }, 5000);
 // ---- клановое расписание, окно клана → События, панель заданий
-GU_EV.push({ id: 'flags', n: 'Битва флагов', ic: '旗', c: '#5dff8f', days: [6], h: 20, m: 0, dur: 45, live: true, d: 'Суббота: весь клан на весь клан, 5 флагов, 7 туров по 5 мин. Дивизионы, топ-3 — награды, чемпион Элиты — титул.' });
+GU_EV.push({ id: 'flags', n: 'Битва флагов', ic: '旗', c: '#5dff8f', days: [3, 6], h: 20, m: 0, dur: 60, live: true, d: 'Среда и суббота, 20:00–21:00: весь клан на весь клан, 5 флагов, 7 туров по 5 мин. Дивизионы, топ-3 — награды, чемпион Элиты — титул.' });
 const _renderGumiFW = renderGumi; renderGumi = function () { _renderGumiFW(); if (guMain !== 'ev' || !P.clan) return; const B = $('panelBody'); if (!B) return; const box = document.createElement('div'); box.className = 'en-acts';
   box.innerHTML = `<button class="btnN ${fwOn() ? 'gold' : ''}" id="fwOpen">旗 Битва флагов${fwOn() ? ' — идёт!' : ''}</button>`; B.appendChild(box); $('fwOpen').onclick = renderFW; };
 const _rqFW = renderQuest; renderQuest = function () { _rqFW(); const l = $('qlist'); if (!l) return;
@@ -8742,7 +8742,7 @@ Object.defineProperty(window.CHRONO, 'FWT', { get: () => FWT }); Object.definePr
 //   [Осколок B1]            [Осколок B2]
 //   [Гавань 1] — [Город] — [Гавань 2]
 //   [Осколок A1]            [Осколок A2]
-// 11:00 — каждый чистит свои Осколки. 16:00 — Гавани, через 10 мин снова Осколки. 21:00 — Город, через 10 мин всё остальное.
+// 11:00 — каждый чистит свои Осколки. 16:00 — Гавани, через 10 мин снова Осколки. 21:30 — Город, через 10 мин всё остальное.
 // Локация: 10 мобов (Главный 50, 3 элиты по 20, 6 по 10 = 170). Очки — серверу добившего. Итог — через 10 мин после последнего моба:
 // у кого больше очков, тот владелец; владение открывает проход на соседние. Доступ: свои Осколки + соседние с твоими локациями. 00:00 — сброс.
 // Неделя: личный рейтинг (очки + 10 за убийство игрока врага); топ-10 — награды, топ-3 — уникальный сундук и титул.
@@ -8800,9 +8800,9 @@ function epNewDay(test) { const L = {}; for (const l of EP_LOC) L[l.id] = { own:
   EW = { test, t0: Date.now(), vmPer: test ? 0.6 : 60, L, done: {}, log: [], pw: { A: 1, B: 0.85 + ktHash(Math.floor(Date.now() / 864e5)) % 30 / 100 } }; EPS().days++; epSave(); }
 // виртуальные минуты от 11:00
 function epVm() { if (!EW) return -1; if (EW.test) return (Date.now() - EW.t0) / 1000 / EW.vmPer; const msk = new Date(Date.now() + 3 * 3600e3); return msk.getUTCHours() * 60 + msk.getUTCMinutes() + msk.getUTCSeconds() / 60 - 660; }
-const EP_EVENTS = [{ vm: 0, tiers: [0], n: 'Утро: Осколки открыты — каждый сервер забирает свои' }, { vm: 300, tiers: [1], n: 'День: открыты Гавани!' }, { vm: 310, tiers: [0], n: 'На Осколках снова мобы' }, { vm: 600, tiers: [2], n: 'Вечер: Нефритовый город открыт!' }, { vm: 610, tiers: [0, 1], n: 'На Осколках и в Гаванях снова мобы' }, { vm: 780, end: true, n: 'Полночь: владение сброшено' }];
-function epPhase(vm) { vm = vm == null ? epVm() : vm; return vm < 0 ? 0 : vm < 300 ? 1 : vm < 600 ? 2 : vm < 780 ? 3 : 4; }
-const EP_PH = ['до начала (11:00)', 'Утро · Осколки', 'День · Гавани', 'Вечер · Город', 'Завершено'];
+const EP_EVENTS = [{ vm: 0, tiers: [0], n: 'Утро: Осколки открыты — каждый сервер забирает свои' }, { vm: 300, tiers: [1], n: 'День: открыты Гавани!' }, { vm: 310, tiers: [0], n: 'На Осколках снова мобы' }, { vm: 540, tiers: [], n: 'Перерыв: Гавани закрыты до 21:30' }, { vm: 630, tiers: [2], n: 'Вечер: Нефритовый город открыт!' }, { vm: 640, tiers: [0, 1], n: 'На Осколках и в Гаванях снова мобы' }, { vm: 780, end: true, n: 'Полночь: владение сброшено' }];
+function epPhase(vm) { vm = vm == null ? epVm() : vm; return vm < 0 ? 0 : vm < 300 ? 1 : vm < 540 ? 2 : vm < 630 ? 5 : vm < 780 ? 3 : 4; } // 5 — перерыв 20:00–21:30 (Битва флагов), всё закрыто
+const EP_PH = ['до начала (11:00)', 'Утро · Осколки', 'День · Гавани', 'Вечер · Город', 'Завершено', 'Перерыв до 21:30'];
 const epTierOpen = (t, ph) => ph >= 1 && ph <= 3 && t <= ph - 1;
 // доступ: свои Осколки всегда; утром — только свои; днём и вечером — соседние с твоими локациями
 function epAccess(side, id) { if (!EW) return false; const l = epLoc(id), ph = epPhase(); if (!epTierOpen(l.t, ph)) return false; if (l.home === side) return true; if (ph === 1) return false; if (EW.L[id].own === side) return true; return l.nb.some(n => EW.L[n].own === side); }
@@ -8817,7 +8817,7 @@ function epResolve(id) { const s = EW.L[id], l = epLoc(id), was = s.own; let w =
   if (EL && EL.id === id) toast(w === 'A' ? `✓ ${EP_WIN} очков — «${l.n}» наш! Открыт проход дальше` : `✕ ${epSrv('B')} первым набрал ${EP_WIN} — «${l.n}» за ними`, 3); epSave(); }
 function epClock(vm) { vm = vm == null ? epVm() : vm; const m = Math.max(0, Math.round(660 + vm)); return `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; }
 // ---- главный тик: события расписания, итоги, фоновая имитация обоих серверов
-function epTick() { if (!EW || EW.over) return; const vm = epVm();
+function epTick() { if (!EW || EW.over) return; const vm = epVm(); if (EL && epPhase(vm) === 5) { epLeave(true); toast('刻 Перерыв: локации закрыты до 21:30', 3); }
   for (const e of EP_EVENTS) { if (EW.done[e.vm] || vm < e.vm) continue; EW.done[e.vm] = 1; if (e.end) { epEndDay(); return; } for (const l of EP_LOC) if (e.tiers.includes(l.t)) epSpawn(l.id); EW.log.unshift(`${epClock(e.vm)} · ${e.n}`); if (P.lvl >= EP_LV || P.admin) toast('刻 Война Эпох · ' + e.n, 3); if (typeof srvAnnounce === 'function' && e.vm % 300 === 0 && (P.lvl >= EP_LV || P.admin)) srvAnnounce('刻 <b>Война Эпох</b> · ' + e.n, '#ffd36a', e.n); }
   // имитация: на каждой открытой локации с живыми мобами стороны с доступом выбивают мобов
   const base = EW.test ? 0.22 : 0.035; // мобов в секунду на локацию при полном внимании стороны (реально ~5 мин на зачистку)
@@ -8913,7 +8913,7 @@ const _dmmEP = drawMinimap; drawMinimap = function () { _dmmEP(); if (!EL) retur
 // ================= ОКНО: карта, рейтинг, правила =================
 let epTab = 'map', epSel = 'A1';
 function epNodeSt(id) { const l = epLoc(id), s = EW && EW.L[id], ph = epPhase(); if (!EW || EW.over) return { cls: 'lock', st: 'не идёт' };
-  if (!epTierOpen(l.t, ph)) return { cls: 'lock', st: `откроется в ${['', '11:00', '16:00', '21:00'][l.t + 1]}` };
+  if (!epTierOpen(l.t, ph)) return { cls: 'lock', st: `откроется в ${['', '11:00', '16:00', '21:30'][l.t + 1]}` };
   const acc = epAccess('A', id), al = epAlive(id), vm = epVm(); let st = al ? `${s.cap ? 'захвачено · ' : ''}мобы ${al}/${EP_SPOTS.length} · ${s.pA}:${s.pB}` : s.spawned ? 'зачищено' : 'ждём мобов';
   if (!acc) st = '🔒 нет прохода'; return { cls: (s.own ? s.own.toLowerCase() : 'n') + (acc ? '' : ' na'), st }; }
 function renderEP() { const ep = EPS(), ph = EW && !EW.over ? epPhase() : 4, lock = P.lvl < EP_LV && !P.admin;
@@ -8932,7 +8932,7 @@ function renderEP() { const ep = EPS(), ph = EW && !EW.over ? epPhase() : 4, loc
       + T.slice(0, 10).map((r, i) => `<div class="fw-tr ep-tr ${r.me ? 'me' : ''} ${i < 3 ? 'top' : ''}"><span>${['🥇', '🥈', '🥉'][i] || i + 1}</span><span>${r.name} <small>${r.srv}</small></span><span>${r.pts}</span><span>${r.kills}</span><span><b>${r.sc}</b></span></div>`).join('')
       + (me >= 10 ? `<div class="fw-tr ep-tr me"><span>${me + 1}</span><span>${P.name} <small>${EP_ME}</small></span><span>${ep.pts}</span><span>${ep.kills}</span><span><b>${ep.pts + ep.kills * 10}</b></span></div>` : '') + '</div>';
     h += `<div class="fw-rules">Рейтинг = очки за мобов + <b>10 за каждого убитого игрока</b> вражеского сервера. Считается за неделю, подводится в воскресенье 23:59.<br><b>Топ-10</b> — награды по месту. <b>Топ-3</b> — ещё уникальный сундук Эпохи и титул на неделю: 🥇 «Владыка Эпох», 🥈 «Полководец Эпох», 🥉 «Страж Эпох».</div>`; }
-  else h += `<div class="fw-rules"><b>Карта</b> на 2 сервера: у каждого 2 своих Осколка, между ними 2 Гавани и Нефритовый город. Чем выше вид локации, тем лучше лут.<br><br><b>Расписание (ПН-СР-ПТ):</b> 11:00 — каждый сервер забирает свои Осколки, друг другу не мешая. 16:00 — Гавани; через 10 мин снова мобы на Осколках. 21:00 — Город; через 10 мин мобы на всех остальных локациях. 00:00 — владение сбрасывается.
+  else h += `<div class="fw-rules"><b>Карта</b> на 2 сервера: у каждого 2 своих Осколка, между ними 2 Гавани и Нефритовый город. Чем выше вид локации, тем лучше лут.<br><br><b>Расписание (ПН-СР-ПТ):</b> 11:00 — каждый сервер забирает свои Осколки, друг другу не мешая. 16:00 — Гавани; через 10 мин снова мобы на Осколках. 21:30 — Город; через 10 мин мобы на всех остальных локациях. 00:00 — владение сбрасывается.
     <br><br><b>Локация</b> — «клевер» из 4 лепестков. По краям лепестков — 8 обычных (по 10 очков), во внутренних углах — 4 элиты (по 20), в центре — <b>Главный</b> (50) на арене за барьером. 4 респа — между лепестками, это мирные зоны.
     <br><br><b>Барьер:</b> 4 слоя; каждый убитый элитный снимает один слой. Убиты все 4 — арена открыта. Главный очень сильный, в соло его не убить — только толпой.
     <br><br><b>Захват:</b> всего 210 очков. Локацию забирает сервер, который <b>первым наберёт ${EP_WIN}</b>; бить мобов можно и дальше. Очки за моба — серверу игрока топ-1 по урону. Владение открывает проход на соседние локации.
@@ -8963,7 +8963,7 @@ const _drawPlEP = drawPlayer; drawPlayer = function () { _drawPlEP(); if (!(P.ep
   ctx.save(); ctx.textAlign = 'center'; ctx.font = "800 10px 'Exo 2'"; ctx.fillStyle = '#ffd36a'; ctx.shadowColor = '#ffd36a'; ctx.shadowBlur = 6; ctx.fillText('刻 ' + P.epTitle.n, m[0], m[1] - up - (P.clan && P.clan.popular && P.clan.popular.name === P.name ? 12 : 0)); ctx.restore(); };
 // вход: «Режимы» и панель заданий
 const _rmEP = renderModes; renderModes = function () { _rmEP(); const B = $('panelBody'); if (!B || typeof modeCard !== 'function') return; const box = document.createElement('div'), on = EW && !EW.over;
-  box.innerHTML = '<div class="kt-h">Межсерверное</div>' + modeCard({ g: '刻', c: '#ffd36a', n: 'Война Эпох', sub: `${EP_ME} против ${EP_EN} · Осколки, Гавани, Город · PvP`, meta: (on ? `Идёт: <b>${EP_PH[epPhase()]}</b>` : 'ПН-СР-ПТ · 11:00 / 16:00 / 21:00') + (P.lvl < EP_LV && !P.admin ? ` · <b style="color:#ff7a8a">вход с ${EP_LV} ур.</b>` : ''), btns: '<button class="btnN gold" id="mdEpoch">Карта войны</button>' });
+  box.innerHTML = '<div class="kt-h">Межсерверное</div>' + modeCard({ g: '刻', c: '#ffd36a', n: 'Война Эпох', sub: `${EP_ME} против ${EP_EN} · Осколки, Гавани, Город · PvP`, meta: (on ? `Идёт: <b>${EP_PH[epPhase()]}</b>` : 'ПН-СР-ПТ · 11:00 / 16:00 / 21:30') + (P.lvl < EP_LV && !P.admin ? ` · <b style="color:#ff7a8a">вход с ${EP_LV} ур.</b>` : ''), btns: '<button class="btnN gold" id="mdEpoch">Карта войны</button>' });
   B.appendChild(box); const mb = $('mdEpoch'); if (mb) mb.onclick = renderEP; };
 $('btnModes').onclick = () => renderModes(); // кнопка была привязана к старой версии renderModes — без Войны Эпох
 const _rqEP = renderQuest; renderQuest = function () { _rqEP(); const l = $('qlist'); if (!l || EL || !EW || EW.over || (P.lvl < EP_LV && !P.admin) || (typeof ptTab !== 'undefined' && ptTab)) return; const b = document.createElement('button'); b.className = 'qitem'; b.style.cssText = 'border-color:#ffd36a;color:#ffe7a8';
@@ -9268,7 +9268,7 @@ MOBS.obLeg = { name: 'Легендарный зверь', hp: 1, dmg: 1, spd: 2.
 const OB_ME = typeof EP_ME !== 'undefined' ? EP_ME : 'S1', OB_EN = typeof EP_EN !== 'undefined' ? EP_EN : 'S2';
 
 // ---- состояние
-const OBS = () => { const t = new Date().toISOString().slice(0, 10); if (!P.obs) P.obs = { day: t, chests: 0, dq: 0, dqDone: false, resp: {}, leg: {}, kills: 0 }; if (P.obs.day !== t) Object.assign(P.obs, { day: t, chests: 0, dq: 0, dqDone: false }); return P.obs; };
+const OBS = () => { const t = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10); if (!P.obs) P.obs = { day: t, chests: 0, dq: 0, dqDone: false, resp: {}, leg: {}, kills: 0 }; if (P.obs.day !== t) Object.assign(P.obs, { day: t, chests: 0, dq: 0, dqDone: false }); return P.obs; };
 const ZD = () => P.zd || (P.zd = { dust: 0, jade: [0, 0, 0, 0], cards: {}, gift: 0 });
 const obHourIdx = () => { const h = new Date(Date.now() + 3 * 3600e3).getUTCHours(); return Math.floor(((h + 1) % 24) / 2); }; // 23–1 Крыса, 1–3 Бык …
 const obPeriod = () => Math.floor((Date.now() + 3600e3 * 4) / 7200e3); // смена каждые 2 ч (по МСК, с 23:00)
@@ -10784,7 +10784,7 @@ const FT_TXT = [
   ['Чёрная кошка перешла дорогу. Кошке, впрочем, тоже не повезло.', 'Фарфор треснул. Завяжи узел — и трещина станет узором.', 'Сегодня время идёт против шерсти. Завтра повернётся.',
     'Плохая палочка — тоже палочка. Завяжи её на дереве, и беда останется здесь.', 'Даже у дракона бывают дни, когда он просто ящерица.', 'Не спорь с дождём. Переждёшь под крышей — выйдешь сухим.']];
 function FT() { const f = P.ft || (P.ft = { d: '', used: 0, free: 1, best: null, last: null, knots: 0, pity: 0, guar: false, total: 0 });
-  const day = typeof DL_DAY === 'function' ? DL_DAY() : new Date().toISOString().slice(0, 10); if (f.d !== day) { f.d = day; f.used = 0; f.free = 1; f.best = null; } return f; }
+  const day = typeof DL_DAY === 'function' ? DL_DAY() : new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10); if (f.d !== day) { f.d = day; f.used = 0; f.free = 1; f.best = null; } return f; }
 const ftOpen = () => P.lvl >= FT_LV || P.admin;
 const ftCost = () => 20 + 10 * FT().used;
 const ftSign = () => { if (!P.ft || !ftOpen()) return null; const f = FT(); return f.best != null ? FT_G[f.best][4] : null; };
@@ -10911,7 +10911,7 @@ const smOpen = () => P.lvl >= SM_LV || !!P.admin, smOpenB = b => P.lvl >= b.lv |
 function smTop() { let t = 0; for (const b of SM_B) if (smOpenB(b)) t = b.id; return t; }
 function SM() { const s = P.sm || (P.sm = { d: '', free: 1, keys: {}, res: {}, tot: {}, last: null, seen: false, ww: {}, lk: 0 });
   if (!s.ww) s.ww = {}; if (s.lk == null) s.lk = 0; if (!s.tot) s.tot = {};
-  const day = typeof DL_DAY === 'function' ? DL_DAY() : new Date().toISOString().slice(0, 10); if (s.d !== day) { s.d = day; s.free = 1; } return s; }
+  const day = typeof DL_DAY === 'function' ? DL_DAY() : new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10); if (s.d !== day) { s.d = day; s.free = 1; } return s; }
 function smKey(id, n) { if (!id) return false; const s = SM(); s.keys[id] = (s.keys[id] || 0) + n; return true; }
 // Удача 0–500: растёт с каждым поиском, на максимуме шанс UR +500%; при выпадении UR или чудо-оружия падает в 0
 /* Удача СЕРВЕРА: общая для всех, считается от времени. Без настоящего сервера «другие игроки» симулируются: в детерминированные тики кто-то вытягивает UR и обнуляет Удачу у всех; у каждого видна одна и та же основа. Свои крутки добавляют сверху. */
@@ -11950,7 +11950,7 @@ window.flareCast = flareCast; window.ciWin = ciWin;
     ['芯', 'Импланты', 'Чипы вживляются в 6 зон тела, до 24 слотов (3-й слот зоны с 20 ур., 4-й с 40). Школы не привязаны к классу, сеты школ меняют стиль боя. Девять характеристик: урон, крит. урон, меткость, шанс крита, здоровье, защита, маг. защита, уклонение, стойкость. Кибердека — центральный слот (💎1980), прокачка до 100 уровня только за 💎.'],
     ['甲', 'Экзоскелет', 'Внешний каркас с модами, не пересекается с имплантами. Вкладки по рангам: Р1 открывается на 100 ур., дальше 200, 300, 350, 400, 450, 500. В каждой по 8 модов (5 падают с мобов Войны Эпох, 3 — в Магазине Эпохи). Качество растёт слиянием: 3 золотых дают красный, дальше нужны Ядра эпохи. Сыворотки дают навсегда +атака, +ОЗ, +меткость, +защита.'],
     ['🎡', 'Колесо удачи', 'Открывается со 100 уровня, при первом заходе дарят 3 ключа. Пять колёс по уровню (100 / 200 / 300 / 400 / 500), ×1 и ×10. Бесплатный поиск раз в день, дальше ключи или 💎. «Удача сервера» (0–500) повышает шанс оранжевого кольца и обнуляется, когда кто-то на сервере его выбил. Веха даёт гарантированное кольцо. Чудо-оружие можно скрыть: «Настройки» → «Графика».'],
-    ['🌐', 'Война Эпох', 'С 100 уровня. Сервер против сервера: Осколки → Гавани → Нефритовый город. Расписание по МСК: 11:00 — Осколки, 16:00 — Гавани, 21:00 — Город, в 00:00 владение сбрасывается. В неделю идёт рейтинг очков (мобы + убийства игроков), топ-10 получает награды, топ-3 — сундук и титул. Моды Экзоскелета падают именно здесь.'],
+    ['🌐', 'Война Эпох', 'С 100 уровня. Сервер против сервера: Осколки → Гавани → Нефритовый город. Расписание по МСК: 11:00 — Осколки, 16:00 — Гавани, 21:30 — Город, в 00:00 владение сбрасывается. В неделю идёт рейтинг очков (мобы + убийства игроков), топ-10 получает награды, топ-3 — сундук и титул. Моды Экзоскелета падают именно здесь.'],
     ['👥', 'Клан, друзья и союз', 'Друзья и Отряд — с 12 ур. Клан создаётся с 30 ур. (💠500): должности Мастер, Заместитель, Капитан, Участник, база с NPC, ежедневные задания клана, казна и древо. Вступить можно по списку или заявке, после выхода 24 часа до вступления в другой. Ещё есть Союз (Эн) — пара, и Сэмпай — наставник и ученик.'],
     ['💎', 'Валюты и Такара', '💎 хронокристаллы — донат, тратятся в Магазине Такары. 💠 хроноосколки — ивенты, тратятся в Лавке осколков (те же товары в 2 раза дороже). Кредиты и металлолом — игровые. Честный донат: уровни, ранги снаряжения и пробуждения не продаются, буст опыта ×2 — не более 2 раз в день.'],
     ['🚀', 'Как стать сильнее (чек-лист)', '1) Надень лучшее и закали слоты в Кузне. 2) Держи три умения на панели, вставь Мон. 3) Копи Ци: ульта Ёкая в окно босса, Вспышка — на толпу. 4) Бей боссов подземелья своего ранга за снаряжение. 5) Проходи Пробуждения — они открывают новые ранги. 6) Ставь импланты, Сикигами и экзоскелет. 7) Заходи в «События» за ежедневными делами.'],
@@ -12337,7 +12337,7 @@ body.noanim #handHint .hh-h{animation:none}
   function events() {
     const L = [];
     try { GU_EV.forEach(e => L.push({ id: e.id, n: e.n, ic: e.ic, c: e.c, days: e.days, h: e.h, m: e.m, dur: e.dur, need: 'clan', d: e.d })); } catch (e) {}
-    try { const D = EP_DAYS, lv = EP_LV; [['Осколки', 11, 0, 300], ['Гавани', 16, 0, 300], ['Города', 21, 0, 180]].forEach((p, i) => L.push({ id: 'ew' + i, n: 'Война Эпох · ' + p[0], ic: '刻', c: '#ff3c5a', days: D, h: p[1], m: p[2], dur: p[3], need: 'lvl', lv, d: 'Сервер против сервера. Вход: Режимы → Межсерверное.' })); } catch (e) {}
+    try { const D = EP_DAYS, lv = EP_LV; [['Осколки', 11, 0, 300], ['Гавани', 16, 0, 240], ['Города', 21, 30, 150]].forEach((p, i) => L.push({ id: 'ew' + i, n: 'Война Эпох · ' + p[0], ic: '刻', c: '#ff3c5a', days: D, h: p[1], m: p[2], dur: p[3], need: 'lvl', lv, d: 'Сервер против сервера. Вход: Режимы → Межсерверное.' })); } catch (e) {}
     return L;
   }
   function lock(e) { if (e.need === 'clan' && !P.clan) return 'нужен клан'; if (e.need === 'lvl' && P.lvl < e.lv && !P.admin) return 'с ' + e.lv + ' ур.'; return ''; }
@@ -12970,7 +12970,7 @@ const RD_RW = {
   part: { n: '🔩 Деталь', k: st => st >= 5 ? 'SSR' : st >= 4 ? 'SR' : 'R', give: v => { if (typeof partsGive === 'function') partsGive(v, 1); } },
   coupon: { n: '🎫 Купон сборки', k: st => st >= 5 ? 2 : 1, give: v => { P.coupon = (P.coupon || 0) + v; } },
 };
-const rdDay = () => new Date().toISOString().slice(0, 10);
+const rdDay = () => new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
 function rdRoll() {
   const r = Math.random(), st = r < 0.35 ? 1 : r < 0.65 ? 2 : r < 0.85 ? 3 : r < 0.96 ? 4 : 5;
   const pool = ['cells', 'cells', 'ki', 'frag', 'part'].concat(st >= 4 ? ['coupon'] : []), t = pool[Math.floor(Math.random() * pool.length)];
