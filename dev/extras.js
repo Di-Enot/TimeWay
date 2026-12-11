@@ -76,6 +76,7 @@
       try { addExp(Math.round(expNeed(P.lvl) * 0.15 * expK(d))); } catch (e) {} P.gems = (P.gems || 0) + 10; out.push('💎10');
       for (const [k, n] of FINAL[d]) out.push(giveMat(k, n)); try { if (typeof dlBox === 'function') out.push(dlBox()); } catch (e) {}
       say1(headName(d), 'Район тебе обязан. Завтра будут новые дела — заходи.');
+      if (BOSS[d] && MOBS[BOSS[d][0]]) say1(headName(d), `И ещё. ${MOBS[BOSS[d][0]].name} снова поднял голову. Хочешь настоящей драки — реванш в списке заданий.`);
       toast(`🏁 Ежедневная цепочка «${DN[d]}» выполнена: ${out.join(' · ')}`, 5); try { SFX.play('win'); } catch (e) {} }
     else toast(`✔ ${DN[d]} · шаг ${c.st}/${c.plan.length} · опыт +${ex}. Дальше: ${stepTxt(d, c.plan[c.st])}`, 3);
     try { renderQuest(); saveGame(true); } catch (e) {} if (S.panel && S.panel.startsWith('首')) openHead(d); }
@@ -109,6 +110,34 @@
       const d = here(); if (!DIDS.includes(d) || !open(d)) return; const c = CH(d); if (c.done) return; const s = c.plan[c.st], b = document.createElement('button'); b.className = 'qitem'; b.style.borderColor = '#7fd8ff';
       b.innerHTML = `<span class="t" style="color:#7fd8ff">[Ежедневно · ${DN[d]}] ${c.st + 1}/${c.plan.length}</span><br><span class="d">${stepTxt(d, s)}${s.k === 'talk' ? '' : ' ' + c.c + '/' + s.n}</span>`;
       b.onclick = () => go(d); l.appendChild(b); } catch (e) {} }; }
+
+  /* ---------- 2б) реванш с боссом района (11.12.2026) ----------
+     Открывается, когда ежедневная цепочка района на сегодня выполнена. Босс встаёт на свою сюжетную точку
+     на уровне героя (не ниже сюжетного), победа — раз в день: 20% уровня опыта, 💎15, кредиты, материалы района.
+     Отметка «побеждён сегодня» — CH(d).boss, сбрасывается вместе с цепочкой в 00:00 МСК. */
+  const BOSS = { u7: ['k9', () => POS.k9, 10], rust: ['ganzo', () => POS.ganzo, 20], docks: ['syhei', () => POS.syhei, 31], biz: ['wen', () => POS.wen, 42],
+    lantern: ['lunhun', () => POS.lunhun, 53], park: ['sairen', () => POS.sairen, 64], metro: ['gulei', () => POS.gulei, 75], tower: ['semin', () => POS.semin, 86], core: ['aurora', () => POS.aurora, 96] };
+  const rmLvl = d => Math.max(BOSS[d][2], Math.min(500, P.lvl || 1));
+  const rmOpen = d => { try { if (!open(d) || !BOSS[d] || !MOBS[BOSS[d][0]]) return false; const c = CH(d); return c.done && !c.boss; } catch (e) { return false; } };
+  function rmWin(d) { const c = CH(d); if (c.boss) return; c.boss = true; const out = [];
+    try { const ex = Math.round(expNeed(P.lvl) * 0.2); addExp(ex); out.push('опыт +' + ex); addCoins(Math.round(1500 * (1 + TOP[d] / 20))); } catch (e) {}
+    P.gems = (P.gems || 0) + 15; out.push('💎15'); for (const [k, n] of FINAL[d]) out.push(giveMat(k, n));
+    say1(headName(d), `${MOBS[BOSS[d][0]].name} повержен ещё раз. Район спит спокойно — до завтра.`);
+    toast(`👑 Реванш · ${DN[d]}: ${out.join(' · ')}`, 5); try { SFX.play('win'); } catch (e) {}
+    try { renderQuest(); saveGame(true); } catch (e) {} }
+  { const _ss = setupSpawners; setupSpawners = function () { _ss.apply(this, arguments);
+      for (const d of DIDS) { if (!BOSS[d] || !MOBS[BOSS[d][0]]) continue; let pt; try { pt = snapStand(BOSS[d][1]()); } catch (e) { continue; } if (!pt) continue;
+        const sp = { type: BOSS[d][0], lvl: BOSS[d][2], max: 1, pts: [pt], re: 4, dch: 1, rm: d, on: () => !!S.started && here() === d && rmOpen(d) };
+        Object.defineProperty(sp, 'lvl', { configurable: true, get: () => rmLvl(d), set: v => {} });
+        addSpawner(sp); } }; }
+  { const _km = killMob; killMob = function (m) { const was = m && !m.dead; const r = _km.apply(this, arguments);
+      try { if (was && m.dead && m.sp && m.sp.rm && S.started) rmWin(m.sp.rm); } catch (e) {} return r; }; }
+  { const _rq = renderQuest; renderQuest = function () { _rq.apply(this, arguments); try { const l = $('qlist'); if (!l || !S.started || (typeof inDungeon === 'function' && inDungeon())) return;
+      const d = here(); if (!DIDS.includes(d) || !rmOpen(d)) return; const b = document.createElement('button'); b.className = 'qitem'; b.style.borderColor = '#ff3ea5';
+      b.innerHTML = `<span class="t" style="color:#ff3ea5">[Реванш · ${DN[d]}]</span><br><span class="d">Победи: ${MOBS[BOSS[d][0]].name} · ур. ${rmLvl(d)}</span>`;
+      b.onclick = () => { closePanel(); S.autoQuest = false; P.target = null; P.attackIntent = false; S.manualUntil = S.time + 2; S.auto = true; try { renderAuto(); } catch (e) {}
+        const p = BOSS[d][1](); try { moveTo(p[0], p[1]); } catch (e) {} };
+      l.appendChild(b); } catch (e) {} }; }
 
   /* ---------- 3) тайники ---------- */
   const PER = 8, SEE = 2.6, REACH = 1.25, HOLD = 1.0;

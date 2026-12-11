@@ -56,7 +56,7 @@ function distRegister(id, o) { DREG[id] = o; DIST_INFO[id] = { n: o.n, sub: o.su
 const BOSS_OWN_CALLS = new Set(); // боссы со своей подмогой: общий вызов из bossUpdate им не нужен
 function bossCalls(type, lvl, calls, col) { BOSS_OWN_CALLS.add(type); const _dd = dealDamage; dealDamage = function (m, mult, opts) { const r = _dd.apply(this, arguments);
   if (m && m.type === type && !m.dead) { const f = m.hp / m.maxHp; for (const [th, kind, txt] of calls) if (f < th && !(m.calls || []).includes(th)) {
-    (m.calls = m.calls || []).push(th); for (let i = 0; i < 2; i++) { const s = spawnMob(kind, m.x + rnd(-2, 2), m.y + rnd(-2, 2), lvl, null); s.aggro = true; s.bossLink = m; } floatText(m.x, m.y - 1, txt, col || '#ff6a3a', true); } }
+    (m.calls = m.calls || []).push(th); for (let i = 0; i < 2; i++) { const s = spawnMob(kind, m.x + rnd(-2, 2), m.y + rnd(-2, 2), Math.max(lvl, (m.lvl || lvl) - 2), null); s.aggro = true; s.bossLink = m; } floatText(m.x, m.y - 1, txt, col || '#ff6a3a', true); } }
   return r; }; }
 const NAMED_MOBS = {}; // у вида «mafia» над головой пишется имя
 { const _sm = spawnMob; spawnMob = function (type, x, y, lvl, sp) { const m = _sm.apply(this, arguments); if (m && NAMED_MOBS[type]) m.name = MOBS[type].name; return m; }; }
@@ -379,7 +379,7 @@ Object.assign(MOBS, {
   spore: { name: 'Споровый дрон', hp: 120, dmg: 11, spd: 1.9, range: 5, aggro: 7, aint: 2.0, exp: 28, r: 0.38, look: 'drone', col: '#9be15d', ranged: true, puddle: true },
   gardener: { name: 'Садовник-07', hp: 2400, dmg: 22, spd: 1.7, range: 2.2, aggro: 9, aint: 1.6, exp: 214, r: 0.95, look: 'mech', col: '#3ddc84', elite: true, shielded: true },
   tbug: { name: 'Хроно-жук', hp: 135, dmg: 11, spd: 3.0, range: 1.0, aggro: 5, aint: 1.0, exp: 28, r: 0.38, look: 'bug', col: '#ffd36a' },
-  sairen: { name: 'Доктор Сайрен Ко', hp: 7000, dmg: 27, spd: 2.1, range: 2.4, aggro: 12, aint: 1.4, exp: 535, r: 1.1, look: 'mafia', col: '#2de2e6', boss: true },
+  sairen: { name: 'Доктор Сайрен Ко', hp: 10400, dmg: 31, spd: 2.1, range: 2.4, aggro: 12, aint: 1.4, exp: 535, r: 1.1, look: 'mafia', col: '#2de2e6', boss: true },
 });
 NAMED_MOBS.sairen = 1;
 
@@ -476,7 +476,7 @@ Object.assign(MOBS, {
   imag: { name: 'Маг с имплантами', hp: 130, dmg: 13, spd: 2.0, range: 6, aggro: 8, aint: 2.1, exp: 31, r: 0.4, look: 'android', col: '#ff3ea5', ranged: true, puddle: true },
   krot: { name: 'Проходческий щит «Крот»', hp: 2600, dmg: 23, spd: 1.5, range: 2.4, aggro: 9, aint: 1.7, exp: 237, r: 1.0, look: 'mech', col: '#ff9a3a', elite: true, shielded: true },
   techo: { name: 'Эхо из тоннеля', hp: 150, dmg: 12, spd: 3.1, range: 1.0, aggro: 5, aint: 1.0, exp: 31, r: 0.38, look: 'bug', col: '#9ff7f9' },
-  gulei: { name: 'Прораб «Фундамента» Гу Лэй', hp: 7400, dmg: 29, spd: 2.2, range: 2.4, aggro: 12, aint: 1.4, exp: 593, r: 1.15, look: 'mafia', col: '#b07cff', boss: true },
+  gulei: { name: 'Прораб «Фундамента» Гу Лэй', hp: 11300, dmg: 35, spd: 2.2, range: 2.4, aggro: 12, aint: 1.4, exp: 593, r: 1.15, look: 'mafia', col: '#b07cff', boss: true },
 });
 NAMED_MOBS.gulei = 1;
 
@@ -579,7 +579,7 @@ Object.assign(MOBS, {
   titan: { name: 'Охранный титан «Рассвет»', hp: 2600, dmg: 22, spd: 1.6, range: 2.4, aggro: 9, aint: 1.6, exp: 263, r: 1.05, look: 'mech', col: '#ffd54a', elite: true, shielded: true },
   tshard: { name: 'Осколок завтрашнего дня', hp: 165, dmg: 14, spd: 3.1, range: 1.0, aggro: 5, aint: 1.0, exp: 34, r: 0.38, look: 'bug', col: '#fff1cf' },
   pylon: { name: 'Пилон-щит', hp: 900, dmg: 12, spd: 0, range: 7, aggro: 8, aint: 3.2, exp: 60, r: 0.5, look: 'turret', col: '#ffd54a', beam: true },
-  semin: { name: 'Директор Шпилей Сэ Мин', hp: 8400, dmg: 30, spd: 2.2, range: 2.4, aggro: 12, aint: 1.4, exp: 659, r: 1.15, look: 'mafia', col: '#ffd54a', boss: true },
+  semin: { name: 'Директор Шпилей Сэ Мин', hp: 12000, dmg: 39, spd: 2.2, range: 2.4, aggro: 12, aint: 1.4, exp: 659, r: 1.15, look: 'mafia', col: '#ffd54a', boss: true },
 });
 NAMED_MOBS.semin = 1;
 
@@ -704,7 +704,7 @@ Object.assign(MOBS, {
   vorb: { name: 'Командир BlackRose Ворон', hp: 5600, dmg: 27, spd: 2.5, range: 2.2, aggro: 10, aint: 1.3, exp: 293, r: 1.0, look: 'mafia', col: '#ff3c5a', elite: true },
   pshard: { name: 'Осколок портала', hp: 195, dmg: 16, spd: 3.2, range: 1.0, aggro: 5, aint: 1.0, exp: 38, r: 0.38, look: 'bug', col: '#ff7ac0' },
   anchor: { name: 'Якорь времени', hp: 1300, dmg: 14, spd: 0, range: 7, aggro: 8, aint: 3.0, exp: 70, r: 0.5, look: 'turret', col: '#ff2340', beam: true },
-  aurora: { name: 'Аврора — Утренняя Звезда', hp: 12500, dmg: 27, spd: 2.3, range: 2.5, aggro: 14, aint: 1.3, exp: 733, r: 1.25, look: 'mafia', col: '#ff2340', boss: true },
+  aurora: { name: 'Аврора — Утренняя Звезда', hp: 13000, dmg: 45, spd: 2.3, range: 2.5, aggro: 14, aint: 1.3, exp: 733, r: 1.25, look: 'mafia', col: '#ff2340', boss: true },
 });
 NAMED_MOBS.vorb = 1; NAMED_MOBS.aurora = 1;
 

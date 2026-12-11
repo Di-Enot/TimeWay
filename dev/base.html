@@ -1673,11 +1673,9 @@ function mobUpdate(m, dt) {
   if (m.aggro && !d.boss && !d.elite && !m.dboss && (!visible || dist(m.x, m.y, m.sx, m.sy) > 11)) m.aggro = false;
   if ((d.boss || d.elite) && P.dead) m.aggro = false;
   if ((d.boss || d.elite) && m.aggro && !visible) { m.aCd = Math.max(m.aCd, 0.3); }
-  // поводок боссов и элиты на карте: дальше 25 клеток от точки появления — бросают бой, идут домой и восстанавливаются
-  if ((d.boss || d.elite) && m.sp && !m.dboss) {
-    if (m.aggro && dist(m.x, m.y, m.sx, m.sy) > 25) { m.aggro = false; m.act = null; m.leashT = 1; floatText(m.x, m.y, 'ОТСТУПАЕТ', '#9ff7f9'); }
-    if (m.leashT && !m.aggro && dist(m.x, m.y, m.sx, m.sy) < 1) { m.hp = m.maxHp; m.phase = 1; m.summoned = 0; m.cool = 0; m.leashT = 0; }
-  }
+  // поводок боссов и элиты на карте: дальше 25 клеток от точки появления — бросают бой и идут домой.
+  // ОЗ не восстанавливаем: прогресс игрока по боссу сохраняется (как правило HOLD в districts.js)
+  if ((d.boss || d.elite) && m.sp && !m.dboss && m.aggro && dist(m.x, m.y, m.sx, m.sy) > 25) { m.aggro = false; m.act = null; floatText(m.x, m.y, 'ОТСТУПАЕТ', '#9ff7f9'); }
   if (d.shielded) { m.shieldT += dt; if (m.shield && m.shieldT > 6) { m.shield = false; m.shieldT = 0; floatText(m.x, m.y, 'щит упал', '#2de2e6'); } else if (!m.shield && m.shieldT > 4) { m.shield = true; m.shieldT = 0; } }
   if (m.dboss) return dBossUpdate(m, dt, dp, visible);
   if (d.boss) return bossUpdate(m, dt, dp, visible, spd);
@@ -1718,7 +1716,7 @@ function bossUpdate(m, dt, dp, visible, spd) {
   const newPhase = hpP > 0.6 ? 1 : hpP > 0.25 ? 2 : 3;
   const isK9 = m.type === 'k9', bn = m.d.name || 'Босс', ownCalls = typeof BOSS_OWN_CALLS !== 'undefined' && BOSS_OWN_CALLS.has(m.type);
   if (newPhase !== m.phase) { m.phase = newPhase; const tx = isK9 ? (newPhase === 2 ? 'K-9: «ТРЕВОГА. ВЫЗЫВАЮ ПОДКРЕПЛЕНИЕ»' : 'K-9 перегревается! После тарана он остывает — бей!') : newPhase === 3 ? `${bn} в ярости! После рывка выдыхается — бей!` : ownCalls ? '' : `${bn} зовёт подмогу!`; if (tx) toast(tx); }
-  if (!ownCalls && m.phase >= 2 && m.summoned < (hpP < 0.4 ? 2 : 1)) { m.summoned++; const at = isK9 ? 'scout' : bossAddType(m), al = isK9 ? 9 : Math.max(1, (m.lvl || 10) - 1); for (let i = 0; i < 4; i++) { const a = i / 4 * TAU; const x = m.x + Math.cos(a) * 2.5, y = m.y + Math.sin(a) * 2.5; if (canStand(x, y)) { spawnMob(at, x, y, al, null).aggro = true; } } }
+  if (!ownCalls && m.phase >= 2 && m.summoned < (hpP < 0.4 ? 2 : 1)) { m.summoned++; const at = isK9 ? 'scout' : bossAddType(m), al = Math.max(1, (m.lvl || 10) - 1); for (let i = 0; i < 4; i++) { const a = i / 4 * TAU; const x = m.x + Math.cos(a) * 2.5, y = m.y + Math.sin(a) * 2.5; if (canStand(x, y)) { spawnMob(at, x, y, al, null).aggro = true; } } }
   if (m.cool > 0) { m.cool -= dt; m.stunT = 0; return; }
   if (m.act === 'charge') { m.actT -= dt; moveMob(m, m.vx * 11 * dt, m.vy * 11 * dt); if (!m.hit && dist(m.x, m.y, P.x, P.y) < 1.4) { m.hit = true; hurtPlayer(m.dmg * 3.5, m); } if (m.actT <= 0) { m.act = null; if (m.phase === 3) { m.cool = 3; floatText(m.x, m.y, 'ОСТЫВАЕТ', '#9ff7f9', true); } } return; }
   if (m.act) return; // ждёт телеграф

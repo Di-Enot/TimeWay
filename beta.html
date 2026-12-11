@@ -1696,11 +1696,9 @@ function mobUpdate(m, dt) {
   if (m.aggro && !d.boss && !d.elite && !m.dboss && (!visible || dist(m.x, m.y, m.sx, m.sy) > 11)) m.aggro = false;
   if ((d.boss || d.elite) && P.dead) m.aggro = false;
   if ((d.boss || d.elite) && m.aggro && !visible) { m.aCd = Math.max(m.aCd, 0.3); }
-  // поводок боссов и элиты на карте: дальше 25 клеток от точки появления — бросают бой, идут домой и восстанавливаются
-  if ((d.boss || d.elite) && m.sp && !m.dboss) {
-    if (m.aggro && dist(m.x, m.y, m.sx, m.sy) > 25) { m.aggro = false; m.act = null; m.leashT = 1; floatText(m.x, m.y, 'ОТСТУПАЕТ', '#9ff7f9'); }
-    if (m.leashT && !m.aggro && dist(m.x, m.y, m.sx, m.sy) < 1) { m.hp = m.maxHp; m.phase = 1; m.summoned = 0; m.cool = 0; m.leashT = 0; }
-  }
+  // поводок боссов и элиты на карте: дальше 25 клеток от точки появления — бросают бой и идут домой.
+  // ОЗ не восстанавливаем: прогресс игрока по боссу сохраняется (как правило HOLD в districts.js)
+  if ((d.boss || d.elite) && m.sp && !m.dboss && m.aggro && dist(m.x, m.y, m.sx, m.sy) > 25) { m.aggro = false; m.act = null; floatText(m.x, m.y, 'ОТСТУПАЕТ', '#9ff7f9'); }
   if (d.shielded) { m.shieldT += dt; if (m.shield && m.shieldT > 6) { m.shield = false; m.shieldT = 0; floatText(m.x, m.y, 'щит упал', '#2de2e6'); } else if (!m.shield && m.shieldT > 4) { m.shield = true; m.shieldT = 0; } }
   if (m.dboss) return dBossUpdate(m, dt, dp, visible);
   if (d.boss) return bossUpdate(m, dt, dp, visible, spd);
@@ -1741,7 +1739,7 @@ function bossUpdate(m, dt, dp, visible, spd) {
   const newPhase = hpP > 0.6 ? 1 : hpP > 0.25 ? 2 : 3;
   const isK9 = m.type === 'k9', bn = m.d.name || 'Босс', ownCalls = typeof BOSS_OWN_CALLS !== 'undefined' && BOSS_OWN_CALLS.has(m.type);
   if (newPhase !== m.phase) { m.phase = newPhase; const tx = isK9 ? (newPhase === 2 ? 'K-9: «ТРЕВОГА. ВЫЗЫВАЮ ПОДКРЕПЛЕНИЕ»' : 'K-9 перегревается! После тарана он остывает — бей!') : newPhase === 3 ? `${bn} в ярости! После рывка выдыхается — бей!` : ownCalls ? '' : `${bn} зовёт подмогу!`; if (tx) toast(tx); }
-  if (!ownCalls && m.phase >= 2 && m.summoned < (hpP < 0.4 ? 2 : 1)) { m.summoned++; const at = isK9 ? 'scout' : bossAddType(m), al = isK9 ? 9 : Math.max(1, (m.lvl || 10) - 1); for (let i = 0; i < 4; i++) { const a = i / 4 * TAU; const x = m.x + Math.cos(a) * 2.5, y = m.y + Math.sin(a) * 2.5; if (canStand(x, y)) { spawnMob(at, x, y, al, null).aggro = true; } } }
+  if (!ownCalls && m.phase >= 2 && m.summoned < (hpP < 0.4 ? 2 : 1)) { m.summoned++; const at = isK9 ? 'scout' : bossAddType(m), al = Math.max(1, (m.lvl || 10) - 1); for (let i = 0; i < 4; i++) { const a = i / 4 * TAU; const x = m.x + Math.cos(a) * 2.5, y = m.y + Math.sin(a) * 2.5; if (canStand(x, y)) { spawnMob(at, x, y, al, null).aggro = true; } } }
   if (m.cool > 0) { m.cool -= dt; m.stunT = 0; return; }
   if (m.act === 'charge') { m.actT -= dt; moveMob(m, m.vx * 11 * dt, m.vy * 11 * dt); if (!m.hit && dist(m.x, m.y, P.x, P.y) < 1.4) { m.hit = true; hurtPlayer(m.dmg * 3.5, m); } if (m.actT <= 0) { m.act = null; if (m.phase === 3) { m.cool = 3; floatText(m.x, m.y, 'ОСТЫВАЕТ', '#9ff7f9', true); } } return; }
   if (m.act) return; // ждёт телеграф
@@ -4774,7 +4772,7 @@ function distRegister(id, o) { DREG[id] = o; DIST_INFO[id] = { n: o.n, sub: o.su
 const BOSS_OWN_CALLS = new Set(); // боссы со своей подмогой: общий вызов из bossUpdate им не нужен
 function bossCalls(type, lvl, calls, col) { BOSS_OWN_CALLS.add(type); const _dd = dealDamage; dealDamage = function (m, mult, opts) { const r = _dd.apply(this, arguments);
   if (m && m.type === type && !m.dead) { const f = m.hp / m.maxHp; for (const [th, kind, txt] of calls) if (f < th && !(m.calls || []).includes(th)) {
-    (m.calls = m.calls || []).push(th); for (let i = 0; i < 2; i++) { const s = spawnMob(kind, m.x + rnd(-2, 2), m.y + rnd(-2, 2), lvl, null); s.aggro = true; s.bossLink = m; } floatText(m.x, m.y - 1, txt, col || '#ff6a3a', true); } }
+    (m.calls = m.calls || []).push(th); for (let i = 0; i < 2; i++) { const s = spawnMob(kind, m.x + rnd(-2, 2), m.y + rnd(-2, 2), Math.max(lvl, (m.lvl || lvl) - 2), null); s.aggro = true; s.bossLink = m; } floatText(m.x, m.y - 1, txt, col || '#ff6a3a', true); } }
   return r; }; }
 const NAMED_MOBS = {}; // у вида «mafia» над головой пишется имя
 { const _sm = spawnMob; spawnMob = function (type, x, y, lvl, sp) { const m = _sm.apply(this, arguments); if (m && NAMED_MOBS[type]) m.name = MOBS[type].name; return m; }; }
@@ -5097,7 +5095,7 @@ Object.assign(MOBS, {
   spore: { name: 'Споровый дрон', hp: 120, dmg: 11, spd: 1.9, range: 5, aggro: 7, aint: 2.0, exp: 28, r: 0.38, look: 'drone', col: '#9be15d', ranged: true, puddle: true },
   gardener: { name: 'Садовник-07', hp: 2400, dmg: 22, spd: 1.7, range: 2.2, aggro: 9, aint: 1.6, exp: 214, r: 0.95, look: 'mech', col: '#3ddc84', elite: true, shielded: true },
   tbug: { name: 'Хроно-жук', hp: 135, dmg: 11, spd: 3.0, range: 1.0, aggro: 5, aint: 1.0, exp: 28, r: 0.38, look: 'bug', col: '#ffd36a' },
-  sairen: { name: 'Доктор Сайрен Ко', hp: 7000, dmg: 27, spd: 2.1, range: 2.4, aggro: 12, aint: 1.4, exp: 535, r: 1.1, look: 'mafia', col: '#2de2e6', boss: true },
+  sairen: { name: 'Доктор Сайрен Ко', hp: 10400, dmg: 31, spd: 2.1, range: 2.4, aggro: 12, aint: 1.4, exp: 535, r: 1.1, look: 'mafia', col: '#2de2e6', boss: true },
 });
 NAMED_MOBS.sairen = 1;
 
@@ -5194,7 +5192,7 @@ Object.assign(MOBS, {
   imag: { name: 'Маг с имплантами', hp: 130, dmg: 13, spd: 2.0, range: 6, aggro: 8, aint: 2.1, exp: 31, r: 0.4, look: 'android', col: '#ff3ea5', ranged: true, puddle: true },
   krot: { name: 'Проходческий щит «Крот»', hp: 2600, dmg: 23, spd: 1.5, range: 2.4, aggro: 9, aint: 1.7, exp: 237, r: 1.0, look: 'mech', col: '#ff9a3a', elite: true, shielded: true },
   techo: { name: 'Эхо из тоннеля', hp: 150, dmg: 12, spd: 3.1, range: 1.0, aggro: 5, aint: 1.0, exp: 31, r: 0.38, look: 'bug', col: '#9ff7f9' },
-  gulei: { name: 'Прораб «Фундамента» Гу Лэй', hp: 7400, dmg: 29, spd: 2.2, range: 2.4, aggro: 12, aint: 1.4, exp: 593, r: 1.15, look: 'mafia', col: '#b07cff', boss: true },
+  gulei: { name: 'Прораб «Фундамента» Гу Лэй', hp: 11300, dmg: 35, spd: 2.2, range: 2.4, aggro: 12, aint: 1.4, exp: 593, r: 1.15, look: 'mafia', col: '#b07cff', boss: true },
 });
 NAMED_MOBS.gulei = 1;
 
@@ -5297,7 +5295,7 @@ Object.assign(MOBS, {
   titan: { name: 'Охранный титан «Рассвет»', hp: 2600, dmg: 22, spd: 1.6, range: 2.4, aggro: 9, aint: 1.6, exp: 263, r: 1.05, look: 'mech', col: '#ffd54a', elite: true, shielded: true },
   tshard: { name: 'Осколок завтрашнего дня', hp: 165, dmg: 14, spd: 3.1, range: 1.0, aggro: 5, aint: 1.0, exp: 34, r: 0.38, look: 'bug', col: '#fff1cf' },
   pylon: { name: 'Пилон-щит', hp: 900, dmg: 12, spd: 0, range: 7, aggro: 8, aint: 3.2, exp: 60, r: 0.5, look: 'turret', col: '#ffd54a', beam: true },
-  semin: { name: 'Директор Шпилей Сэ Мин', hp: 8400, dmg: 30, spd: 2.2, range: 2.4, aggro: 12, aint: 1.4, exp: 659, r: 1.15, look: 'mafia', col: '#ffd54a', boss: true },
+  semin: { name: 'Директор Шпилей Сэ Мин', hp: 12000, dmg: 39, spd: 2.2, range: 2.4, aggro: 12, aint: 1.4, exp: 659, r: 1.15, look: 'mafia', col: '#ffd54a', boss: true },
 });
 NAMED_MOBS.semin = 1;
 
@@ -5422,7 +5420,7 @@ Object.assign(MOBS, {
   vorb: { name: 'Командир BlackRose Ворон', hp: 5600, dmg: 27, spd: 2.5, range: 2.2, aggro: 10, aint: 1.3, exp: 293, r: 1.0, look: 'mafia', col: '#ff3c5a', elite: true },
   pshard: { name: 'Осколок портала', hp: 195, dmg: 16, spd: 3.2, range: 1.0, aggro: 5, aint: 1.0, exp: 38, r: 0.38, look: 'bug', col: '#ff7ac0' },
   anchor: { name: 'Якорь времени', hp: 1300, dmg: 14, spd: 0, range: 7, aggro: 8, aint: 3.0, exp: 70, r: 0.5, look: 'turret', col: '#ff2340', beam: true },
-  aurora: { name: 'Аврора — Утренняя Звезда', hp: 12500, dmg: 27, spd: 2.3, range: 2.5, aggro: 14, aint: 1.3, exp: 733, r: 1.25, look: 'mafia', col: '#ff2340', boss: true },
+  aurora: { name: 'Аврора — Утренняя Звезда', hp: 13000, dmg: 45, spd: 2.3, range: 2.5, aggro: 14, aint: 1.3, exp: 733, r: 1.25, look: 'mafia', col: '#ff2340', boss: true },
 });
 NAMED_MOBS.vorb = 1; NAMED_MOBS.aurora = 1;
 
@@ -13336,6 +13334,7 @@ catHtml = (function (_c) { return function () { return _c().replace(/grid-templa
       try { addExp(Math.round(expNeed(P.lvl) * 0.15 * expK(d))); } catch (e) {} P.gems = (P.gems || 0) + 10; out.push('💎10');
       for (const [k, n] of FINAL[d]) out.push(giveMat(k, n)); try { if (typeof dlBox === 'function') out.push(dlBox()); } catch (e) {}
       say1(headName(d), 'Район тебе обязан. Завтра будут новые дела — заходи.');
+      if (BOSS[d] && MOBS[BOSS[d][0]]) say1(headName(d), `И ещё. ${MOBS[BOSS[d][0]].name} снова поднял голову. Хочешь настоящей драки — реванш в списке заданий.`);
       toast(`🏁 Ежедневная цепочка «${DN[d]}» выполнена: ${out.join(' · ')}`, 5); try { SFX.play('win'); } catch (e) {} }
     else toast(`✔ ${DN[d]} · шаг ${c.st}/${c.plan.length} · опыт +${ex}. Дальше: ${stepTxt(d, c.plan[c.st])}`, 3);
     try { renderQuest(); saveGame(true); } catch (e) {} if (S.panel && S.panel.startsWith('首')) openHead(d); }
@@ -13369,6 +13368,34 @@ catHtml = (function (_c) { return function () { return _c().replace(/grid-templa
       const d = here(); if (!DIDS.includes(d) || !open(d)) return; const c = CH(d); if (c.done) return; const s = c.plan[c.st], b = document.createElement('button'); b.className = 'qitem'; b.style.borderColor = '#7fd8ff';
       b.innerHTML = `<span class="t" style="color:#7fd8ff">[Ежедневно · ${DN[d]}] ${c.st + 1}/${c.plan.length}</span><br><span class="d">${stepTxt(d, s)}${s.k === 'talk' ? '' : ' ' + c.c + '/' + s.n}</span>`;
       b.onclick = () => go(d); l.appendChild(b); } catch (e) {} }; }
+
+  /* ---------- 2б) реванш с боссом района (11.12.2026) ----------
+     Открывается, когда ежедневная цепочка района на сегодня выполнена. Босс встаёт на свою сюжетную точку
+     на уровне героя (не ниже сюжетного), победа — раз в день: 20% уровня опыта, 💎15, кредиты, материалы района.
+     Отметка «побеждён сегодня» — CH(d).boss, сбрасывается вместе с цепочкой в 00:00 МСК. */
+  const BOSS = { u7: ['k9', () => POS.k9, 10], rust: ['ganzo', () => POS.ganzo, 20], docks: ['syhei', () => POS.syhei, 31], biz: ['wen', () => POS.wen, 42],
+    lantern: ['lunhun', () => POS.lunhun, 53], park: ['sairen', () => POS.sairen, 64], metro: ['gulei', () => POS.gulei, 75], tower: ['semin', () => POS.semin, 86], core: ['aurora', () => POS.aurora, 96] };
+  const rmLvl = d => Math.max(BOSS[d][2], Math.min(500, P.lvl || 1));
+  const rmOpen = d => { try { if (!open(d) || !BOSS[d] || !MOBS[BOSS[d][0]]) return false; const c = CH(d); return c.done && !c.boss; } catch (e) { return false; } };
+  function rmWin(d) { const c = CH(d); if (c.boss) return; c.boss = true; const out = [];
+    try { const ex = Math.round(expNeed(P.lvl) * 0.2); addExp(ex); out.push('опыт +' + ex); addCoins(Math.round(1500 * (1 + TOP[d] / 20))); } catch (e) {}
+    P.gems = (P.gems || 0) + 15; out.push('💎15'); for (const [k, n] of FINAL[d]) out.push(giveMat(k, n));
+    say1(headName(d), `${MOBS[BOSS[d][0]].name} повержен ещё раз. Район спит спокойно — до завтра.`);
+    toast(`👑 Реванш · ${DN[d]}: ${out.join(' · ')}`, 5); try { SFX.play('win'); } catch (e) {}
+    try { renderQuest(); saveGame(true); } catch (e) {} }
+  { const _ss = setupSpawners; setupSpawners = function () { _ss.apply(this, arguments);
+      for (const d of DIDS) { if (!BOSS[d] || !MOBS[BOSS[d][0]]) continue; let pt; try { pt = snapStand(BOSS[d][1]()); } catch (e) { continue; } if (!pt) continue;
+        const sp = { type: BOSS[d][0], lvl: BOSS[d][2], max: 1, pts: [pt], re: 4, dch: 1, rm: d, on: () => !!S.started && here() === d && rmOpen(d) };
+        Object.defineProperty(sp, 'lvl', { configurable: true, get: () => rmLvl(d), set: v => {} });
+        addSpawner(sp); } }; }
+  { const _km = killMob; killMob = function (m) { const was = m && !m.dead; const r = _km.apply(this, arguments);
+      try { if (was && m.dead && m.sp && m.sp.rm && S.started) rmWin(m.sp.rm); } catch (e) {} return r; }; }
+  { const _rq = renderQuest; renderQuest = function () { _rq.apply(this, arguments); try { const l = $('qlist'); if (!l || !S.started || (typeof inDungeon === 'function' && inDungeon())) return;
+      const d = here(); if (!DIDS.includes(d) || !rmOpen(d)) return; const b = document.createElement('button'); b.className = 'qitem'; b.style.borderColor = '#ff3ea5';
+      b.innerHTML = `<span class="t" style="color:#ff3ea5">[Реванш · ${DN[d]}]</span><br><span class="d">Победи: ${MOBS[BOSS[d][0]].name} · ур. ${rmLvl(d)}</span>`;
+      b.onclick = () => { closePanel(); S.autoQuest = false; P.target = null; P.attackIntent = false; S.manualUntil = S.time + 2; S.auto = true; try { renderAuto(); } catch (e) {}
+        const p = BOSS[d][1](); try { moveTo(p[0], p[1]); } catch (e) {} };
+      l.appendChild(b); } catch (e) {} }; }
 
   /* ---------- 3) тайники ---------- */
   const PER = 8, SEE = 2.6, REACH = 1.25, HOLD = 1.0;
