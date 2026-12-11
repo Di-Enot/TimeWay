@@ -1808,8 +1808,8 @@ function killMob(m) {
 function playerRange() { return CLS[P.cls].range; }
 function basicAttack(m) {
   const c = CLS[P.cls]; P.aCd = c.aint; P.face = Math.atan2(m.y - P.y, m.x - P.x);
-  if (c.range > 2.5) S.projs.push({ x: P.x, y: P.y, z: 0.9, tx: m, spd: 14, from: 'p', mult: c.bmul, col: c.color });
-  else { dealDamage(m, c.bmul); S.fx.push({ type: 'slash', x: m.x, y: m.y, a: P.face, col: c.color, life: 0.18, t: 0 }); }
+  if (c.range > 2.5) S.projs.push({ x: P.x, y: P.y, z: 0.9, tx: m, spd: 14, from: 'p', mult: c.bmul, col: c.color, basic: 1 });
+  else { dealDamage(m, c.bmul, { basic: 1 }); S.fx.push({ type: 'slash', x: m.x, y: m.y, a: P.face, col: c.color, life: 0.18, t: 0 }); }
 }
 function coneMob(aim, range, half) { let best = null, bd = 1e9; for (const o of S.mobs) { if (o.dead) continue; const dx = o.x - P.x, dy = o.y - P.y, d = Math.hypot(dx, dy); if (d > range + o.d.r * 0.5) continue; const an = Math.abs(Math.atan2(aim[0] * dy - aim[1] * dx, aim[0] * dx + aim[1] * dy)); if (an > half) continue; const sc = d + an * 3; if (sc < bd) { bd = sc; best = o; } } return best; }
 function castSkill(slot, aim) {
@@ -1970,7 +1970,7 @@ function update(dt) {
   // снаряды
   for (const pr of S.projs) {
     const t = pr.tx, tx = t.x, ty = t.y, d = dist(pr.x, pr.y, tx, ty), s = pr.spd * dt;
-    if (d <= s || (t.dead && pr.from === 'p')) { pr.done = true; if (pr.from === 'p') { if (!t.dead) dealDamage(t, pr.mult, { col: pr.col }); } else hurtPlayer(pr.dmg); }
+    if (d <= s || (t.dead && pr.from === 'p')) { pr.done = true; if (pr.from === 'p') { if (!t.dead) dealDamage(t, pr.mult, pr.basic ? { col: pr.col, basic: 1 } : { col: pr.col }); } else hurtPlayer(pr.dmg); }
     else { pr.x += (tx - pr.x) / d * s; pr.y += (ty - pr.y) / d * s; }
   }
   S.projs = S.projs.filter(p => !p.done);
@@ -9602,7 +9602,7 @@ const _recalcSub = recalc; recalc = function () { _recalcSub(); if (P.sub == nul
   if (k === 'assassin0') P.crit += 6; if (k === 'assassin1') P.eva += 5; P.hp = Math.min(P.maxHp, Math.round(P.maxHp * r)); subApplyRange(); };
 const _skDmgSub = skDmgK; skDmgK = function (sid) { let k = _skDmgSub(sid); const s = P.cls + P.sub, aoe = SKT[sid] && SKT[sid].kind === 'aoe';
   if (s === 'mage0') k *= 1.12; if (aoe && s === 'warrior0') k *= 1.15; if (aoe && s === 'gunner1') k *= 1.20; return k; };
-const _ddSub = dealDamage; dealDamage = function (m, mult, opts = {}) { const basic = !opts || Object.keys(opts).length === 0; if (basic && P.cls === 'gunner' && P.sub === 0) mult *= 1.15;
+const _ddSub = dealDamage; dealDamage = function (m, mult, opts = {}) { const basic = !!(opts && opts.basic); /* 11.12.2026: снаряд стрелка передавал { col } — бонус Ганслингера к обычным атакам не срабатывал */ if (basic && P.cls === 'gunner' && P.sub === 0) mult *= 1.15;
   const r = _ddSub(m, mult, opts); if (P.cls === 'occult' && P.sub === 0 && r > 0) P.hp = Math.min(P.maxHp, P.hp + r * 0.06); return r; };
 // дух-помощник Даоса
 setInterval(() => { if (!S.started || P.dead || P.cls !== 'mage' || P.sub !== 1) return; const m = P.target && !P.target.dead && dist(P.x, P.y, P.target.x, P.target.y) < 7 ? P.target : nearestMob(6); if (!m) return;
