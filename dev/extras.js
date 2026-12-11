@@ -28,7 +28,7 @@
   const MOBT = { docks: ['thug', 'smug', 'loader', 'eel'], biz: ['guard', 'courier', 'cmage', 'moth'], lantern: ['triad', 'knife', 'wisp', 'centi'], park: ['warden', 'wildyk', 'spore', 'tbug'],
     metro: ['cyworker', 'tdrone', 'imag', 'techo'], tower: ['storm', 'sniper', 'sdrone', 'tshard'], core: ['legion', 'chound', 'cwatch', 'pshard'] };
   const ELITE = { u7: ['hound', () => POS.hound], rust: ['golem', () => POS.golem], docks: ['crane', () => POS.crane], biz: ['audit', () => POS.audit], lantern: ['shishi', () => POS.shishi],
-    park: ['gardener', () => POS.gardener], metro: ['krot', () => POS.krot], tower: ['titan', () => POS.titan], core: ['titan', () => POS.vorb] };
+    park: ['gardener', () => POS.gardener], metro: ['krot', () => POS.krot], tower: ['titan', () => POS.titan], core: ['vorb', () => POS.vorb] };
   const dOf = y => { try { return districtOf(y); } catch (e) { return ''; } };
   const here = () => { const d = dOf(P.y); return d === 'sklad' ? 'u7' : d; };
   const day = () => (typeof DL_DAY === 'function' ? DL_DAY() : new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10));

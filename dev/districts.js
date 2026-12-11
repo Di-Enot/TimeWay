@@ -53,7 +53,8 @@ function distRegister(id, o) { DREG[id] = o; DIST_INFO[id] = { n: o.n, sub: o.su
   for (const n of o.npc || []) { Object.assign(n, { dist: id, bub: null, bt: -10, k: 0 }); n.p = snapStand(n.p); NPCS.push(n); }
   if (o.mira) MIRA_STEPS.push({ from: o.mira.from, d: id, p: snapStand(o.mira.p) }); }
 // босс с подмогой по порогам здоровья: [[доля, тип, текст], …]
-function bossCalls(type, lvl, calls, col) { const _dd = dealDamage; dealDamage = function (m, mult, opts) { const r = _dd.apply(this, arguments);
+const BOSS_OWN_CALLS = new Set(); // боссы со своей подмогой: общий вызов из bossUpdate им не нужен
+function bossCalls(type, lvl, calls, col) { BOSS_OWN_CALLS.add(type); const _dd = dealDamage; dealDamage = function (m, mult, opts) { const r = _dd.apply(this, arguments);
   if (m && m.type === type && !m.dead) { const f = m.hp / m.maxHp; for (const [th, kind, txt] of calls) if (f < th && !(m.calls || []).includes(th)) {
     (m.calls = m.calls || []).push(th); for (let i = 0; i < 2; i++) { const s = spawnMob(kind, m.x + rnd(-2, 2), m.y + rnd(-2, 2), lvl, null); s.aggro = true; s.bossLink = m; } floatText(m.x, m.y - 1, txt, col || '#ff6a3a', true); } }
   return r; }; }
@@ -162,7 +163,7 @@ distRegister('docks', { n: 'Склады', sub: 'Росток · район 3 ·
     { n: 'Крановщица Ни', r: 'Кладбище кранов', p: DK(96, 44), c: '#ffd54a', look: 'woman',
       l: () => qi <= QD0 + 5 ? ['Мой кран ночью ходит сам. На ногах. Я не пьяная, честно.', 'Грузчики-дроны слушают не меня, а какую-то утреннюю звезду.'] : ['Журавль больше не ходит. Буду скучать… нет, не буду.', 'Хочешь, научу управлять краном? Шучу. Он сломан. Тобой.'] },
     { n: 'Подмастерье Шэн', r: 'Холодильники', p: DK(104, 86), c: '#7fd8ff', look: 'man', from: () => qi > QD0 + 6,
-      l: () => ['Руки до сих пор не отогрелись. Зато голова ясная.', 'Сиро слушается тебя? Он упрямый. Весь в учителя.', 'Тао держат на четвёртом этаже Склада Хэйхэ. Ошейник ломается, если ударить по нему как следует.'] },
+      l: () => ['Руки до сих пор не отогрелись. Зато голова ясная.', 'Сиро слушается тебя? Он упрямый. Весь в учителя.', 'Тао держат на первом этаже Склада Хэйхэ. Ошейник ломается, если ударить по нему как следует.'] },
   ] });
 
 /* =================== РАЙОН 4: ДЕЛОВОЙ КВАРТАЛ (34–44) =================== */

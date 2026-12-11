@@ -108,9 +108,9 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cu
 
 /* chat & tabs */
 #chat{position:absolute;left:6px;right:6px;height:50px;background:rgba(8,10,22,.78);border:1px solid rgba(138,92,255,.35);padding:3px 8px;font-size:10.5px;line-height:1.4;overflow:hidden;pointer-events:none}
-#tabs{position:absolute;left:0;right:0;bottom:10px;height:80px;display:flex;align-items:center;padding:0 6px;gap:3px;background:rgba(6,6,14,.93);border-top:1px solid rgba(45,226,230,.5)}
+#tabs{position:absolute;left:0;right:0;bottom:10px;height:80px;display:flex;align-items:center;justify-content:center;padding:0 6px;gap:3px;background:rgba(6,6,14,.93);border-top:1px solid rgba(45,226,230,.5)}
 #tabrow{flex:1;display:flex;gap:3px;min-width:0}
-.tab{flex:1;min-width:0;height:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.tab{flex:1;min-width:0;max-width:84px;height:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
 .tab .hx{width:38px;height:38px;display:flex;align-items:center;justify-content:center;font-size:18px;color:#2de2e6;border:1px solid rgba(45,226,230,.6);background:rgba(45,226,230,.08);clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)}
 .tab .lb{font-size:10.5px;white-space:nowrap}
 .tab.lockd{opacity:.35}
@@ -1660,6 +1660,8 @@ function hurtPlayer(dmg, src) {
 }
 function die() {
   P.hp = 0; P.dead = true; P.deadT = 2.2; S.deaths++; S.deathZone = zoneAt(P.x, P.y); $('death').classList.remove('hidden'); P.path = null; P.target = null;
+  // самонаводящиеся снаряды мобов не переживают смерть героя: иначе догоняют его после возрождения
+  S.projs = S.projs.filter(p => p.from !== 'mob');
 }
 function mobUpdate(m, dt) {
   if (m.dead) return;
@@ -1673,6 +1675,11 @@ function mobUpdate(m, dt) {
   if (m.aggro && !d.boss && !d.elite && !m.dboss && (!visible || dist(m.x, m.y, m.sx, m.sy) > 11)) m.aggro = false;
   if ((d.boss || d.elite) && P.dead) m.aggro = false;
   if ((d.boss || d.elite) && m.aggro && !visible) { m.aCd = Math.max(m.aCd, 0.3); }
+  // поводок боссов и элиты на карте: дальше 25 клеток от точки появления — бросают бой, идут домой и восстанавливаются
+  if ((d.boss || d.elite) && m.sp && !m.dboss) {
+    if (m.aggro && dist(m.x, m.y, m.sx, m.sy) > 25) { m.aggro = false; m.act = null; m.leashT = 1; floatText(m.x, m.y, 'ОТСТУПАЕТ', '#9ff7f9'); }
+    if (m.leashT && !m.aggro && dist(m.x, m.y, m.sx, m.sy) < 1) { m.hp = m.maxHp; m.phase = 1; m.summoned = 0; m.cool = 0; m.leashT = 0; }
+  }
   if (d.shielded) { m.shieldT += dt; if (m.shield && m.shieldT > 6) { m.shield = false; m.shieldT = 0; floatText(m.x, m.y, 'щит упал', '#2de2e6'); } else if (!m.shield && m.shieldT > 4) { m.shield = true; m.shieldT = 0; } }
   if (m.dboss) return dBossUpdate(m, dt, dp, visible);
   if (d.boss) return bossUpdate(m, dt, dp, visible, spd);
@@ -1711,8 +1718,9 @@ function moveMob(e, mx, my) { const r = (e.d && e.d.r) ? Math.min(e.d.r, 0.4) : 
 function bossUpdate(m, dt, dp, visible, spd) {
   const hpP = m.hp / m.maxHp;
   const newPhase = hpP > 0.6 ? 1 : hpP > 0.25 ? 2 : 3;
-  if (newPhase !== m.phase) { m.phase = newPhase; toast(newPhase === 2 ? 'K-9: «ТРЕВОГА. ВЫЗЫВАЮ ПОДКРЕПЛЕНИЕ»' : 'K-9 перегревается! После тарана он остывает — бей!'); }
-  if (m.phase >= 2 && m.summoned < (hpP < 0.4 ? 2 : 1)) { m.summoned++; for (let i = 0; i < 4; i++) { const a = i / 4 * TAU; const x = m.x + Math.cos(a) * 2.5, y = m.y + Math.sin(a) * 2.5; if (canStand(x, y)) { spawnMob('scout', x, y, 9, null).aggro = true; } } }
+  const isK9 = m.type === 'k9', bn = m.d.name || 'Босс', ownCalls = typeof BOSS_OWN_CALLS !== 'undefined' && BOSS_OWN_CALLS.has(m.type);
+  if (newPhase !== m.phase) { m.phase = newPhase; const tx = isK9 ? (newPhase === 2 ? 'K-9: «ТРЕВОГА. ВЫЗЫВАЮ ПОДКРЕПЛЕНИЕ»' : 'K-9 перегревается! После тарана он остывает — бей!') : newPhase === 3 ? `${bn} в ярости! После рывка выдыхается — бей!` : ownCalls ? '' : `${bn} зовёт подмогу!`; if (tx) toast(tx); }
+  if (!ownCalls && m.phase >= 2 && m.summoned < (hpP < 0.4 ? 2 : 1)) { m.summoned++; const at = isK9 ? 'scout' : bossAddType(m), al = isK9 ? 9 : Math.max(1, (m.lvl || 10) - 1); for (let i = 0; i < 4; i++) { const a = i / 4 * TAU; const x = m.x + Math.cos(a) * 2.5, y = m.y + Math.sin(a) * 2.5; if (canStand(x, y)) { spawnMob(at, x, y, al, null).aggro = true; } } }
   if (m.cool > 0) { m.cool -= dt; m.stunT = 0; return; }
   if (m.act === 'charge') { m.actT -= dt; moveMob(m, m.vx * 11 * dt, m.vy * 11 * dt); if (!m.hit && dist(m.x, m.y, P.x, P.y) < 1.4) { m.hit = true; hurtPlayer(m.dmg * 3.5, m); } if (m.actT <= 0) { m.act = null; if (m.phase === 3) { m.cool = 3; floatText(m.x, m.y, 'ОСТЫВАЕТ', '#9ff7f9', true); } } return; }
   if (m.act) return; // ждёт телеграф
@@ -1728,6 +1736,14 @@ function bossUpdate(m, dt, dp, visible, spd) {
     tele({ shape: 'cone', x: m.x, y: m.y, a, len: 5.5, ang: 1.05, dur: 1.0, dmg: m.dmg * 2.2, src: m, fire: () => { m.act = null; } });
   } else if (dp < 2.6) { m.aCd = 1.6; hurtPlayer(m.dmg * 1.2, m); S.fx.push({ type: 'slash', x: P.x, y: P.y, a: m.face, col: '#ff3ea5', life: 0.25, t: 0 }); }
   else { m.aCd = 0.3; chase(m, spd, dt); }
+}
+// подмога босса района: свой тип из данных босса (adds) или самый частый обычный моб рядом с его точкой появления
+function bossAddType(m) {
+  if (m.d.adds && MOBS[m.d.adds]) return m.d.adds;
+  const cnt = {};
+  for (const o of S.mobs) if (o !== m && !o.dead && !o.d.boss && !o.d.elite && dist(o.x, o.y, m.sx, m.sy) < 30) cnt[o.type] = (cnt[o.type] || 0) + 1;
+  let best = null, bn = 0; for (const t in cnt) if (cnt[t] > bn) { best = t; bn = cnt[t]; }
+  return best || 'scout';
 }
 function tele(t) { t.t = 0; if (t.onStart) t.onStart(); S.teles.push(t); }
 function inTele(t, x, y) {
@@ -1748,7 +1764,7 @@ function dealDamage(m, mult, opts = {}) {
   if (m.cool > 0) dmg *= 1.5;
   if (m.shield && !opts.breakShield) { dmg *= 0.1; if (Math.random() < 0.3) floatText(m.x, m.y - 0.3, 'ЩИТ', '#2de2e6'); }
   if (m.shield && opts.breakShield) { m.shield = false; m.shieldT = 0; floatText(m.x, m.y, 'ЩИТ СЛОМАН', '#2de2e6', true); }
-  dmg = Math.max(1, Math.round(dmg)); m.hp -= dmg; m.hurtT = 0.15; m.aggro = true; if (m.dboss) m.myDmg = (m.myDmg || 0) + dmg;
+  dmg = Math.max(1, Math.round(dmg)) || 1; m.lastCrit = !!crit; m.hp -= dmg; m.hurtT = 0.15; m.aggro = true; if (m.dboss) m.myDmg = (m.myDmg || 0) + dmg;
   floatText(m.x + rnd(-.4, .4), m.y, (crit ? '✦' : '') + dmg, crit ? '#ffb547' : (opts.col || '#ffffff'), crit);
   if (P.cls === 'occult' && resonance() === 3 && !opts.drain) P.hp = Math.min(P.maxHp, P.hp + dmg * 0.05);
   if (opts.drain) { P.hp = Math.min(P.maxHp, P.hp + dmg * 0.6); floatText(P.x, P.y, '+' + Math.round(dmg * 0.6), '#3ddc84'); }
@@ -1815,7 +1831,7 @@ function castUlt() {
   if (!P.yokai || P.ult < 1 || P.dead) return false;
   let m = P.target && !P.target.dead ? P.target : nearestMob(8);
   if (m && dist(m.x, m.y, P.x, P.y) > 8) m = null;
-  if (!m) { ciSpend(ykCost()); P.ultN = (P.ultN || 0) + 1; for (const o of S.mobs) if (!o.dead && dist(o.x, o.y, P.x, P.y) < 3.2) dealDamage(o, ykU().m * 0.5, { col: ykU().c, breakShield: true }); if (ykU().slow) o.slowT = ykU().slow; S.fx.push({ type: 'yokai', x: P.x, y: P.y, life: 1.0, t: 0 }); S.fx.push({ type: 'ring', x: P.x, y: P.y, r: 0, max: 3.2, col: '#ff3ea5', life: 0.6, t: 0 }); return true; }
+  if (!m) { ciSpend(ykCost()); P.ultN = (P.ultN || 0) + 1; for (const o of S.mobs) if (!o.dead && dist(o.x, o.y, P.x, P.y) < 3.2) { dealDamage(o, ykU().m * 0.5, { col: ykU().c, breakShield: true }); if (ykU().slow && !o.d.boss) o.slowT = ykU().slow; } S.fx.push({ type: 'yokai', x: P.x, y: P.y, life: 1.0, t: 0 }); S.fx.push({ type: 'ring', x: P.x, y: P.y, r: 0, max: 3.2, col: '#ff3ea5', life: 0.6, t: 0 }); return true; }
   ciSpend(ykCost()); P.ultN = (P.ultN || 0) + 1; P.target = m; P.attackIntent = true;
   const U = ykU(); dealDamage(m, U.m, { col: U.c, breakShield: true }); if (U.slow && !m.d.boss) m.slowT = U.slow;
   for (const o of S.mobs) if (!o.dead && o !== m && dist(o.x, o.y, m.x, m.y) < U.r) { dealDamage(o, U.a, { col: U.c }); if (U.slow) o.slowT = U.slow; }
@@ -2224,7 +2240,9 @@ function pumpDialog() {
   $('dialog').classList.remove('hidden'); $('dlgWho').textContent = who || 'Сюжет'; $('dlgText').textContent = text;
   const ava = $('dlgAva'); ava.textContent = who === 'Мира' ? 'М' : who === 'Ты' ? P.name[0] : '◆'; ava.style.borderColor = who === 'Ты' ? CLS[P.cls].color : '#ffb547'; ava.style.color = who === 'Ты' ? CLS[P.cls].color : '#ffb547';
 }
-function nextDialog() { S.dialog = null; $('dialog').classList.add('hidden'); pumpDialog(); }
+function nextDialog() { S.dialog = null; $('dialog').classList.add('hidden'); pumpDialog(); if (!S.dialog) S.dlgGuard = performance.now() + 450; }
+// после закрытия последней реплики короткое время глотаем касания: быстрый двойной тап по «Далее» не должен открывать кнопку под окном (Охотник и др.)
+document.addEventListener('click', e => { if (S.dlgGuard && performance.now() < S.dlgGuard && !(e.target.closest && e.target.closest('#dialog'))) { e.stopPropagation(); e.preventDefault(); } }, true);
 function openPanel(title, html) { for (const id of ['hkPop', 'hkFoot', 'rsPop']) { const e = document.getElementById(id); if (e) e.remove(); } S.panel = title; $('panel').classList.remove('hidden'); $('panelTitle').textContent = title; $('panelBody').classList.remove('fr-chatv', 'hkm'); $('panelBody').innerHTML = html; }
 function closePanel() { for (const id of ['hkPop', 'hkFoot']) { const e = document.getElementById(id); if (e) e.remove(); } S.panel = null; $('panel').classList.add('hidden'); }
 function openTab(name) {
@@ -4732,7 +4750,8 @@ function distRegister(id, o) { DREG[id] = o; DIST_INFO[id] = { n: o.n, sub: o.su
   for (const n of o.npc || []) { Object.assign(n, { dist: id, bub: null, bt: -10, k: 0 }); n.p = snapStand(n.p); NPCS.push(n); }
   if (o.mira) MIRA_STEPS.push({ from: o.mira.from, d: id, p: snapStand(o.mira.p) }); }
 // босс с подмогой по порогам здоровья: [[доля, тип, текст], …]
-function bossCalls(type, lvl, calls, col) { const _dd = dealDamage; dealDamage = function (m, mult, opts) { const r = _dd.apply(this, arguments);
+const BOSS_OWN_CALLS = new Set(); // боссы со своей подмогой: общий вызов из bossUpdate им не нужен
+function bossCalls(type, lvl, calls, col) { BOSS_OWN_CALLS.add(type); const _dd = dealDamage; dealDamage = function (m, mult, opts) { const r = _dd.apply(this, arguments);
   if (m && m.type === type && !m.dead) { const f = m.hp / m.maxHp; for (const [th, kind, txt] of calls) if (f < th && !(m.calls || []).includes(th)) {
     (m.calls = m.calls || []).push(th); for (let i = 0; i < 2; i++) { const s = spawnMob(kind, m.x + rnd(-2, 2), m.y + rnd(-2, 2), lvl, null); s.aggro = true; s.bossLink = m; } floatText(m.x, m.y - 1, txt, col || '#ff6a3a', true); } }
   return r; }; }
@@ -4841,7 +4860,7 @@ distRegister('docks', { n: 'Склады', sub: 'Росток · район 3 ·
     { n: 'Крановщица Ни', r: 'Кладбище кранов', p: DK(96, 44), c: '#ffd54a', look: 'woman',
       l: () => qi <= QD0 + 5 ? ['Мой кран ночью ходит сам. На ногах. Я не пьяная, честно.', 'Грузчики-дроны слушают не меня, а какую-то утреннюю звезду.'] : ['Журавль больше не ходит. Буду скучать… нет, не буду.', 'Хочешь, научу управлять краном? Шучу. Он сломан. Тобой.'] },
     { n: 'Подмастерье Шэн', r: 'Холодильники', p: DK(104, 86), c: '#7fd8ff', look: 'man', from: () => qi > QD0 + 6,
-      l: () => ['Руки до сих пор не отогрелись. Зато голова ясная.', 'Сиро слушается тебя? Он упрямый. Весь в учителя.', 'Тао держат на четвёртом этаже Склада Хэйхэ. Ошейник ломается, если ударить по нему как следует.'] },
+      l: () => ['Руки до сих пор не отогрелись. Зато голова ясная.', 'Сиро слушается тебя? Он упрямый. Весь в учителя.', 'Тао держат на первом этаже Склада Хэйхэ. Ошейник ломается, если ударить по нему как следует.'] },
   ] });
 
 /* =================== РАЙОН 4: ДЕЛОВОЙ КВАРТАЛ (34–44) =================== */
@@ -5598,6 +5617,7 @@ const TORII = [
   ['Костяной великан Эпох', 330, '骨'], ['Морской дух Безвременья', 365, '海'], ['Девятиглавый змей 2.0', 405, '蛇'], ['Бог бурь Хроноса', 440, '风'],
 ].map(([n, lv, g], i) => ({ n, lv, g, rank: 4 + i }));
 const TORII_DAY = 2, TORII_SWEEP = 150, TORII_TIME = 150, TORII_C = [30.5, 24.5], TORII_R = 9;
+const toriiSweepLv = () => { try { return typeof dopLvl === 'function' && dopLvl() >= 10 ? 120 : TORII_SWEEP; } catch (e) { return TORII_SWEEP; } }; // Допуск 10: зачистка Небесных врат со 120 ур.
 const VIP_TORII = () => (typeof dopBonus === 'function' ? dopBonus('torii') : 0); // Допуск: +1 на 5, +2 на 10, +3 на 15
 
 // ---- арена: круг в свободном углу карты (x 0..60, y 0..47)
@@ -5630,9 +5650,9 @@ function renderTorii() {
   openPanel('Небесные врата', h);
   const P_ = $('panel'); let ft = $('trFoot'); if (ft) ft.remove();
   ft = document.createElement('div'); ft.id = 'trFoot'; ft.className = 'tr-foot';
-  const canSweep = P.lvl >= TORII_SWEEP && won && t.left > 0 && unl;
+  const canSweep = P.lvl >= toriiSweepLv() && won && t.left > 0 && unl;
   ft.innerHTML = `<span>Сегодня: <b style="color:${t.left ? '#3ddc84' : '#ff5470'}">${t.left}/${TORII_DAY + VIP_TORII()}</b><small>${won ? 'попытка — за победу' : 'первая победа бесплатна'}</small></span>
-    <button class="btnN ${canSweep ? 'green' : ''}" id="trSweep" ${canSweep ? '' : 'disabled'}>${P.lvl >= TORII_SWEEP ? 'Быстрая зачистка' : 'Зачистка с ' + TORII_SWEEP + ' ур.'}</button>
+    <button class="btnN ${canSweep ? 'green' : ''}" id="trSweep" ${canSweep ? '' : 'disabled'}>${P.lvl >= toriiSweepLv() ? 'Быстрая зачистка' : 'Зачистка с ' + toriiSweepLv() + ' ур.'}</button>
     <button class="btnN gold" id="trGo" ${unl && (t.left > 0 || !won) ? '' : 'disabled'}>${unl ? 'Начать бой' : 'С ' + B.lv + ' ур.'}</button>`;
   P_.appendChild(ft);
   $('panelBody').querySelectorAll('[data-tr]').forEach(r => r.onclick = () => { toriiSel = +r.dataset.tr; renderTorii(); });
@@ -9473,7 +9493,7 @@ renderTabs();
 <script>/* ============ РЕЖИМЫ ПО ГРУППАМ + РЕЙТИНГИ (решение Димы 02.12) ============ */
 // «Режимы»: сначала кнопки групп (Тренировка, Подземелья, PvP, Межсерверное) и «Рейтинги»; внутри группы — её режимы.
 let mdGroup = null;
-const MD_GDESC = { 'Тренировка': ['道', '#b07cff', 'Тренировка, Хронопетля, Свалка'], 'Подземелья': ['獄', '#ffb547', 'Склад Курогавы, Офис MorningStar, Налёт'], 'PvP': ['斗', '#ff3ea5', 'Дуэли и бои с игроками'], 'Межсерверное': ['刻', '#ffd36a', 'Война Эпох: сервер против сервера'] };
+const MD_GDESC = { 'Тренировка': ['道', '#b07cff', 'Тренировка, Хронопетля, Свалка'], 'Подземелья': ['獄', '#ffb547', 'Склад Хэйхэ, Офис MorningStar, Налёт'], 'PvP': ['斗', '#ff3ea5', 'Дуэли и бои с игроками'], 'Межсерверное': ['刻', '#ffd36a', 'Война Эпох: сервер против сервера'] };
 const _rmGR = renderModes; renderModes = function () { _rmGR(); const B = $('panelBody'); if (!B || S.panel !== 'Режимы') return;
   // разбираем отрисованное окно на группы по заголовкам .kt-h (узлы переносим — обработчики кнопок сохраняются)
   const groups = [], top = []; let cur = null;
@@ -11481,7 +11501,7 @@ function sig(sid, X, p0, a) { const st = stOf(), spec = (SIG[st.key] || SIG.base
   for (const [nm, o] of spec) { try { SH[nm](nm === 'dash' ? c : Object.assign(c, { x: P.x, y: P.y }), o || {}); } catch (e) { console.warn('vfx', nm, e.message); } } }
 const _skRun = skRun; skRun = function (tp, ctx) { const p0 = [P.x, P.y], a = skAng(Object.assign({}, ctx)), a2 = Number.isFinite(a) ? a : P.face; const r = _skRun(tp, ctx); try { sig(ctx.sid, Object.assign({ m: ctx.m, aim: ctx.aim }, {}), p0, a2); } catch (e) { console.warn('vfx', e.message); } return r; };
 // ---- удары / смерти / автоатака
-const _dd0 = dealDamage; dealDamage = function (m, mult, opts) { const r = _dd0.apply(this, arguments); try { if (m && !m.opts_) { const t = S.texts[S.texts.length - 1], crit = !!(t && typeof t.t === 'string' && t.t[0] === '✦' && Math.abs(t.x - m.x) < 0.5), st = stOf(), col = (opts && opts.col) || '#ffffff', o = opts || {};
+const _dd0 = dealDamage; dealDamage = function (m, mult, opts) { const r = _dd0.apply(this, arguments); try { if (m && !m.opts_) { const t = S.texts[S.texts.length - 1], crit = !!m.lastCrit, st = stOf(), col = (opts && opts.col) || '#ffffff', o = opts || {};
       if (o.dot) { if (o.col === '#ff3355') for (let i = 0; i < n_(3); i++) vp(m.x, m.y, rr(.5, 1), rr(-1, 1), rr(-1, 1), rr(1, 3), 0.6, 0.07, '#c0102a', { g: 12 }); }
       else { const base = { fl: 'spark', c: col.length === 7 ? col : st.c, c2: '#ffffff' }; spk(m.x, m.y, 0.8, crit ? 14 : 5, crit ? 7 : 4, base); if (crit) { vFlashSpr(m.x, m.y, 0.9, { c2: '#ffd36a' }, 0.7, 0.14); shake(2.5, 0.04); } if (o.col === '#7fd8ff') vCross(m.x, m.y, 0.9, { c: '#7fd8ff' }, 0.3, 1.2);
         if (m.d && (m.d.boss || m.d.elite) && smWE && smWE() && smWE().id === 5) spk(m.x, m.y, 1, 4, 5, { fl: 'spark', c: '#ffd36a', c2: '#fff' }); } } } catch (e) {} return r; };
@@ -11748,7 +11768,7 @@ const SFX = (() => {
 window.SFX = SFX;
 // ---- подключение к игре
 { const SH = VFX.SH; for (const nm of Object.keys(SH)) { const f = SH[nm]; SH[nm] = function (c, o) { try { SFX.play('s_' + nm, o || {}); } catch (e) {} return f.apply(this, arguments); }; } }
-{ const _d = dealDamage; dealDamage = function (m, mult, opts) { const r = _d.apply(this, arguments); try { const o = opts || {}; if (m && !o.dot) { const t = S.texts[S.texts.length - 1], crit = !!(t && typeof t.t === 'string' && t.t[0] === '✦' && Math.abs(t.x - m.x) < 0.5); if (dist(m.x, m.y, P.x, P.y) < 14) SFX.play(crit ? 'crit' : 'hit'); } } catch (e) {} return r; }; }
+{ const _d = dealDamage; dealDamage = function (m, mult, opts) { const r = _d.apply(this, arguments); try { const o = opts || {}; if (m && !o.dot) { const t = S.texts[S.texts.length - 1], crit = !!m.lastCrit; if (dist(m.x, m.y, P.x, P.y) < 14) SFX.play(crit ? 'crit' : 'hit'); } } catch (e) {} return r; }; }
 { const _b = basicAttack; basicAttack = function (m) { const had = P.aCd > 0; const r = _b.apply(this, arguments); try { if (m && !had) SFX.play(CLS[P.cls].range > 2.5 ? 'shot' : 'swing'); } catch (e) {} return r; }; }
 { const _k = killMob; killMob = function (m) { const was = m && m.dead; const r = _k.apply(this, arguments); try { if (m && !was && dist(m.x, m.y, P.x, P.y) < 14) SFX.play(m.d && (m.d.boss || m.dboss) ? 'bossDie' : 'kill'); } catch (e) {} return r; }; }
 { const _c = addCoins; addCoins = function (n) { const r = _c.apply(this, arguments); try { if (n > 0) SFX.play('coin'); } catch (e) {} return r; }; }
@@ -11922,7 +11942,7 @@ window.flareCast = flareCast; window.ciWin = ciWin;
     ['🛡️', 'Снаряжение, ранги и качество', 'Ранги Р1–Р15. Р1–Р3 дают квесты, Р4 выбивается в подземельях, Р5 и выше открываются Пробуждениями (I — Р5, III — Р7, XI — Р15). Качество внутри ранга: обычное, синее, фиолетовое, оранжевое. «Надеть лучшее» в «Снаряжении» подбирает вещи сам. Оружие у каждого пути своё, чужое надеть нельзя; броня у ♀ и ♂ разная.'],
     ['🔨', 'Кузня', 'Закалка — +4% статов слота за уровень (предел — ранг × 10), слот помнит закалку при смене вещи. Переплавка — три вещи одного ранга в одну нужного слота. Заточка — до +33, без шанса: набрал ресурсы — уровень твой (на +33 вещь сильнее на 144%). Ресурсы заточки падают с подземелий, Разломов и продаются в Такаре с недельным лимитом.'],
     ['🔓', 'Пробуждения', 'Пробуждения I–XI открывают ранги снаряжения и Вспышку Ци. Уровни: I — 95, II — 120, III — 150, IV — 200, V — 250, VI — 300, VII — 350, VIII — 400, IX — 430, X — 465, XI — 500. Задания растут по сложности: от убить 10 мобов до финальной цепочки. С IV по XI уровень не растёт, пока не пройдено пробуждение. В прототипе задания ещё в разработке.'],
-    ['🏚️', 'Подземелья и боссы', 'Склад Курогавы и Офис MorningStar открываются сюжетом. Зал боссов: 10 боссов на этаже, выносливость 7, кнопка «Начать бой» сама ведёт к боссу. 1-й этаж — сюжетный и без траты выносливости (лут Р4), дальше этажи открываются уровнем, лут Р4–Р15. Режимы боя: Мир, Клан, ПВП. Выпавшее видно над боссом, в чате и в Журнале трофеев.'],
+    ['🏚️', 'Подземелья и боссы', 'Склад Хэйхэ и Офис MorningStar открываются сюжетом. Зал боссов: 10 боссов на этаже, выносливость 7, кнопка «Начать бой» сама ведёт к боссу. 1-й этаж — сюжетный и без траты выносливости (лут Р4), дальше этажи открываются уровнем, лут Р4–Р15. Режимы боя: Мир, Клан, ПВП. Выпавшее видно над боссом, в чате и в Журнале трофеев.'],
     ['🔁', 'Опыт и групповые режимы', 'Хронопетля (с 15 ур.) — фарм опыта. Свалка — ресурсы транспорта, соло или группа до 5. Налёт (с 25 ур.) — групповой данж на 2–5 игроков, награда за первые 2 захода в день, при нехватке игроков подключаются боты. Опыт растёт кубически, потолок уровня — 500.'],
     ['🤖', 'Сикигами', 'Мини-роботы стихий Плазма, Крио, Ток, Сталь, Ки. В бою два, в поддержке пять. Вкладки: Ядро (уровень, корм), Апгрейд (звёзды, 4 модуля), Сеть (поддержка), Ангар, Вылазки (отправка за наградой). «Сборка» крутится за 💠 осколки или купоны, не за 💎: каждые 10 — минимум SR, на 800 резонанса SSR по выбору.'],
     ['芯', 'Импланты', 'Чипы вживляются в 6 зон тела, до 24 слотов (3-й слот зоны с 20 ур., 4-й с 40). Школы не привязаны к классу, сеты школ меняют стиль боя. Девять характеристик: урон, крит. урон, меткость, шанс крита, здоровье, защита, маг. защита, уклонение, стойкость. Кибердека — центральный слот (💎1980), прокачка до 100 уровня только за 💎.'],
@@ -13247,7 +13267,7 @@ catHtml = (function (_c) { return function () { return _c().replace(/grid-templa
   const MOBT = { docks: ['thug', 'smug', 'loader', 'eel'], biz: ['guard', 'courier', 'cmage', 'moth'], lantern: ['triad', 'knife', 'wisp', 'centi'], park: ['warden', 'wildyk', 'spore', 'tbug'],
     metro: ['cyworker', 'tdrone', 'imag', 'techo'], tower: ['storm', 'sniper', 'sdrone', 'tshard'], core: ['legion', 'chound', 'cwatch', 'pshard'] };
   const ELITE = { u7: ['hound', () => POS.hound], rust: ['golem', () => POS.golem], docks: ['crane', () => POS.crane], biz: ['audit', () => POS.audit], lantern: ['shishi', () => POS.shishi],
-    park: ['gardener', () => POS.gardener], metro: ['krot', () => POS.krot], tower: ['titan', () => POS.titan], core: ['titan', () => POS.vorb] };
+    park: ['gardener', () => POS.gardener], metro: ['krot', () => POS.krot], tower: ['titan', () => POS.titan], core: ['vorb', () => POS.vorb] };
   const dOf = y => { try { return districtOf(y); } catch (e) { return ''; } };
   const here = () => { const d = dOf(P.y); return d === 'sklad' ? 'u7' : d; };
   const day = () => (typeof DL_DAY === 'function' ? DL_DAY() : new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10));
