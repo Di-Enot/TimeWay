@@ -30,8 +30,11 @@
   const F = f => 1.6 * (1 + 0.05 * (f - 1) + 0.0004 * (f - 1) * (f - 1)); // сила этажа против героя без очков
   const NEED = f => Math.max(0, Math.round(100 * (Math.pow(F(f), 2 / 3) - 1))); // столько очков (поровну в атаку/ОЗ/защиту) делают этаж «как обычный бой»
   const START = () => Math.ceil(NEED(1) * 1.15);                            // карта: +15% к нужному на 1-й этаж
-  // капсулы закрыты, игрок выбирает вслепую: из 6 капсул очки лежат в 2 (крупная и поменьше), поэтому одна крупная ≈ 5,5 прироста «нужно» за этаж
-  const PTS_CAP = f => Math.max(8, Math.round((NEED(f + 1) - NEED(f)) * 5.5) + 4);
+  // 11.12 (Дима): за каждый этаж очки даются В ЛЮБОМ СЛУЧАЕ — ровно столько, сколько растёт «нужно»; так запас очков держится одинаковым
+  // по всей башне (≈ +15% от карты), а не «тяжело в начале — легко в конце». Бонусные очки — в 1 капсуле из 6 (повезло — чуть легче).
+  const DELTA = f => Math.max(1, NEED(f + 1) - NEED(f));
+  const PTS_FLOOR = f => Math.max(2, Math.round(DELTA(f) * (ftype(f) === 'boss' ? 1.4 : 1.0)));
+  const PTS_BONUS = f => Math.max(3, Math.round(DELTA(f) * 1.5) + 1);
   const ST = { atk: ['Атака', '+3% атаки', '#ff6a3a'], hp: ['Здоровье', '+3% ОЗ', '#3ddc84'], def: ['Защита', '−3% урона по тебе (в башне)', '#2de2e6'], crit: ['Крит', '+0,5% шанса и +1% силы крита', '#ffd36a'] };
   const used = t => t.alloc.atk + t.alloc.hp + t.alloc.def + t.alloc.crit;
   const free = t => t.pts - used(t);
@@ -66,7 +69,7 @@
   /* ---------- состояние ---------- */
   const TW = { bAtk: 100, bHp: 1000, bDef: 0, dmgAcc: 0, actT: 0, on: false, f: 0, st: 'wait', t0: 0, haz: [], need: 1, wave: 0, target: null, bossCalls: [], pyl: [] };
   window.TWS = TW;
-  const K = () => F(TW.f);
+  const K = () => F(TW.f) * (1 - 0.025 * hourOf(TW.f)); // механики усложняются по Часам — цифры за это чуть ниже, темп ровный
   // сила врагов — от собственной силы героя без очков башни (у всех одинаково тяжело): обычный враг ≈ 4 удара, бьёт ≈ 1,5% ОЗ
   // «удар» героя = 0,6 с его реального урона в башне (замеряется по этажам, без бонуса очков) — так у вкачанного с критами, умениями и духами враги не тают
   const unit = () => { const t = card(), d = t && t.dps ? t.dps : TW.bAtk * 1.67; return Math.max(TW.bAtk * 0.5, d * 0.6); };
@@ -75,7 +78,7 @@
   const set = () => SETS[hourOf(TW.f) % SETS.length];
   const pick = a => a[Math.floor(Math.random() * a.length)];
 
-  function startFloor() { const f = TW.f, ty = ftype(f); S.mobs = S.mobs.filter(m => !m.ir); TW.st = 'wait'; TW.dmgAcc = 0; TW.actT = 0; TW.haz = []; TW.target = null; TW.bossCalls = []; TW.pyl = []; TW.wave = 0;
+  function startFloor() { const f = TW.f, ty = ftype(f); S.mobs = S.mobs.filter(m => !m.ir); TW.st = 'wait'; TW.jT = 8; TW.shT = 15; TW.ewT = 7; TW.brT = 9; TW.dmgAcc = 0; TW.actT = 0; TW.haz = []; TW.target = null; TW.bossCalls = []; TW.pyl = []; TW.wave = 0;
     const c = CORN[f % 4]; P.x = c[0]; P.y = c[1]; P.path = null; P.target = null; cam.x = P.x; cam.y = P.y; for (const bp of P.botPos || []) { bp.x = P.x; bp.y = P.y; }
     P.hp = P.maxHp; IR.t = 300; IR.next = CEN; IR.title = `塔 Часовая башня · этаж ${f}/${FLOORS}`; renderQuest();
     toast(`Этаж ${f}: ${TNAME[ty]}${ty === 'boss' ? ' — ' + BOSS[hourOf(f)][0] : ''}. Встань в светящийся круг в центре`, 3.5); }
@@ -86,10 +89,11 @@
     else if (ty === 'pyl') { const ord = [1, 2, 3, 4].sort(() => Math.random() - 0.5); TW.need = 1;
       [[-6, -6], [6, -6], [-6, 6], [6, 6]].forEach(([dx, dy], i) => { const m = mk('twpyl', CEN[0] + dx, CEN[1] + dy, 1.6, 0.6); m.twN = ord[i]; m.twPyl = 1; TW.pyl.push(m); });
       for (let i = 0; i < 4; i++) { const p = rpt(10); mk(pick(S3), p[0], p[1]); } }
-    else if (ty === 'elite') { mk('twelite', CEN[0], CEN[1] - 3, 7, 1.5); TW.addT = 12; }
+    else if (ty === 'elite') { mk('twelite', CEN[0], CEN[1] - 3, 3.5, 1.2); TW.addT = 12; }
     else if (ty === 'boss') { const h = hourOf(f), b = mk('twb' + h, CEN[0], CEN[1] - 4, 14, 1.4, m => { m.name = BOSS[h][0]; m.twBoss = 1; }); TW.target = b; TW.hzT = 4; }
     toast(`Этаж ${f}: ${goalTxt()}`, 2.5); renderQuest(); }
-  function nextWave() { TW.wave++; const n = 5 + Math.min(3, hourOf(TW.f)); for (let i = 0; i < n; i++) { const p = rpt(11); mk(pick(set()), p[0], p[1]); } toast(`Волна ${TW.wave}/3`, 1.5); }
+  function nextWave() { TW.wave++; const h = hourOf(TW.f), n = 5 + Math.min(3, h); for (let i = 0; i < n; i++) { const p = rpt(11); mk(pick(set()), p[0], p[1]); }
+    if (h >= 4) { const p = rpt(9); mk(pick(set()), p[0], p[1], 3, 1.3, m => { m.twChamp = 1; m.name = 'Чемпион ' + (MOBS[m.type] ? MOBS[m.type].name : ''); }); } toast(`Волна ${TW.wave}/3`, 1.5); }
   function goalTxt() { const ty = ftype(TW.f), alive = S.mobs.filter(m => m.ir && !m.dead).length;
     if (TW.st === 'wait') return 'Встань в светящийся круг в центре';
     if (ty === 'wave') return `Волна ${TW.wave}/3 · врагов: ${alive}`;
@@ -103,6 +107,7 @@
   function floorWin() { if (TW.st !== 'run') return; TW.st = 'done'; IR.t = 99999; const t = card(), dur = Math.max(1, S.time - TW.t0);
     if (TW.actT > 3 && TW.dmgAcc > 0) { const d = TW.dmgAcc / TW.actT / (1 + 0.03 * t.alloc.atk); t.dps = t.dps ? t.dps * 0.6 + d * 0.4 : d; }
     S.mobs.filter(m => m.ir && !m.dead).forEach(m => { m.dead = true; }); TW.haz = [];
+    const gp = PTS_FLOOR(TW.f); t.pts += gp; TW.lastGp = gp; toast(`塔 Этаж ${TW.f} пройден: +${gp} очков башни`, 2.5);
     t.floor = Math.max(t.floor, TW.f); t.time = (t.time || 0) + dur; t.ft = t.ft || {}; t.ft[TW.f] = Math.round(dur);
     try { SFX.play(TW.f % 9 ? 'level' : 'win'); } catch (e) {}
     if ((TW.f === 55 || TW.f === FLOORS) && !t['sig' + TW.f]) { t['sig' + TW.f] = 1; try { rareCast(TW.f === FLOORS ? 'покорение всех 108 этажей' : 'покорение 55-го этажа', 'Часовая башня'); } catch (e) {} }
@@ -111,7 +116,7 @@
 
   /* ---------- капсулы ---------- */
   function rollCaps(f) { const boss = ftype(f) === 'boss', lv = P.lvl, nd = () => Math.max(1, Math.round(expNeed(lv) * (boss ? 0.06 : 0.025))), L = [];
-    L.push({ k: 'pts', n: PTS_CAP(f), t: '塔 Очки башни' }, { k: 'pts', n: Math.max(3, Math.round(PTS_CAP(f) * 0.6)), t: '塔 Очки башни' });
+    L.push({ k: 'pts', n: PTS_BONUS(f), t: '塔 Бонус-очки' });
     const pool = [() => ({ k: 'exp', n: nd(), t: '✦ Опыт' }), () => ({ k: 'cr', n: Math.round((3000 + lv * 120) * (boss ? 2.5 : 1)), t: '💰 Кредиты' }),
       () => ({ k: 't3', n: boss ? 6 : 2, t: 'Звёздная хроносталь' }), () => ({ k: 't4', n: boss ? 2 : 1, t: 'Хроносталь Разлома' }), () => ({ k: 'seal', n: boss ? 3 : 1, t: 'Печать кузнеца' }),
       () => ({ k: 'cata', n: 1, t: 'Катализатор горна' }), () => ({ k: 'ess', n: boss ? 120 : 40, t: '芯 Ци-эссенция' }),
@@ -135,7 +140,7 @@
       <div class="tw-caps">${L.map((c, i) => c.taken ? `<button class="tw-cap got k-${c.k}" disabled><i>${ico(c)}</i><span>${capTxt(c)}</span></button>`
         : shown ? `<button class="tw-cap miss k-${c.k}" disabled><i>${ico(c)}</i><span>${capTxt(c)}</span></button>`
         : `<button class="tw-cap shut" data-c="${i}"><i>?</i><span>Капсула ${i + 1}</span></button>`).join('')}</div>
-      <div class="tw-sub">${shown ? 'Зелёные — твои. Остальное было в закрытых.' : 'Внутри: очки башни (в 2 капсулах из 6), опыт, кредиты, материалы, импланты, Ци, иногда Нейрогель.'} Очки на карте: ${card().pts}.</div>`);
+      <div class="tw-sub">${shown ? 'Зелёные — твои. Остальное было в закрытых.' : `За этаж уже начислено +${TW.lastGp || 0} очков. В капсулах: бонус-очки (в 1 из 6), опыт, кредиты, материалы, импланты, Ци, иногда Нейрогель.`} Очки на карте: ${card().pts}.</div>`);
       m.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { const c = L[+b.dataset.c]; if (c.taken || !left || shown) return; c.taken = 1; left--; give(c); toast('Капсула: ' + capTxt(c), 2.2); try { SFX.play(c.k === 'pts' || c.k === 'neuro' ? 'level' : 'loot'); } catch (e) {}
         if (!left) { shown = true; draw(); setTimeout(after, 1800); } else draw(); }); };
     draw(); }
@@ -192,19 +197,25 @@
     if (TW.st === 'wait') { if (dist(P.x, P.y, CEN[0], CEN[1]) < 2.6) activate(); return; }
     if (TW.st !== 'run') return;
     if (S.mobs.some(m => m.ir && !m.dead && !m.twPyl)) TW.actT += dt;
+    const h = hourOf(TW.f);
     // автобой бьёт нужную цель: искажённого, пилон по номеру, пилоны щита босса
     if (S.auto && !P.dead) { let want = null; if (TW.ty === 'hunt') want = TW.target; else if (TW.ty === 'pyl') want = TW.pyl.find(m => !m.dead && m.twN === TW.need); else if (TW.ty === 'boss') want = TW.pyl.find(m => !m.dead) || null;
       if (want && !want.dead && P.target !== want) { P.target = want; P.attackIntent = true; } }
     // красные круги
     for (const h of TW.haz) { h.t += dt; if (h.t >= 1.0 && !h.boom) { h.boom = 1; if (dist(P.x, P.y, h.x, h.y) < h.r) hurtPlayer(Math.round(TW.bHp * 0.035 * K() * h.k + 0.32 * TW.bDef)); S.fx.push({ type: 'ring', x: h.x, y: h.y, r: 0, max: h.r, col: '#ff2340', life: 0.35, t: 0 }); } }
     TW.haz = TW.haz.filter(h => h.t < 1.3);
-    if (TW.ty === 'surv') { TW.hzT -= dt; if (TW.hzT <= 0) { TW.hzT = Math.max(0.9, 1.5 - TW.f * 0.005); if (Math.random() < 0.65) hazard(P.x + rnd(-0.8, 0.8), P.y + rnd(-0.8, 0.8), 1.7); else { const p = rpt(10); hazard(p[0], p[1], 2.4); } }
+    if (TW.ty === 'surv') { TW.hzT -= dt; if (TW.hzT <= 0) { TW.hzT = Math.max(0.8, 1.5 - h * 0.06); if (h >= 8 && Math.random() < 0.3) { const p = rpt(10); hazard(p[0], p[1], 2.4); } if (Math.random() < 0.65) hazard(P.x + rnd(-0.8, 0.8), P.y + rnd(-0.8, 0.8), 1.7); else { const p = rpt(10); hazard(p[0], p[1], 2.4); } }
       if (IR.t <= 0.3) { floorWin(); return; } }
+    if (TW.ty === 'hunt' && h >= 6 && TW.target && !TW.target.dead) { TW.jT = (TW.jT || 8) - dt; if (TW.jT <= 0) { TW.jT = 8; const p = rpt(11); floatText(TW.target.x, TW.target.y - 1, 'исчез!', '#b07cff'); TW.target.x = p[0]; TW.target.y = p[1]; } }
+    if (TW.ty === 'pyl' && h >= 8) { TW.shT = (TW.shT || 15) - dt; if (TW.shT <= 0) { TW.shT = 15; const live = TW.pyl.filter(m => !m.dead), ns = live.map(m => m.twN).sort(() => Math.random() - 0.5); live.forEach((m, i) => m.twN = ns[i]); toast('Пилоны сменили номера!', 1.5); } }
+    if (TW.ty === 'elite' && h >= 5) { const el = S.mobs.find(m => m.type === 'twelite' && !m.dead); TW.ewT = (TW.ewT || 7) - dt; if (el && TW.ewT <= 0) { TW.ewT = 7; for (const [dx, dy] of [[2, 0], [-2, 0], [0, 2], [0, -2], [0, 0]]) hazard(el.x + dx, el.y + dy, 1.6); } }
     if (TW.ty === 'elite') { TW.addT -= dt; if (TW.addT <= 0) { TW.addT = 15; for (let i = 0; i < 3; i++) { const p = rpt(10); mk(pick(set()), p[0], p[1]); } } }
     if (TW.ty === 'boss') { const b = TW.target; if (!b || b.dead) return; const fr = b.hp / b.maxHp, h = hourOf(TW.f);
       for (const th of [0.7, 0.4]) if (fr < th && !TW.bossCalls.includes(th)) { TW.bossCalls.push(th); for (let i = 0; i < 3; i++) mk(pick(set()), b.x + rnd(-2, 2), b.y + rnd(-2, 2)); floatText(b.x, b.y - 1.2, 'ПОДМОГА!', '#ff6a3a', true); }
       if (h >= 3 && fr < 0.5 && !TW.bossCalls.includes('pyl')) { TW.bossCalls.push('pyl'); for (const [dx, dy] of [[-7, 0], [7, 0], [0, 7]]) { const m = mk('twpyl', CEN[0] + dx, CEN[1] + dy, 1.2, 0.5); m.twGuard = 1; TW.pyl.push(m); } floatText(b.x, b.y - 1.2, 'ЩИТ ЧАСОВ!', '#8a7bff', true); }
-      TW.hzT -= dt; if (TW.hzT <= 0) { TW.hzT = Math.max(3, 6 - h * 0.25); for (let i = 0; i < 3; i++) hazard(P.x + rnd(-2.5, 2.5), P.y + rnd(-2.5, 2.5), 1.9, 1); } }
+      if (h >= 6) { TW.brT = (TW.brT || 9) - dt; if (TW.brT <= 0) { TW.brT = 9; for (let a = 0; a < 6; a++) hazard(b.x + Math.cos(a * 1.047) * 2.4, b.y + Math.sin(a * 1.047) * 2.4, 1.5); } }
+      if (h >= 9 && fr < 0.25 && !TW.bossCalls.includes('rage')) { TW.bossCalls.push('rage'); b.dmg *= 1.35; floatText(b.x, b.y - 1.2, 'ЯРОСТЬ!', '#ff2340', true); }
+      TW.hzT -= dt; if (TW.hzT <= 0) { TW.hzT = Math.max(3, 6 - h * 0.25) * (TW.bossCalls.includes('rage') ? 0.6 : 1); for (let i = 0; i < 3; i++) hazard(P.x + rnd(-2.5, 2.5), P.y + rnd(-2.5, 2.5), 1.9, 1); } }
     if (S.time - (TW.rq || 0) > 0.5) { TW.rq = S.time; renderQuest(); } }
   function drawX() { if (!TW.on) return; const tm = S.time; const te = $('irTimer'); if (te) te.style.display = TW.st === 'done' ? 'none' : '';
     if (TW.st === 'wait') { const a = 0.45 + 0.25 * Math.sin(tm * 4); ctx.globalAlpha = a; circleG(CEN[0], CEN[1], 2.6, 'rgba(138,123,255,0.22)', '#8a7bff', 2.5); ctx.globalAlpha = 1;
