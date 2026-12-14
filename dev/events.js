@@ -45,6 +45,7 @@
   function gear(rar) { const slot = SLOTS[Math.floor(Math.random() * SLOTS.length)], rank = Math.max(maxRankWorn(), Math.max(5, Math.min(15, 5 + Math.floor(P.lvl / 45)))); const g = makeGear(slot, rank, rar); addGear(g); return g.name + ' Р' + rank; }
   function giveRw(o) { const E = EVS(), out = []; // o: { glory, gems, coins, scrap, gear, mat:[id,n], neuro, title }
     if (o.lv) { const ex = Math.round(expNeed(P.lvl) * o.lv); addExp(ex); out.push('Опыт +' + ex.toLocaleString('ru-RU')); } // доля уровня героя (решение Димы 11.12: события закрывают разрывы между арками)
+    if (o.sk && window.SKUP) out.push(...SKUP.place(o.sk)); /* топ-15: Свитки, Талисманы, Ядра, Знаки (14.12.2026) */
     if (o.glory) { E.glory += o.glory; out.push('誉 Знаки славы ×' + o.glory); }
     if (o.gems) { P.gems += o.gems; out.push('💎 ×' + o.gems); }
     if (o.coins) { addCoins(o.coins); out.push('Кредиты ×' + o.coins); }
@@ -203,7 +204,7 @@
     if (champ) srvAnnounce(`⚔ <b>Арена героя</b>: победитель — <b>${champ.name}</b>!`, '#ffd36a', 'Арена героя: победитель ' + champ.name);
     if (me && me.me && HZ.joined) { const big = HZ.target === 32, pl = me.place || (big ? 33 : 9);
       const shown = pl <= 4 ? placeTxt(pl, pl) : pl <= 8 ? placeTxt(5, 8) : pl <= 16 && big ? placeTxt(9, 16) : pl <= 32 && big ? placeTxt(17, 32) : (big ? 'не прошёл(ла) в топ-32' : 'не прошёл(ла) в топ-8');
-      const R = giveRw(Object.assign(hzRewards(pl), { lv: HZ_XP(pl) })), E = EVS(); E.hz.hist.unshift({ t: Date.now(), pl, n: HZ.R.length }); E.hz.hist.length = Math.min(E.hz.hist.length, 8); if (!E.hz.best || pl < E.hz.best) E.hz.best = pl;
+      const R = giveRw(Object.assign(hzRewards(pl), { lv: HZ_XP(pl), sk: pl })), E = EVS(); E.hz.hist.unshift({ t: Date.now(), pl, n: HZ.R.length }); E.hz.hist.length = Math.min(E.hz.hist.length, 8); if (!E.hz.best || pl < E.hz.best) E.hz.best = pl;
       HZ.res = { shown, R }; toast(`⚔ Арена героя: ${shown}`, 4);
       setTimeout(() => { if (zid() === 'hz_lobby' || zid() === 'hz_ring') goBack(HZ.back); renderHZ(); }, 1500); }
     renderQuest(); }
@@ -298,7 +299,7 @@
     return { coins: Math.round(c * 0.3) }; }
   function brEnd(pl) { if (!brOn() || !BR.in) return; BR.in = false; BR.done = true; BR.phase = 'done'; hud(null); const fx = $$('brStorm'); if (fx) fx.remove();
     for (const u of BR.units) u.dead = true; S.mobs = S.mobs.filter(m => !m.hz && !m.brm); recalc();
-    const R = giveRw(Object.assign(brRewards(pl), { lv: BR_XP(pl) })), E = EVS(); E.br.hist.unshift({ t: Date.now(), pl, n: BR.here, k: BR.kills }); E.br.hist.length = Math.min(E.br.hist.length, 8); if (!E.br.best || pl < E.br.best) E.br.best = pl;
+    const R = giveRw(Object.assign(brRewards(pl), { lv: BR_XP(pl), sk: pl })), E = EVS(); E.br.hist.unshift({ t: Date.now(), pl, n: BR.here, k: BR.kills }); E.br.hist.length = Math.min(E.br.hist.length, 8); if (!E.br.best || pl < E.br.best) E.br.best = pl;
     BR.res = { pl, R }; toast(pl === 1 ? '🌀 ПОБЕДА! Ты последний(яя) в буре' : `🌀 Ты выбыл(а): ${pl} место из ${BR.here}`, 4.5);
     if (pl <= 2) srvAnnounce(`🌀 <b>Королевская битва</b>: ${pl === 1 ? 'победитель' : '2 место'} — <b>${P.name}</b>!`, '#5dff8f', 'Королевская битва: итоги');
     setTimeout(() => { goBack(BR.back); renderBR(); }, 1800); renderQuest(); }
@@ -327,6 +328,10 @@
     { n: '龙 Нейросплав ×1', p: 150, give: () => { SR().alloy++; } },
     { n: '晶 Квантовый кварц ×1', p: 250, give: () => { SR().quartz++; } },
     { n: '裂 Обсидиан Разлома ×1', p: 400, give: () => { SR().obsid++; } },
+    { n: '卷 Свитки умения ×10', p: 300, give: () => { SKUP.give([['scroll', 10]], 'Лавка славы'); } },
+    { n: '刻 Резцы ×3', p: 250, give: () => { SKUP.give([['cut', 3]], 'Лавка славы'); } },
+    { n: '符 Талисманы культивации ×5', p: 600, give: () => { SKUP.give([['tal', 5]], 'Лавка славы'); } },
+    { n: '丹 Ядро культивации ×1', p: 2500, give: () => { SKUP.give([['core', 1]], 'Лавка славы'); } },
     { n: '脑 Нейрогель ×1', p: 1500, ok: () => (P.neuro || 0) < 6, give: () => { P.neuro = (P.neuro || 0) + 1; recalc(); } },
   ];
   function renderShop() { const E = EVS(); openPanel('Лавка славы', `<p class="hk-note">Знаки славы 誉 дают Арена героя и Королевская битва. У тебя: <b>${E.glory}</b></p><div class="sev-shop">${SHOP.map((s, i) => `<button class="btnN ${E.glory >= s.p && (!s.ok || s.ok()) ? 'gold' : ''}" data-ss="${i}">${s.n}<br><small>誉 ${s.p}${s.ok && !s.ok() ? ' · максимум' : ''}</small></button>`).join('')}</div>`);

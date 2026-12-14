@@ -79,6 +79,11 @@ arcs = (ROOT / 'dev' / 'arcs.js').read_text(encoding='utf-8')
 k = s.rindex('</body>')
 s = s[:k] + '<script>\n' + arcs + '\n</script>\n' + s[k:]
 
+# 12) уровни умений, культивация, ранги Знаков (14.12.2026) — последним: оборачивает castSkill, dealDamage, renderKata, награды
+skl = (ROOT / 'dev' / 'skills.js').read_text(encoding='utf-8')
+k = s.rindex('</body>')
+s = s[:k] + '<script>\n' + skl + '\n</script>\n' + s[k:]
+
 if mode == 'beta':
     shim = (ROOT / 'dev' / 'beta_shim.js').read_text(encoding='utf-8')
     rep('<meta charset="utf-8">', '<meta charset="utf-8">\n<script>\n' + shim + '</script>')

@@ -108,6 +108,7 @@
     if (TW.actT > 3 && TW.dmgAcc > 0) { const d = TW.dmgAcc / TW.actT / (1 + 0.03 * t.alloc.atk); t.dps = t.dps ? t.dps * 0.6 + d * 0.4 : d; }
     S.mobs.filter(m => m.ir && !m.dead).forEach(m => { m.dead = true; }); TW.haz = [];
     const gp = PTS_FLOOR(TW.f); t.pts += gp; TW.lastGp = gp; toast(`塔 Этаж ${TW.f} пройден: +${gp} очков башни`, 2.5);
+    try { if (window.SKUP && TW.f > t.floor) SKUP.tower(TW.f); } catch (e) {} /* Свитки, Талисманы, Знаки — только за первое прохождение этажа */
     t.floor = Math.max(t.floor, TW.f); t.time = (t.time || 0) + dur; t.ft = t.ft || {}; t.ft[TW.f] = Math.round(dur);
     try { SFX.play(TW.f % 9 ? 'level' : 'win'); } catch (e) {}
     if ((TW.f === 55 || TW.f === FLOORS) && !t['sig' + TW.f]) { t['sig' + TW.f] = 1; try { rareCast(TW.f === FLOORS ? 'покорение всех 108 этажей' : 'покорение 55-го этажа', 'Часовая башня'); } catch (e) {} }
