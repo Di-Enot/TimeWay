@@ -14417,7 +14417,8 @@ catHtml = (function (_c) { return function () { return _c().replace(/grid-templa
 (function () {
   const SKL_HERO = [0, 1, 28, 35, 45, 55, 70, 85, 100, 125, 150];
   const SKL_SCROLL = [0, 0, 1, 2, 3, 5, 7, 10, 14, 18, 24, 60, 120]; // цена перехода НА уровень L
-  const SKL_COIN = L => L <= 10 ? 2500 * L * L : L === 11 ? 600000 : 1500000;
+  /* кредиты: ~1 час охоты на мобах (2 + 0,6 × ур.) × 600 убийств на уровне, где открывается шаг; 11 и 12 — крупные (доход на 250–400 ур. ~300–450 тыс. в день) */
+  const SKL_COIN = L => L <= 10 ? Math.round((2 + 0.6 * SKL_HERO[L]) * 400 * (1 + L / 5) / 100) * 100 : L === 11 ? 600000 : 1500000;
   const CU_COST = { 11: { tal: 40, core: 3 }, 12: { tal: 100, core: 8 } };
   const RK = ['R', 'SR', 'SSR', 'UR'], RKK = { R: 1, SR: 1.5, SSR: 2.2, UR: 3 }, RKC = { R: '#b8bdd0', SR: '#3d8bff', SSR: '#c07cff', UR: '#ffb547' };
   const DUST_V = { R: 3, SR: 8, SSR: 20, UR: 50 }, DUST_UP = { R: 5, SR: 10, SSR: 20, UR: 40 };
