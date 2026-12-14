@@ -14258,7 +14258,7 @@ catHtml = (function (_c) { return function () { return _c().replace(/grid-templa
     { n: '裂 Обсидиан Разлома ×1', p: 400, give: () => { SR().obsid++; } },
     { n: '卷 Свитки умения ×10', p: 300, give: () => { SKUP.give([['scroll', 10]], 'Лавка славы'); } },
     { n: '刻 Резцы ×3', p: 250, give: () => { SKUP.give([['cut', 3]], 'Лавка славы'); } },
-    { n: '符 Талисманы культивации ×5', p: 600, give: () => { SKUP.give([['tal', 5]], 'Лавка славы'); } },
+    { n: '符 Талисманы культивации ×5', p: 900, give: () => { SKUP.give([['tal', 5]], 'Лавка славы'); } },
     { n: '丹 Ядро культивации ×1', p: 2500, give: () => { SKUP.give([['core', 1]], 'Лавка славы'); } },
     { n: '脑 Нейрогель ×1', p: 1500, ok: () => (P.neuro || 0) < 6, give: () => { P.neuro = (P.neuro || 0) + 1; recalc(); } },
   ];
@@ -14461,21 +14461,23 @@ catHtml = (function (_c) { return function () { return _c().replace(/grid-templa
     if (out.length) log((why ? why + ': ' : '') + out.join(', ')); return out; }
   function giveMon(r, why) { const t = ['dmg', 'cd', 'eff'][Math.floor(Math.random() * 3)]; addMon(t, 1, 1, r); const s = `Знак ${r} «${MON[t].n}»`; log((why ? why + ': ' : '') + s); toast(s, 2.5); return s; }
   { const _k = killMob; killMob = function (m) { const was = m && m.dead; const r = _k.apply(this, arguments);
-      try { if (m && !was && m.dead) { if (m.dboss) give([['scroll', 3], ['cut', Math.random() < 0.3 ? 1 : 0]], 'Босс подземелья');
-        else if (m.d && (m.d.elite || m.d.boss) && !m.ep && Math.random() < 0.2) give([['scroll', 1]]); } } catch (e) {}
+      try { if (m && !was && m.dead) { const dc = dayCnt();
+        if (m.dboss) { if ((m.fl || 0) > 0) give([['scroll', Math.random() < 0.5 ? 1 : 0], ['cut', Math.random() < 0.3 ? 1 : 0]], 'Босс подземелья'); } /* сюжетный 1-й этаж без выносливости — без наград */
+        else if (m.d && (m.d.elite || m.d.boss) && !m.ep && (dc.skEl || 0) < 5 && Math.random() < 0.2) { dc.skEl = (dc.skEl || 0) + 1; give([['scroll', 1]]); } } } catch (e) {}
       return r; }; }
   { const _cq = completeQuest; completeQuest = function () { const i = qi, q = Q[i]; const r = _cq.apply(this, arguments);
       try { if (q && qs[i] && qs[i].done && !q.noExp) give([['scroll', 2]], 'Задание'); } catch (e) {} return r; }; }
   { const _ls = loopSweep; loopSweep = function () { const n0 = dayCnt().loop || 0; const r = _ls.apply(this, arguments);
-      try { if ((dayCnt().loop || 0) > n0) { give([['scroll', 3]], 'Хронопетля'); if (Math.random() < 0.15) giveMon('SR', 'Хронопетля'); } } catch (e) {} return r; }; }
+      try { if ((dayCnt().loop || 0) > n0) { give([['scroll', 2]], 'Хронопетля'); if (Math.random() < 0.15) giveMon('SR', 'Хронопетля'); } } catch (e) {} return r; }; }
   { const _er = epResolve; epResolve = function (id) { const s = EW.L[id], was = s && s.res; const r = _er.apply(this, arguments);
-      try { if (s && !was && s.res && s.own === 'A') { give([['tal', 4], ['cut', 2]], 'Война Эпох'); if (id === 2) give([['core', 1]], 'Нефритовый город'); if (Math.random() < 0.2) giveMon('SSR', 'Война Эпох'); } } catch (e) {} return r; }; }
+      try { const l = EP_LOC.find(x => x.id === id), dc = dayCnt(); /* раз в день: первая взятая Гавань или Город; Город — шанс Ядра */
+        if (s && !was && s.res && s.own === 'A' && l && l.t >= 1 && !dc.skEw) { dc.skEw = 1; give([['tal', 1], ['cut', 1], ['core', id === 'C' && Math.random() < 0.25 ? 1 : 0]], 'Война Эпох'); if (Math.random() < 0.1) giveMon('SSR', 'Война Эпох'); } } catch (e) {} return r; }; }
   window.SKUP = {
-    tower(f) { const L = [['scroll', 1], ['tal', f >= 55 ? 1 : 0]];
-      if (f % 9 === 0) { L.push(['scroll', 4], ['cut', 1], ['core', f >= 27 ? 1 : 0]); if (Math.random() < 0.3) giveMon('SSR', 'Босс Часа'); else giveMon('SR', 'Башня'); }
-      if (f === 108) giveMon('UR', 'Вершина Башни'); return give(L, `Башня, этаж ${f}`); },
+    tower(f) { if (f % 9) return []; /* только боссы Часов (каждый 9-й этаж), первое прохождение за карту недели */
+      if (f === 108) giveMon('UR', 'Вершина Башни'); else if (Math.random() < 0.3) giveMon('SSR', 'Босс Часа'); else giveMon('SR', 'Босс Часа');
+      return give([['scroll', 3], ['cut', 1], ['tal', f >= 54 ? 2 : 0], ['core', f >= 72 ? 1 : 0]], `Башня, босс ${f / 9}-го Часа`); },
     place(pl) { if (pl > 15) return [];
-      const out = give([['scroll', 5], ['tal', pl <= 3 ? 20 : 10], ['core', pl <= 3 ? 1 : 0]], 'Событие');
+      const out = give([['scroll', 5], ['tal', pl <= 3 ? 5 : 2], ['core', pl === 1 ? 1 : 0]], 'Событие');
       out.push(giveMon(pl === 1 ? 'UR' : pl <= 3 ? 'SSR' : 'SR', 'Событие')); return out; },
     give, giveMon, R, LV,
   };
