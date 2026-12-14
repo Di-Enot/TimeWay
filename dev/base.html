@@ -1898,8 +1898,11 @@ function autoUpdate(dt) {
   if (S.autoQuest && q && (q.type === 'ui' || (q.type === 'terminal' && qs[qi].stage))) return; // ждём игрока
   if (S.autoQuest && q && !inDungeon() && (q.type === 'goto' || q.type === 'interact' || q.type === 'terminal')) { // просто бежим к цели, в драки не ввязываемся
     P.attackIntent = false; P.target = null; const qt = questTarget(); if (qt && (!P.path || P.pathGoal == null || dist(P.pathGoal[0], P.pathGoal[1], qt.x, qt.y) > 1.5)) moveTo(qt.x, qt.y); return; }
-  let tgt = P.target && !P.target.dead ? P.target : null;
-  const close = nearestMob(S.autoQuest ? 4.5 : 12);
+  /* 14.12.2026: в автоквесте бьём только мобов задания; чужих — только для самозащиты (уже напал и рядом). В подземелье и в обычном авто — как раньше */
+  const qMob = S.autoQuest && q && q.type === 'kill' ? q.mob : null;
+  const want = m => !S.autoQuest || inDungeon() || (qMob && m.type === qMob) || (m.aggro && dist(m.x, m.y, P.x, P.y) < 3.5);
+  let tgt = P.target && !P.target.dead && want(P.target) ? P.target : null;
+  const close = nearestMob(S.autoQuest ? 4.5 : 12, want);
   if (!tgt && close) tgt = close;
   if (S.autoQuest && q && q.type === 'kill') { const qt = questTarget(); if (qt && qt.mob && (!tgt || dist(tgt.x, tgt.y, P.x, P.y) > 4.5)) tgt = qt.mob; }
   if (tgt) {
