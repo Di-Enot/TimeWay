@@ -6012,7 +6012,7 @@ for (const [id, [name, el, rar]] of Object.entries(NEW_BOTS)) BOTS[id] = { name,
 const GPOOL = { SSR: [], SR: [], R: [] };
 for (const [id, b] of Object.entries(BOTS)) if (b.el !== 'ki') GPOOL[b.rar].push(id);
 const G_RATE = { SSR: 6, SR: 24, R: 65, res: 5 }, G_PITY = 800, G_SOFT = 60, G_FREE_H = 6;
-const G_PRICE = { frag1: 1000, frag10: 8500 }; // 24.11: доната нет — только ивент-валюта и купоны
+const G_PRICE = { frag1: 1000, frag10: 8500 }; // 14.12.2026: Тики и купоны; Ŧ → ⏣ через обмен на рынке разрешён (решение Димы)
 
 function GS() { return P.gacha || (P.gacha = { pts: 0, noSSR: 0, free: 0, total: 0, sinceSR: 0 }); }
 const couponN = () => P.coupon || 0;
@@ -6071,7 +6071,7 @@ function gachaHtml() {
   <div class="ga-row"><b>🎫 Купоны</b><button class="btnN" data-gp="coupon1" ${couponN() ? '' : 'disabled'}>×1 · 🎫1</button><button class="btnN gold" data-gp="coupon10" ${couponN() >= 10 ? '' : 'disabled'}>×10 · 🎫10</button></div>
   <div class="ga-row"><b>⏣ Тики</b><button class="btnN" data-gp="frag1">×1 · ⏣${G_PRICE.frag1}</button><button class="btnN gold" data-gp="frag10">×10 · ⏣${G_PRICE.frag10}</button></div>
   <button class="btnN ${left ? '' : 'green'}" id="gaFree" style="width:100%;margin-top:6px" ${left ? 'disabled' : ''}>${left ? `Бесплатная сборка через ${hh}:${String(mm).padStart(2, '0')}` : 'Бесплатная сборка ×1'}</button>
-  <p class="hk-note">Сборка — только за ⏣ Тики (ивенты) и купоны, за Ŧ не продаётся. Копия робота = +1 звезда. Сверх 5★ копия разбирается в Ки-кристаллы (R 1 · SR 4 · SSR 10). Купоны — за события и ивенты, а также в Лавке осколков.</p>`;
+  <p class="hk-note">Сборка — только за ⏣ Тики и купоны; Ŧ можно обменять на Тики на рынке (1 Ŧ = 10 ⏣). Копия робота = +1 звезда. Сверх 5★ копия разбирается в Ки-кристаллы (R 1 · SR 4 · SSR 10). Купоны — за события и ивенты, а также в Лавке осколков.</p>`;
 }
 function ratesHtml() {
   return `<div class="ga-box ga-rates"><div class="ga-h">Шансы и пул</div>${['UR', 'SSR', 'SR', 'R'].filter(r => GPOOL[r] && GPOOL[r].length).map(r => `<div class="kt-h" style="color:${RAR_COL[r]}">${r} — ${G_RATE[r]}%</div><div class="ga-grid">${GPOOL[r].map(id => `<div class="ga-cap mini" style="--c:${ELEM[BOTS[id].el].c}">${botSvg(id, 34, !P.bots[id])}<span>${BOTS[id].name}</span></div>`).join('')}</div>`).join('')}
@@ -13053,7 +13053,7 @@ function renderSummon() {
   <div class="hk-note" style="text-align:center">За 10 сборок — минимум SR. Без SSR: ${g.noSSR}${soft} · <a href="#" id="gaRates" style="color:#2de2e6">Шансы и пул</a></div>
   <div class="sm-btns"><button class="btnN" data-sp="1" ${p1 ? '' : 'disabled'}>Сборка ×1<small>${p1 ? sumPrice(1, p1) : '🎫1 или ⏣' + G_PRICE.frag1}</small></button><button class="btnN gold" data-sp="10" ${p10 ? '' : 'disabled'}>Сборка ×10<small>${p10 ? sumPrice(10, p10) : '🎫10 или ⏣' + G_PRICE.frag10}</small></button></div>
   <button class="btnN ${left ? '' : 'green'}" id="gaFree" style="width:100%;margin-top:6px;height:38px" ${left ? 'disabled' : ''}>${left ? `Бесплатная сборка через ${hh}:${String(mm).padStart(2, '0')}` : 'Бесплатная сборка ×1'}</button>
-  <p class="hk-note">Сначала тратятся купоны, потом ⏣ Тики. За Ŧ сборка не продаётся. Копия робота копится для звёзд, новые роботы видны во вкладке «Духи».</p>`;
+  <p class="hk-note">Сначала тратятся купоны, потом ⏣ Тики. Тики — из режимов и ивентов или обменом Ŧ на рынке. Копия робота копится для звёзд, новые роботы видны во вкладке «Духи».</p>`;
   openPanel(SUM_T, h);
   const B = $('panelBody'), pull = n => { const p = sumPay(n, 'coupon'); if (!p) return toast(`Нужно 🎫${n} или ⏣${sumFp(n)} — их дают события и Лавка тиков`, 2.5); doPull(n, p); };
   B.querySelectorAll('[data-sp]').forEach(b => b.onclick = () => pull(+b.dataset.sp));
