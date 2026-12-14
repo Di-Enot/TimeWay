@@ -49,23 +49,77 @@
   { const _cs = castSkill; castSkill = function (slot) { const sid = P.slots[slot], c = okSid(sid) ? cuK(sid) : 0;
       const r = withSid(okSid(sid) ? sid : -1, _cs, this, arguments);
       if (r && sid === 5 && c && cult() === 'b') { P.shield = Math.max(P.shield || 0, P.maxHp * 0.15 * c); P.shieldT = Math.max(P.shieldT || 0, 5); floatText(P.x, P.y - .6, '仙 ЩИТ', '#3d8bff'); }
+      if (r && c) { const tr = trait(sid); if (tr) castTrait(sid, tr); }
       return r; }; }
+
+  // ---- этап 2: у каждого из 60 умений своя прибавка Мо и Сянь (решение Димы 14.12.2026). Значения — на 11 ур., на 12 — ×1,5
+  const T = (mt, mv, mn, xt, xv, xn) => ({ r: [mt, mv, mn], b: [xt, xv, xn] });
+  const TRAIT = {
+    warrior0: [T('exec', 40, 'Кровавый взмах', 'slow', 1.5, 'Ветер клинка'), T('aftershock', 35, 'Двойной раскол', 'shield', 12, 'Опора земли'), T('fury', 25, 'Стальной смерч', 'ward', 20, 'Стальной кокон'),
+      T('burn', 40, 'Лава в трещине', 'stun', 0.8, 'Скованная земля'), T('atkbuff', 15, 'Клич ярости', 'heal', 10, 'Клич жизни'), T('boss', 40, 'Казнь Хроноса', 'cdr', 3, 'Время клинка')],
+    warrior1: [T('crit', 50, 'Шипастый щит', 'shield', 10, 'Отражённый удар'), T('fury', 20, 'Заслон берсерка', 'heal', 12, 'Живой заслон'), T('atkbuff', 15, 'Вызов на бой', 'ward', 20, 'Твёрдая стойка'),
+      T('exec', 40, 'Сокрушающий таран', 'stun', 1, 'Оглушающий таран'), T('leech', 8, 'Кровавый ответ', 'ci', 30, 'Ответ Ци'), T('rage', 6, 'Стена гнева', 'cdr', 4, 'Вечная стена')],
+    mage0: [T('aftershock', 30, 'Двойная сфера', 'slow', 1.5, 'Вязкая плазма'), T('crit', 40, 'Хрупкий лёд', 'stun', 0.8, 'Ледяные оковы'), T('burn', 30, 'Перегретый шторм', 'ci', 25, 'Шторм Ци'),
+      T('boss', 30, 'Прожигающий луч', 'shield', 10, 'Плазменный барьер'), T('rage', 6, 'Переполнение', 'cdr', 2, 'Холодный разум'), T('exec', 50, 'Падший метеор', 'ward', 25, 'Звёздный покров')],
+    mage1: [T('burn', 40, 'Адское пламя', 'heal', 4, 'Тёплый талисман'), T('atkbuff', 12, 'Лиса-демон', 'ci', 30, 'Лиса-хранитель'), T('leech', 6, 'Кровавый круг', 'slow', 2, 'Круг оков'),
+      T('aftershock', 30, 'Цепь проклятий', 'stun', 0.6, 'Цепь печатей'), T('fury', 20, 'Страж-берсерк', 'ward', 20, 'Небесный страж'), T('boss', 40, 'Чёрный дракон', 'cdr', 3, 'Дракон времени')],
+    assassin0: [T('crit', 50, 'Глубокий разрез', 'slow', 1.5, 'Подрезка'), T('exec', 40, 'Удар из тени', 'ward', 25, 'Тень-покров'), T('fury', 25, 'Кровавый танец', 'ci', 25, 'Танец ветра'),
+      T('burn', 50, 'Чёрный яд', 'stun', 0.6, 'Паралич'), T('boss', 35, 'Приговор', 'cdr', 2, 'Метка судьбы'), T('reset', 20, 'Бесконечные тени', 'shield', 15, 'Теневой щит')],
+    assassin1: [T('aftershock', 30, 'Двойной бросок', 'slow', 1.5, 'Тяжёлая цепь'), T('crit', 50, 'Рваный крюк', 'stun', 0.8, 'Крюк-оковы'), T('leech', 6, 'Кровавая карусель', 'ward', 20, 'Стальной круг'),
+      T('exec', 40, 'Смертельный рывок', 'ci', 25, 'Рывок Ци'), T('atkbuff', 15, 'Мираж ярости', 'heal', 10, 'Мираж покоя'), T('boss', 40, 'Цепи ада', 'cdr', 3, 'Цепи небес')],
+    gunner0: [T('crit', 40, 'Разрывные пули', 'ci', 20, 'Выстрел Ци'), T('fury', 25, 'Бешеный перекат', 'shield', 10, 'Перекат-щит'), T('burn', 30, 'Зажигательный веер', 'slow', 1.5, 'Свинцовый веер'),
+      T('exec', 50, 'Добивающий выстрел', 'stun', 1, 'Выстрел в колено'), T('rage', 6, 'Боевой азарт', 'cdr', 2, 'Холодный ствол'), T('boss', 35, 'Бронебойный ливень', 'ward', 25, 'Заградительный огонь')],
+    gunner1: [T('aftershock', 30, 'Кассетный фугас', 'slow', 1.5, 'Контузия'), T('crit', 40, 'Шрапнель', 'ward', 20, 'Держи дистанцию'), T('exec', 40, 'Мина-добивалка', 'stun', 1, 'Оглушающая мина'),
+      T('burn', 40, 'Адский напалм', 'ci', 25, 'Огонь Ци'), T('atkbuff', 12, 'Турель-форсаж', 'shield', 12, 'Щит турели'), T('boss', 40, 'Удар возмездия', 'cdr', 3, 'Точный расчёт')],
+    occult0: [T('leech', 6, 'Голодная коса', 'slow', 1.5, 'Ледяная коса'), T('fury', 20, 'Безумная жатва', 'heal', 6, 'Чистая жатва'), T('exec', 40, 'Рывок палача', 'ward', 20, 'Призрачный рывок'),
+      T('crit', 40, 'Проклятие крови', 'stun', 0.8, 'Проклятие оцепенения'), T('rage', 6, 'Пир демона', 'ci', 30, 'Пир духа'), T('boss', 40, 'Жатва владыки', 'cdr', 3, 'Жатва времени')],
+    occult1: [T('aftershock', 30, 'Близнец-сфера', 'slow', 1.5, 'Тяжёлая сфера'), T('burn', 30, 'Пылающие орбиты', 'shield', 10, 'Орбиты-щит'), T('crit', 40, 'Сминающая воронка', 'stun', 0.8, 'Воронка-ловушка'),
+      T('exec', 45, 'Луч распада', 'ci', 25, 'Луч Ци'), T('rage', 6, 'Цепной разрыв', 'ward', 20, 'Пустотный покров'), T('boss', 40, 'Врата ада', 'cdr', 3, 'Врата небес')],
+  };
+  const fmt = v => Math.round(v * 10) / 10;
+  const TX = { exec: v => `урон по врагам ниже 35% ОЗ +${v}%`, boss: v => `урон по боссам и элите +${v}%`, crit: v => `крит. урон этим умением +${v}%`,
+    aftershock: v => `${v}% шанс повторного удара (60% урона)`, burn: v => `поджог: ещё ${v}% урона за 3 с`, leech: v => `вампиризм умения ещё +${v}%`,
+    fury: v => `скорость атаки +${v}% на 5 с`, atkbuff: v => `урон +${v}% на 8 с`, rage: v => `каждый каст: урон умений +${v}% на 6 с (до 5 раз)`,
+    reset: v => `${v}% шанс сбросить откат`, stun: v => `оглушение ${v} с (не боссы, раз в 3 с на цель)`, slow: v => `замедление ${v} с`,
+    shield: v => `щит ${v}% ОЗ на 4 с`, heal: v => `лечение ${v}% ОЗ`, cdr: v => `откат остальных умений −${v} с`, ci: v => `+${v} Ци`, ward: v => `получаемый урон −${v}% на 4 с` };
+  function trait(sid) { const c = cuK(sid), s = cult(), k = skKey(); if (!c || !s || !k || !TRAIT[k] || !TRAIT[k][sid]) return null; const t = TRAIT[k][sid][s]; return { t: t[0], v: t[1] * c, n: t[2] }; }
+  let RAGE = null, WARD = null, AFT = false;
+  function castTrait(sid, tr) { const v = tr.v, t = tr.t;
+    if (t === 'fury') { if (skBV('fs') < v / 100) skBuff('fs', 5, v / 100); }
+    else if (t === 'atkbuff') { if (skBV('fa') < v / 100) skBuff('fa', 8, v / 100); }
+    else if (t === 'rage') { if (!RAGE || RAGE.u < S.time) RAGE = { n: 0 }; RAGE.n = Math.min(5, RAGE.n + 1); RAGE.v = v; RAGE.u = S.time + 6; }
+    else if (t === 'reset') { if (Math.random() < v / 100) { P.sk[sid] = 0; floatText(P.x, P.y - .6, '魔 СБРОС', '#ff3e5e'); } }
+    else if (t === 'shield') { P.shield = Math.max(P.shield || 0, P.maxHp * v / 100); P.shieldT = Math.max(P.shieldT || 0, 4); }
+    else if (t === 'heal') P.hp = Math.min(P.maxHp, P.hp + P.maxHp * v / 100);
+    else if (t === 'cdr') { for (const s of P.slots) if (s !== sid && P.sk[s] > 0) P.sk[s] = Math.max(0, P.sk[s] - v); }
+    else if (t === 'ci') { if (typeof ciAdd === 'function') ciAdd(v); }
+    else if (t === 'ward') WARD = { u: S.time + 4, v: v / 100 }; }
+  { const _h = hurtPlayer; hurtPlayer = function (dmg) { const a = [...arguments]; if (WARD && WARD.u > S.time && typeof dmg === 'number') a[0] = dmg * (1 - WARD.v); return _h.apply(this, a); }; }
   // Печать (и Сянь): длительность оглушений, замедлений и баффов новых умений
   { const _s = skStun; skStun = function (o, t) { return _s.call(this, o, okSid(CUR) ? t * skEffK(CUR) : t); }; }
   { const _s = skSlow; skSlow = function (o, t) { return _s.call(this, o, okSid(CUR) ? t * skEffK(CUR) : t); }; }
   { const _b = skBuff; skBuff = function (k, t, v) { return _b.call(this, k, okSid(CUR) ? t * skEffK(CUR) : t, v); }; }
-  // Мо: крит, вампиризм, кровотечение ульты
+  // удары умений: Мо (крит, вампиризм, кровотечение ульты) и прибавки этапа 2
   { const _dd = dealDamage; dealDamage = function (m, mult, opts) {
-      const sid = CUR, c = okSid(sid) ? cuK(sid) : 0;
-      if (!c || cult() !== 'r' || !m || m.dead || (opts && (opts.dot || opts.basic))) return _dd.apply(this, arguments);
-      const hp0 = m.hp; P.crit += 15 * c; let r; try { r = _dd.apply(this, arguments); } finally { P.crit -= 15 * c; }
+      const sid = CUR;
+      if (!okSid(sid) || !m || m.dead || (opts && (opts.dot || opts.basic))) return _dd.apply(this, arguments);
+      if (RAGE && RAGE.u > S.time) mult *= 1 + RAGE.n * RAGE.v / 100;
+      const c = cuK(sid), s = cult(); if (!c || !s) return _dd.call(this, m, mult, opts);
+      const tr = trait(sid), tt = tr && tr.t, v = tr ? tr.v : 0;
+      if (tt === 'exec' && m.maxHp && m.hp / m.maxHp < 0.35) mult *= 1 + v / 100;
+      if (tt === 'boss' && (m.dboss || (m.d && (m.d.boss || m.d.elite)))) mult *= 1 + v / 100;
+      const cr = s === 'r' ? 15 * c : 0, cd = tt === 'crit' ? v : 0;
+      const hp0 = m.hp; P.crit += cr; P.critDmg += cd; let r; try { r = _dd.call(this, m, mult, opts); } finally { P.crit -= cr; P.critDmg -= cd; }
       const done = Math.max(0, hp0 - Math.max(0, m.hp || 0));
-      if (done > 0 && !P.dead) P.hp = Math.min(P.maxHp, P.hp + done * 0.06 * c);
-      if (done > 0 && sid === 5 && !m.dead) m.cuBl = { u: S.time + 4, per: done * 0.3 * c / 8, acc: 0 };
+      if (s === 'r' && done > 0) { if (!P.dead) P.hp = Math.min(P.maxHp, P.hp + done * (0.06 * c + (tt === 'leech' ? v / 100 : 0)));
+        if (sid === 5 && !m.dead) m.cuBl = { u: S.time + 4, per: done * 0.3 * c / 8, acc: 0 };
+        if (tt === 'burn' && !m.dead) m.cuBu = { u: S.time + 3, per: done * v / 100 / 6, acc: 0 };
+        if (tt === 'aftershock' && !AFT && !m.dead && Math.random() < v / 100) { AFT = true; try { _dd.call(this, m, mult * 0.6, Object.assign({}, opts, { col: '#ff3e5e' })); } finally { AFT = false; } } }
+      if (s === 'b' && !m.dead) { if (tt === 'stun' && !(m.cuStCd > S.time)) { m.cuStCd = S.time + 3; skStun(m, v); } if (tt === 'slow') skSlow(m, v); }
       return r; }; }
   { const _u = update; update = function (dt) { const r = _u.apply(this, arguments);
-      try { for (const m of S.mobs) { const b = m.cuBl; if (!b) continue; if (m.dead || S.time > b.u) { m.cuBl = null; continue; }
-        b.acc += dt; while (b.acc >= 0.5 && !m.dead) { b.acc -= 0.5; dealDamage(m, b.per / Math.max(1, P.atk), { dot: 1, col: '#ff3e5e' }); } } } catch (e) {}
+      try { for (const m of S.mobs) for (const f of ['cuBl', 'cuBu']) { const b = m[f]; if (!b) continue; if (m.dead || S.time > b.u) { m[f] = null; continue; }
+        b.acc += dt; while (b.acc >= 0.5 && !m.dead) { b.acc -= 0.5; dealDamage(m, b.per / Math.max(1, P.atk), { dot: 1, col: f === 'cuBl' ? '#ff3e5e' : '#ff8a3a' }); } } } catch (e) {}
       return r; }; }
 
   // ---- ресурсы и награды
@@ -150,6 +204,10 @@
     h += `<div class="row"><span>Урон от уровня</span><b>+${Math.round((lvDmg(sid) - 1) * 100)}%</b></div><div class="row"><span>Откат от уровня</span><b>−${Math.round((1 - lvCd(sid)) * 100)}%</b></div>`;
     if (c) h += `<div class="row"><span>Культивация</span><b style="color:${s === 'r' ? '#ff3e5e' : '#3d8bff'}">${s === 'r' ? `魔 Мо: крит +${15 * c}%, вампиризм ${6 * c}%${sid === 5 ? ', кровотечение' : ''}` : `仙 Сянь: эффекты +${40 * c}%${sid === 5 ? `, щит ${15 * c}% ОЗ` : ''}`}</b></div>`;
     else if (L >= 10) h += `<p class="hk-note" style="margin:4px 0">11 ур. — культивация: Мо 魔 (урон +25%, крит, вампиризм) или Сянь 仙 (откат −15%, эффекты +40%, щит на ульте).</p>`;
+    const k = skKey(), TR = k && TRAIT[k] ? TRAIT[k][sid] : null;
+    if (TR) { const row = (side, a) => { const on = !!c && s === side, col = side === 'r' ? '#ff3e5e' : '#3d8bff';
+        return `<div style="font-size:11.5px;margin:3px 0;${on || !c ? '' : 'opacity:.4'}"><b style="color:${col}">${side === 'r' ? '魔' : '仙'} «${a[2]}»</b>: ${TX[a[0]](fmt(a[1] * (on ? c : 1)))}${on ? ' ✓' : ''}</div>`; };
+      h += `<div style="color:#9aa0b8;font-size:11px;margin-top:6px">Прибавка культивации${c ? '' : ' — откроется на 11 ур. по выбранному пути'}</div>` + row('r', TR.r) + row('b', TR.b); }
     if (u.max) h += '<p class="hk-note" style="margin:4px 0">Умение на максимуме.</p>';
     else if (u.why) h += `<p style="color:#ffb547;margin:4px 0">${u.why}</p>`;
     else { const n = u.need, cl = ok => ok ? '#3ddc84' : '#ff5470';
