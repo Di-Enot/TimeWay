@@ -3,7 +3,7 @@
    1) Глава в каждом из 9 районов стоит у станции. У него: ежедневная цепочка района (5 шагов), тайники района, услуги клана-владельца.
    2) Ежедневная цепочка: открывается, когда сюжет района пройден. Сброс в 00:00 МСК. Прогресс — P.dch[район].
    3) Тайники: по 8 на район, в глухих закутках у стен. Видно только вплотную, открыть — постоять рядом 1 с.
-      Награды: за тайник, за все 8 в районе, за все 72 — 💎1000 и титул «Хранитель тайн». Раз на персонажа (P.hid).
+      Награды: за тайник, за все 8 в районе, за все 72 — Ŧ1000 и титул «Хранитель тайн». Раз на персонажа (P.hid).
    4) Плотность мобов: в районе, где стоит герой, обычных мобов в стаях ×1,8, возрождение почти сразу (0,5 с). */
 /* ---------- миграция нумерации заданий ---------- */
 // 10.12: подземелья открываются в конце Складов и Делового — в сюжет добавлены 2 задания («Склад Хэйхэ», «Визит в MorningStar»).
@@ -73,7 +73,7 @@
   function next(d) { const c = CH(d); if (c.done) return; const ex = stepExp(d); try { addExp(ex); addCoins(Math.round(800 * (1 + TOP[d] / 20))); } catch (e) {}
     c.st++; c.c = 0;
     if (c.st >= c.plan.length) { c.done = true; const out = [];
-      try { addExp(Math.round(expNeed(P.lvl) * 0.15 * expK(d))); } catch (e) {} P.gems = (P.gems || 0) + 10; out.push('💎10');
+      try { addExp(Math.round(expNeed(P.lvl) * 0.15 * expK(d))); } catch (e) {} P.gems = (P.gems || 0) + 10; out.push('Ŧ10');
       for (const [k, n] of FINAL[d]) out.push(giveMat(k, n)); try { if (typeof dlBox === 'function') out.push(dlBox()); } catch (e) {}
       say1(headName(d), 'Район тебе обязан. Завтра будут новые дела — заходи.');
       if (BOSS[d] && MOBS[BOSS[d][0]]) say1(headName(d), `И ещё. ${MOBS[BOSS[d][0]].name} снова поднял голову. Хочешь настоящей драки — реванш в списке заданий.`);
@@ -113,7 +113,7 @@
 
   /* ---------- 2б) реванш с боссом района (11.12.2026) ----------
      Открывается, когда ежедневная цепочка района на сегодня выполнена. Босс встаёт на свою сюжетную точку
-     на уровне героя (не ниже сюжетного), победа — раз в день: 20% уровня опыта, 💎15, кредиты, материалы района.
+     на уровне героя (не ниже сюжетного), победа — раз в день: 20% уровня опыта, Ŧ15, кредиты, материалы района.
      Отметка «побеждён сегодня» — CH(d).boss, сбрасывается вместе с цепочкой в 00:00 МСК. */
   const BOSS = { u7: ['k9', () => POS.k9, 10], rust: ['ganzo', () => POS.ganzo, 20], docks: ['syhei', () => POS.syhei, 31], biz: ['wen', () => POS.wen, 42],
     lantern: ['lunhun', () => POS.lunhun, 53], park: ['sairen', () => POS.sairen, 64], metro: ['gulei', () => POS.gulei, 75], tower: ['semin', () => POS.semin, 86], core: ['aurora', () => POS.aurora, 96] };
@@ -121,7 +121,7 @@
   const rmOpen = d => { try { if (!open(d) || !BOSS[d] || !MOBS[BOSS[d][0]]) return false; const c = CH(d); return c.done && !c.boss; } catch (e) { return false; } };
   function rmWin(d) { const c = CH(d); if (c.boss) return; c.boss = true; const out = [];
     try { const ex = Math.round(expNeed(P.lvl) * 0.2); addExp(ex); out.push('опыт +' + ex); addCoins(Math.round(1500 * (1 + TOP[d] / 20))); } catch (e) {}
-    P.gems = (P.gems || 0) + 15; out.push('💎15'); for (const [k, n] of FINAL[d]) out.push(giveMat(k, n));
+    P.gems = (P.gems || 0) + 15; out.push('Ŧ15'); for (const [k, n] of FINAL[d]) out.push(giveMat(k, n));
     say1(headName(d), `${MOBS[BOSS[d][0]].name} повержен ещё раз. Район спит спокойно — до завтра.`);
     toast(`👑 Реванш · ${DN[d]}: ${out.join(' · ')}`, 5); try { SFX.play('win'); } catch (e) {}
     try { renderQuest(); saveGame(true); } catch (e) {} }
@@ -174,14 +174,14 @@
   const REGB = { u7: [['cells', 30]], rust: [['scrap', 300]], docks: [['t1', 30]], biz: [['t2', 25]], lantern: [['t2', 35]], park: [['t3', 15]], metro: [['t3', 25]], tower: [['t3', 35], ['cata', 1]], core: [['t4', 10], ['cata', 2]] };
   function openCache(c) { const h = HS(); if (h.f[c.k]) return; h.f[c.k] = Date.now();
     const lv = P.lvl || 1, cr = 400 + lv * 25, ex = Math.max(15, Math.round(expNeed(lv) * 0.04)), out = ['кредиты +' + cr.toLocaleString('ru-RU'), 'опыт +' + ex];
-    try { addCoins(cr); addExp(ex); } catch (e) {} if (hsh(c.k) < 0.35) { P.gems = (P.gems || 0) + 10; out.push('💎10'); }
+    try { addCoins(cr); addExp(ex); } catch (e) {} if (hsh(c.k) < 0.35) { P.gems = (P.gems || 0) + 10; out.push('Ŧ10'); }
     const [rf, rt] = regCnt(c.r), [af, at] = allCnt();
     try { floatText(c.x, c.y - 0.3, '宝 ТАЙНИК', '#ffd36a', true); if (window.VFX) { const s2 = { fl: 'spark', c: '#ffd36a', c2: '#fff6d8' }; VFX.vRing(c.x, c.y, 1.2, s2, 0.45, 1); VFX.spk(c.x, c.y, 0.4, 16, 3, s2); } } catch (e) {}
     try { SFX.play('loot'); } catch (e) {}
     let msg = `宝 Тайник найден · ${DN[c.r]} ${rf}/${rt} · ${out.join(', ')}`;
-    if (rf === rt && !h.rd[c.r]) { h.rd[c.r] = 1; const big = 8000 + lv * 300, o2 = ['💎150', 'кредиты +' + big.toLocaleString('ru-RU')]; P.gems = (P.gems || 0) + 150; try { addCoins(big); } catch (e) {}
+    if (rf === rt && !h.rd[c.r]) { h.rd[c.r] = 1; const big = 8000 + lv * 300, o2 = ['Ŧ150', 'кредиты +' + big.toLocaleString('ru-RU')]; P.gems = (P.gems || 0) + 150; try { addCoins(big); } catch (e) {}
       for (const [k, n] of REGB[c.r]) o2.push(giveMat(k, n)); msg = `🏆 Все тайники района «${DN[c.r]}» найдены! ${o2.join(' · ')}`; try { SFX.play('win'); } catch (e) {} }
-    if (af === at && !h.all) { h.all = 1; P.gems = (P.gems || 0) + 1000; try { grantTitle('tainik'); } catch (e) {} msg = `👑 Найдены ВСЕ ${at} тайников города! 💎1000 и титул «Хранитель тайн»`; try { SFX.play('level'); } catch (e) {} }
+    if (af === at && !h.all) { h.all = 1; P.gems = (P.gems || 0) + 1000; try { grantTitle('tainik'); } catch (e) {} msg = `👑 Найдены ВСЕ ${at} тайников города! Ŧ1000 и титул «Хранитель тайн»`; try { SFX.play('level'); } catch (e) {} }
     toast(msg, 5); try { log(msg); renderHud(); saveGame(true); } catch (e) {} }
   // обыск: постоять рядом HOLD секунд
   let srch = null, tk = 0, lx = 0, ly = 0;
@@ -213,10 +213,10 @@
     x += `<div class="kt-h">Ежедневная цепочка · ${DN[d]}</div>`;
     if (!c) x += `<p class="hk-note">Откроется, когда пройдёшь сюжет района «${DN[d]}».</p>`;
     else { x += c.plan.map((s, i) => `<div class="ci-card" style="opacity:${i < c.st || c.done ? 0.55 : 1}">${i < c.st || c.done ? '✓' : i === c.st ? '▶' : '·'} ${i + 1}. ${stepTxt(d, s)}${i === c.st && !c.done && s.k !== 'talk' ? ` — ${c.c}/${s.n}` : ''}</div>`).join('');
-      x += `<p class="hk-note">За шаг — опыт и кредиты. За всю цепочку: 💎10, ${FINAL[d].map(([k, n]) => MAT[k] + ' ×' + n).join(', ')} и сундук. Сброс в 00:00 МСК.</p>`;
+      x += `<p class="hk-note">За шаг — опыт и кредиты. За всю цепочку: Ŧ10, ${FINAL[d].map(([k, n]) => MAT[k] + ' ×' + n).join(', ')} и сундук. Сброс в 00:00 МСК.</p>`;
       x += c.done ? `<p class="hk-note" style="color:#3ddc84">Сегодня всё сделано. Завтра — новые дела.</p>` : `<button class="btnN gold" id="hdGo">▶ К делу: ${stepTxt(d, c.plan[c.st])}</button>`; }
     x += `<div class="kt-h">宝 Тайники района · ${rf}/${rt}</div>`;
-    x += `<p class="hk-note">Тайники спрятаны в глухих закутках у стен — с дороги их не видно. Подойди вплотную и постой секунду. За все ${rt} в районе: 💎150, кредиты и ${REGB[d].map(([k, n]) => MAT[k] + ' ×' + n).join(', ')}. За все ${at} в городе: 💎1000 и титул «Хранитель тайн». Найдено в городе: ${af}/${at}.</p>`;
+    x += `<p class="hk-note">Тайники спрятаны в глухих закутках у стен — с дороги их не видно. Подойди вплотную и постой секунду. За все ${rt} в районе: Ŧ150, кредиты и ${REGB[d].map(([k, n]) => MAT[k] + ' ×' + n).join(', ')}. За все ${at} в городе: Ŧ1000 и титул «Хранитель тайн». Найдено в городе: ${af}/${at}.</p>`;
     const L = CL.filter(q => q.r === d && !h.f[q.k]); if (L.length) x += `<p class="hk-note">Слухи: ${L.map(q => `«${zn(q)}» — ${sideOf(q)}`).join(' · ')}</p>`; else if (rt) x += `<p class="hk-note" style="color:#3ddc84">Все тайники района найдены.</p>`;
     if (H && typeof renderDH === 'function') x += `<button class="btnN" id="hdClan">首 Услуги для клана-владельца района</button>`;
     openPanel('首 ' + headName(d), x); const g = $('hdGo'); if (g) g.onclick = () => go(d); const k = $('hdClan'); if (k) k.onclick = () => renderDH(DHK(d)); }

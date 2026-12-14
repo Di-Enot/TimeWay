@@ -84,6 +84,11 @@ skl = (ROOT / 'dev' / 'skills.js').read_text(encoding='utf-8')
 k = s.rindex('</body>')
 s = s[:k] + '<script>\n' + skl + '\n</script>\n' + s[k:]
 
+# 13) валюты: Ŧ Таймюани (донат) и ⏣ Тики (основная), иконки, пополнение, перенос старых сохранений (14.12.2026) — после skills.js: оборачивает SKUP.tower и epResolve
+cur = (ROOT / 'dev' / 'currency.js').read_text(encoding='utf-8')
+k = s.rindex('</body>')
+s = s[:k] + '<script>\n' + cur + '\n</script>\n' + s[k:]
+
 if mode == 'beta':
     shim = (ROOT / 'dev' / 'beta_shim.js').read_text(encoding='utf-8')
     rep('<meta charset="utf-8">', '<meta charset="utf-8">\n<script>\n' + shim + '</script>')

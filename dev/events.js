@@ -47,7 +47,8 @@
     if (o.lv) { const ex = Math.round(expNeed(P.lvl) * o.lv); addExp(ex); out.push('Опыт +' + ex.toLocaleString('ru-RU')); } // доля уровня героя (решение Димы 11.12: события закрывают разрывы между арками)
     if (o.sk && window.SKUP) out.push(...SKUP.place(o.sk)); /* топ-15: Свитки, Талисманы, Ядра, Знаки (14.12.2026) */
     if (o.glory) { E.glory += o.glory; out.push('誉 Знаки славы ×' + o.glory); }
-    if (o.gems) { P.gems += o.gems; out.push('💎 ×' + o.gems); }
+    if (o.gems) { P.gems += o.gems; out.push('Ŧ ×' + o.gems); }
+    if (o.tick) { P.frag = (P.frag || 0) + o.tick; out.push('⏣ Тики ×' + o.tick.toLocaleString('ru-RU')); } /* 14.12.2026: режимы платят Тиками, донат-валюту не раздают */
     if (o.coins) { addCoins(o.coins); out.push('Кредиты ×' + o.coins); }
     if (o.scrap) { P.scrap = (P.scrap || 0) + o.scrap; out.push('Лом ×' + o.scrap); }
     if (o.mat) { SR()[o.mat[0]] += o.mat[1]; out.push(SRES[o.mat[0]].g + ' ' + SRES[o.mat[0]].n + ' ×' + o.mat[1]); }
@@ -191,14 +192,14 @@
   const HZ_XP = pl => pl === 1 ? 1.5 : pl === 2 ? 1.2 : pl === 3 ? 1 : pl === 4 ? 0.8 : pl <= 8 ? 0.6 : pl <= 16 ? 0.45 : pl <= 32 ? 0.3 : 0.15;
   const BR_XP = pl => pl === 1 ? 1.5 : pl === 2 ? 1.2 : pl <= 5 ? 0.8 : pl <= 10 ? 0.6 : pl <= 15 ? 0.45 : 0.2;
   function hzRewards(pl) { const big = HZ.target === 32, c = Math.round(P.lvl * 40);
-    if (pl === 1) return { glory: 300, gems: 100, gear: 'legend', mat: ['obsid', 3], neuro: 1, title: 'hz1' };
-    if (pl === 2) return { glory: 220, gems: 60, gear: 'legend', mat: ['quartz', 3], title: 'hz2' };
-    if (pl === 3) return { glory: 180, gems: 40, gear: 'epic', mat: ['alloy', 3], title: 'hz3' };
-    if (pl === 4) return { glory: 140, coins: c * 3, scrap: 60, mat: ['alloy', 1] };
-    if (pl <= 8) return { glory: 100, coins: c * 2, scrap: 40 };
-    if (pl <= 16 && big) return { glory: 70, coins: Math.round(c * 1.5), scrap: 25 };
-    if (pl <= 32 && big) return { glory: 40, coins: c, scrap: 15 };
-    return { coins: Math.round(c * 0.3) }; }
+    if (pl === 1) return { glory: 300, tick: 1500, gear: 'legend', mat: ['obsid', 3], neuro: 1, title: 'hz1' };
+    if (pl === 2) return { glory: 220, tick: 1000, gear: 'legend', mat: ['quartz', 3], title: 'hz2' };
+    if (pl === 3) return { glory: 180, tick: 700, gear: 'epic', mat: ['alloy', 3], title: 'hz3' };
+    if (pl === 4) return { glory: 140, tick: 400, coins: c * 3, scrap: 60, mat: ['alloy', 1] };
+    if (pl <= 8) return { glory: 100, tick: 300, coins: c * 2, scrap: 40 };
+    if (pl <= 16 && big) return { glory: 70, tick: 200, coins: Math.round(c * 1.5), scrap: 25 };
+    if (pl <= 32 && big) return { glory: 40, tick: 120, coins: c, scrap: 15 };
+    return { tick: 50, coins: Math.round(c * 0.3) }; }
   function hzFinish(me) { if (HZ.done) return; HZ.done = true; HZ.phase = 'done'; hud(null); if (HF) { HF.over = true; S.mobs = S.mobs.filter(m => !m.hz); }
     me = me || hzMe(); const champ = HZ.R.find(p => p.place === 1);
     if (champ) srvAnnounce(`⚔ <b>Арена героя</b>: победитель — <b>${champ.name}</b>!`, '#ffd36a', 'Арена героя: победитель ' + champ.name);
@@ -230,7 +231,7 @@
       <p class="hk-note">Всех переносит в зал ожидания. Бои по 4 (иногда по 3): у каждого одно возрождение, дальше проходят двое выживших. Так до 32 игроков (если пришло меньше 32 — до 8), потом сетка 1 на 1 до победителя, между боями 60 с.</p></div>`;
     if (HZ && HZ.res) h += `<div class="sev-c" style="--cc:#5dff8f"><b>Твой итог: ${HZ.res.shown}</b><br>${HZ.res.R.map(x => '• ' + x).join('<br>') || 'Без наград'}</div>`;
     h += `<div class="sev-c"><div class="sev-row"><span>Статус</span><b>${on ? (HZ.phase === 'gather' ? 'идёт сбор' : 'идут бои') : 'не идёт'}</b></div><div class="sev-row"><span>Лучшее место</span><b>${E.hz.best || '—'}</b></div><div class="sev-row"><span>Знаки славы</span><b>誉 ${E.glory}</b></div></div>`;
-    h += `<div class="sev-c" style="--cc:#b07cff"><b>Награды</b><br><small>Опыт за место: 1-е — 1,5 уровня, 2-е — 1,2, 3-е — 1, 4-е — 0,8, 5–8 — 0,6, 9–16 — 0,45, 17–32 — 0,3, участие — 0,15.<br>1 место: Нейрогель, оранжевое снаряжение, Обсидиан Разлома ×3, 💎100, титул «Герой Арены».<br>2 место: оранжевое снаряжение, Квантовый кварц ×3, 💎60, титул «Гроза Арены».<br>3 место: фиолетовое снаряжение, Нейросплав ×3, 💎40, титул «Призёр Арены».<br>4–32 места: Знаки славы, кредиты, лом — чем выше, тем больше.</small></div>`;
+    h += `<div class="sev-c" style="--cc:#b07cff"><b>Награды</b><br><small>Опыт за место: 1-е — 1,5 уровня, 2-е — 1,2, 3-е — 1, 4-е — 0,8, 5–8 — 0,6, 9–16 — 0,45, 17–32 — 0,3, участие — 0,15.<br>1 место: Нейрогель, оранжевое снаряжение, Обсидиан Разлома ×3, Ŧ100, титул «Герой Арены».<br>2 место: оранжевое снаряжение, Квантовый кварц ×3, Ŧ60, титул «Гроза Арены».<br>3 место: фиолетовое снаряжение, Нейросплав ×3, Ŧ40, титул «Призёр Арены».<br>4–32 места: Знаки славы, кредиты, лом — чем выше, тем больше.</small></div>`;
     h += `<div style="display:flex;gap:6px;flex-wrap:wrap">${on && HZ.phase === 'gather' && !lock && !HZ.joined ? '<button class="btnN gold" id="hzJoin">Войти в зал</button>' : ''}${P.admin && !on ? '<button class="btnN" id="hzTest">Тест: начать сейчас</button>' : ''}<button class="btnN" id="sevShop">誉 Лавка славы</button></div>`;
     openPanel('Арена героя', h); const j = $$('hzJoin'); if (j) j.onclick = hzJoin; const t = $$('hzTest'); if (t) t.onclick = () => { hzOpen(true); renderHZ(); }; $$('sevShop').onclick = renderShop; }
 
@@ -293,10 +294,10 @@
     if (zid() !== 'br_field') { toast('Ты покинул(а) поле — выбыл(а)', 2.5); brEnd(brAlive()); }
   }
   function brRewards(pl) { const c = Math.round(P.lvl * 40);
-    if (pl === 1) return { glory: 300, gems: 100, gear: 'legend', mat: ['obsid', 2], title: 'br1' };
-    if (pl === 2) return { glory: 220, gems: 60, gear: 'legend', mat: ['quartz', 2], title: 'br2' };
-    if (pl <= 15) return { glory: 150 - (pl - 3) * 8, coins: Math.round(c * (2 - pl / 15)), scrap: 30 - pl };
-    return { coins: Math.round(c * 0.3) }; }
+    if (pl === 1) return { glory: 300, tick: 1500, gear: 'legend', mat: ['obsid', 2], title: 'br1' };
+    if (pl === 2) return { glory: 220, tick: 1000, gear: 'legend', mat: ['quartz', 2], title: 'br2' };
+    if (pl <= 15) return { glory: 150 - (pl - 3) * 8, tick: 500 - (pl - 3) * 25, coins: Math.round(c * (2 - pl / 15)), scrap: 30 - pl };
+    return { tick: 50, coins: Math.round(c * 0.3) }; }
   function brEnd(pl) { if (!brOn() || !BR.in) return; BR.in = false; BR.done = true; BR.phase = 'done'; hud(null); const fx = $$('brStorm'); if (fx) fx.remove();
     for (const u of BR.units) u.dead = true; S.mobs = S.mobs.filter(m => !m.hz && !m.brm); recalc();
     const R = giveRw(Object.assign(brRewards(pl), { lv: BR_XP(pl), sk: pl })), E = EVS(); E.br.hist.unshift({ t: Date.now(), pl, n: BR.here, k: BR.kills }); E.br.hist.length = Math.min(E.br.hist.length, 8); if (!E.br.best || pl < E.br.best) E.br.best = pl;
@@ -316,7 +317,7 @@
       <p class="hk-note">Все равны: снаряжение, импланты и уровень не считаются, у всех одна база. Большая карта, до ${BR_MAP} человек (больше — открывается ещё карта). Буря сжимает поле, за её краем ОЗ быстро тают. Ядра силы — на карте, в дронах и у поверженных игроков: +10% ко всем характеристикам, максимум ${BR_MAXU}. Возрождения нет.</p></div>`;
     if (BR && BR.res) h += `<div class="sev-c" style="--cc:#ffd36a"><b>Твой итог: ${BR.res.pl} место</b><br>${BR.res.R.map(x => '• ' + x).join('<br>') || 'Без наград'}</div>`;
     h += `<div class="sev-c"><div class="sev-row"><span>Статус</span><b>${on ? (BR.phase === 'gather' ? 'идёт сбор' : 'идёт бой') : 'не идёт'}</b></div><div class="sev-row"><span>Лучшее место</span><b>${E.br.best || '—'}</b></div><div class="sev-row"><span>Знаки славы</span><b>誉 ${E.glory}</b></div></div>`;
-    h += `<div class="sev-c" style="--cc:#b07cff"><b>Награды</b><br><small>Опыт за место: 1-е — 1,5 уровня, 2-е — 1,2, 3–5 — 0,8, 6–10 — 0,6, 11–15 — 0,45, остальные — 0,2.<br>1 место: оранжевое снаряжение, Обсидиан Разлома ×2, 💎100, титул «Око бури».<br>2 место: оранжевое снаряжение, Квантовый кварц ×2, 💎60, титул «Переживший бурю».<br>3–15 места: Знаки славы и кредиты — чем выше, тем больше.</small></div>`;
+    h += `<div class="sev-c" style="--cc:#b07cff"><b>Награды</b><br><small>Опыт за место: 1-е — 1,5 уровня, 2-е — 1,2, 3–5 — 0,8, 6–10 — 0,6, 11–15 — 0,45, остальные — 0,2.<br>1 место: оранжевое снаряжение, Обсидиан Разлома ×2, Ŧ100, титул «Око бури».<br>2 место: оранжевое снаряжение, Квантовый кварц ×2, Ŧ60, титул «Переживший бурю».<br>3–15 места: Знаки славы и кредиты — чем выше, тем больше.</small></div>`;
     h += `<div style="display:flex;gap:6px;flex-wrap:wrap">${on && BR.phase === 'gather' && !lock && !BR.joined ? '<button class="btnN gold" id="brJoin">Войти в зал</button>' : ''}${P.admin && !on ? '<button class="btnN" id="brTest">Тест: начать сейчас</button>' : ''}<button class="btnN" id="sevShop">誉 Лавка славы</button></div>`;
     openPanel('Королевская битва', h); const j = $$('brJoin'); if (j) j.onclick = brJoin; const t = $$('brTest'); if (t) t.onclick = () => { brOpen(true); renderBR(); }; $$('sevShop').onclick = renderShop; }
 
@@ -324,7 +325,7 @@
   //                       ЛАВКА СЛАВЫ, ВХОДЫ, ОТРИСОВКА
   // =====================================================================
   const SHOP = [
-    { n: '💎 30', p: 100, give: () => { P.gems += 30; } },
+    { n: '⏣ 300', p: 100, give: () => { P.frag = (P.frag || 0) + 300; } },
     { n: '龙 Нейросплав ×1', p: 150, give: () => { SR().alloy++; } },
     { n: '晶 Квантовый кварц ×1', p: 250, give: () => { SR().quartz++; } },
     { n: '裂 Обсидиан Разлома ×1', p: 400, give: () => { SR().obsid++; } },
