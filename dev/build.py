@@ -89,6 +89,11 @@ cur = (ROOT / 'dev' / 'currency.js').read_text(encoding='utf-8')
 k = s.rindex('</body>')
 s = s[:k] + '<script>\n' + cur + '\n</script>\n' + s[k:]
 
+# 14) Фантомы 2.0 (6 шт., с 250 ур., поверх основных питомцев) и новое окно «Отряд» (15.12.2026)
+pt = (ROOT / 'dev' / 'pets2.js').read_text(encoding='utf-8')
+k = s.rindex('</body>')
+s = s[:k] + '<script>\n' + pt + '\n</script>\n' + s[k:]
+
 if mode == 'beta':
     shim = (ROOT / 'dev' / 'beta_shim.js').read_text(encoding='utf-8')
     rep('<meta charset="utf-8">', '<meta charset="utf-8">\n<script>\n' + shim + '</script>')
