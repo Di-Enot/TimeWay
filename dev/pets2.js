@@ -143,3 +143,68 @@
   const _ab = adminBoost; adminBoost = function () { _ab.apply(this, arguments); for (const f in FANS) if (!FO()[f]) FO()[f] = { st: 1, dup: 2 }; };
   window.FAN = { FANS, give: giveFan, fanAt };
 })();
+
+/* ===== «Прокачка» (15.12.2026): «Звёзды» и «Калибровка» в одной вкладке — уровень, звёзды, калибровка, модули.
+   Каждый блок: что есть → что даст → цена → кнопка. Старая вкладка «Калибровка» убрана. ===== */
+(function () {
+  { const i = SK_TABS.findIndex(t => t[0] === 'cal'); if (i >= 0) SK_TABS.splice(i, 1); const u = SK_TABS.find(t => t[0] === 'up'); if (u) u[1] = 'Прокачка'; SK_G.up = '升'; }
+  const css = document.createElement('style');
+  css.textContent = `
+.pu-h{display:flex;gap:10px;align-items:center;padding:6px 8px;border:1px solid #3a3f5c;background:rgba(18,15,42,.85)}
+.pu-h b{font-size:15px}.pu-h small{display:block;color:#9aa0b8;font-size:11px}
+.pu-s{margin-top:8px;padding:8px;border:1px solid rgba(138,92,255,.4);background:rgba(10,8,26,.8)}
+.pu-t{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;color:#fff;margin-bottom:5px}.pu-t span{font-size:10.5px;color:#9aa0b8}
+.pu-bar{height:7px;border:1px solid #3a3f5c;background:#0b0d1c}.pu-bar i{display:block;height:100%}
+.pu-g{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}.pu-g span{padding:2px 6px;border:1px solid #3a3f5c;font-size:10.5px;color:#c9c4ff}.pu-g b{color:#3ddc84}
+.pu-c{display:flex;justify-content:space-between;font-size:11px;color:#9aa0b8;margin:3px 0}.pu-c .ok{color:#3ddc84}.pu-c .no{color:#ff7ac0}
+.pu-b{display:flex;gap:6px;margin-top:6px}.pu-b .btnN{flex:1;height:32px}
+.pu-st{letter-spacing:-1px;font-size:14px}
+.pu-cl{display:grid;grid-template-columns:58px 1fr 52px;gap:6px;align-items:center;margin:4px 0;font-size:11px}
+.pu-cl .btnN{height:28px;min-width:0;padding:0;font-size:11px}.pu-cl small{color:#9aa0b8;font-size:10px}
+.pu-n{font-size:10.5px;color:#9aa0b8;margin-top:4px;line-height:1.35}`;
+  document.head.appendChild(css);
+  const pct = (a, b) => Math.max(0, Math.min(100, Math.round(a / Math.max(1, b) * 100)));
+  const stars15 = s => [1, 2, 3].map(t => [1, 2, 3, 4, 5].map(i => { const k = (t - 1) * 5 + i; return `<span style="color:${k <= s ? TIERC[t] : '#2a2e48'}">★</span>`; }).join('')).join('<span style="color:#3a3f5c"> │ </span>');
+  sikiUp = function (id) {
+    const b = P.bots[id], d = BOTS[id], s = b.stars, cap = botCap(b), e = ELEM[d.el], hi = typeof hiRar !== 'function' || hiRar(id);
+    let h = `<div class="pu-h" style="border-color:${e.c}">${botSvg(id, 50)}<div style="flex:1"><b style="color:${e.c}">${d.name}</b><small><span style="color:${RAR_COL[d.rar]}">${d.rar}</span> · ${e.g} ${e.n} · форма ${FORM[tierOf(s)]} · оценка <span style="color:#ffb547">${botScore(id)}</span></small></div></div>`;
+    // уровень
+    h += `<div class="pu-s"><div class="pu-t">Уровень ${b.lvl} / ${cap}<span>⚡ энергоячейки: ${P.cells}</span></div><div class="pu-bar"><i style="width:${b.lvl >= cap ? 100 : pct(b.exp, botNeed(b))}%;background:#ffcc33"></i></div>`;
+    h += b.lvl >= cap ? `<div class="pu-n" style="color:#ffb547">Потолок уровня. Следующая звезда поднимет его до ${cap + 10}.</div>`
+      : `<div class="pu-n">Уровень растёт от энергоячеек: 1 ⚡ = 25 опыта. Выше уровень — больше статов робота.</div><div class="pu-b"><button class="btnN" id="puF1">Зарядить ⚡1</button><button class="btnN gold" id="puFA">Зарядить всё</button></div>`;
+    h += `</div>`;
+    // звёзды
+    h += `<div class="pu-s"><div class="pu-t">Звёзды<span>${starsText(s)}</span></div><div class="pu-st">${stars15(s)}</div>`;
+    if (s >= MAXST) h += `<div class="pu-n">Максимум: 5 золотых звёзд, форма Mk-III.</div>`;
+    else if (!hi && s >= 5) h += `<div class="pu-n" style="color:#ff7ac0">${d.rar} выше 5 фиолетовых звёзд не растёт. Лишние копии этого робота — корм для SSR и UR той же стихии.</div>`;
+    else { const q = fusePlan(id), hv = Math.min(DUP()[id] || 0, q.cp), nt = tierOf(s + 1) > tierOf(s);
+      h += `<div class="pu-g"><span>статы <b>×${STM[s]} → ×${STM[s + 1]}</b></span><span>потолок уровня <b>${cap} → ${cap + 10}</b></span><span>калибровка <b>${calMax(b)} → ${calMax(b) + 6}</b></span>${nt ? `<span style="border-color:${TIERC[tierOf(s + 1)]}">новая форма <b style="color:${TIERC[tierOf(s + 1)]}">${FORM[tierOf(s + 1)]}</b></span>` : ''}</div>`;
+      h += `<div class="pu-c"><span>Копии «${d.name}»</span><span class="${hv >= q.cp ? 'ok' : 'no'}">${hv} / ${q.cp}</span></div><div class="pu-bar"><i style="width:${pct(hv, q.cp)}%;background:#b56cff"></i></div>`;
+      h += `<div class="pu-c"><span>Корм: роботы стихии ${e.g} ${e.n}</span><span class="${q.have >= q.need ? 'ok' : 'no'}">${q.have} / ${q.need} очк.</span></div><div class="pu-bar"><i style="width:${pct(q.have, q.need)}%;background:${e.c}"></i></div>`;
+      h += `<div class="pu-n">Корм: R = 1 очко, SR = 2, SSR = 3. Если копий не хватает, каждую недостающую заменят 2 очка корма.</div>`;
+      h += `<div class="pu-b"><button class="btnN gold" id="ptFuse" ${q.ok ? '' : 'disabled'}>Слияние +1★</button><button class="btnN" id="ptFuseAll" ${q.ok ? '' : 'disabled'}>Слить сколько можно</button></div>`; }
+    h += `</div>`;
+    // калибровка
+    const c = b.cal || (b.cal = { hp: 0, atk: 0, def: 0, crit: 0 }), mx = calMax(b), inB = P.botSlots.includes(id);
+    h += `<div class="pu-s"><div class="pu-t">Калибровка<span>потолок ${mx} · растёт со звёздами</span></div><div class="pu-n" style="margin:0 0 4px">Даёт бонус самому герою, пока робот стоит в основном слоте${inB ? '' : ' — <b style="color:#ff7ac0">сейчас не в бою, бонус не действует</b>'}. Каждый шаг +0,05%.</div>`;
+    h += CAL_P.map(([k, n, col]) => { const l = c[k] || 0, cost = calCost(l), full = l >= mx;
+      return `<div class="pu-cl"><span style="color:${col}">${n}</span><div><div class="pu-bar"><i style="width:${pct(l, mx)}%;background:${col}"></i></div><small>${l}/${mx} · +${(l * 0.05).toFixed(2)}%${k === 'crit' ? ' п.п.' : ''}</small></div><button class="btnN" data-cl="${k}" ${full || P.cells < cost ? 'disabled' : ''}>${full ? 'макс' : '⚡' + cost}</button></div>`; }).join('');
+    h += `</div>`;
+    // модули
+    const full = Object.keys(MODS).every(k => b.mods[k]);
+    h += `<div class="pu-s"><div class="pu-t">Модули<span>${Object.keys(b.mods).length}/4 · все 4 — +5% урона</span></div><div class="pu-g">${Object.entries(MODS).map(([k, m]) => `<span style="${b.mods[k] ? 'border-color:#3ddc84' : ''}">${m.n}: ${b.mods[k] ? '<b>Mk-I</b>' : 'пусто'}</span>`).join('')}</div>`;
+    h += P.modBag.length ? P.modBag.map((m, i) => `<div class="pu-c"><span>${MODS[m.slot].n} Mk-I · ${Object.entries(MODS[m.slot].st).map(([k, v]) => '+' + v + (k === 'atk' ? ' атк' : k === 'hp' ? ' ОЗ' : ' защ')).join(', ')}</span><button class="btnN" data-mod="${i}" style="height:26px">Поставить</button></div>`).join('')
+      : `<div class="pu-n">${full ? 'Комплект собран.' : 'Модулей нет — их дают Разлом, Вылазки и Принтер.'}</div>`;
+    h += `</div>`;
+    return h;
+  };
+  const _rs = renderSiki; renderSiki = function () {
+    if (sikiTab === 'cal') sikiTab = 'up';
+    _rs.apply(this, arguments);
+    if (sikiTab !== 'up') return; const B = $('panelBody'); if (!B) return; const id = P.bots[sikiSel] ? sikiSel : Object.keys(P.bots)[0]; if (!id) return;
+    const on = (k, f) => { const x = B.querySelector('#' + k); if (x) x.onclick = f; };
+    on('puF1', () => { feedBot(id, false); renderSiki(); }); on('puFA', () => { feedBot(id, true); renderSiki(); });
+    B.querySelectorAll('[data-cl]').forEach(x => x.onclick = () => { const bot = P.bots[id], c = bot.cal || (bot.cal = {}), k = x.dataset.cl, l = c[k] || 0, cost = calCost(l);
+      if (l >= calMax(bot) || P.cells < cost) return; P.cells -= cost; c[k] = l + 1; recalc(); renderSiki(); });
+  };
+})();
