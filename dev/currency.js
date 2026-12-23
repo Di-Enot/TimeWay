@@ -1,15 +1,15 @@
-/* ============ ВАЛЮТЫ (14.12.2026) ============
-   Ŧ Таймюань — донат-валюта (TimeWay + юань; знак — «T» с двумя чертами, как у ¥). Поле P.gems.
-   ⏣ Тик — основная игровая валюта: рынок, Лавка тиков, Сборка, лавки районов, награды режимов. Поле P.frag.
+/* ============ ВАЛЮТЫ (23.12.2026) ============
+   Ŧ Таймбаксы — донат-валюта с отсылкой к TimeWay и bucks. Поле P.gems.
+   ⏣ Тики — основная игровая валюта: рынок, Лавка тиков, Сборка, лавки районов, награды режимов. Поле P.frag.
    Курс: 1 Ŧ = 10 ⏣ (обмен на рынке, обратно нельзя). Старые сохранения: осколки ×10, Чёрные юани / 100.
    Иконки — SVG с глитчем; в тексте страницы глифы Ŧ и ⏣ сами заменяются на иконки. */
 (function () {
   // ---- иконки
   const svg = b => 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">' + b + '</svg>') + '")';
-  const TY_MARK = 'M9 8.5h14v3h-5.5v3h4.5v2.6h-4.5v2.4h4.5v2.6h-4.5v4.4h-3v-4.4h-4.5v-2.6h4.5v-2.4h-4.5v-2.6h4.5v-3H9z';
+  const TY_MARK = '<text x="16" y="21.5" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" font-weight="900" letter-spacing="-1.2" fill="#ffe7a8">T$</text>';
   const tyTicks = Array.from({ length: 12 }, (_, i) => { const a = i * Math.PI / 6, r1 = 13.2, r2 = i % 3 ? 12.2 : 11.4; return `<line x1="${(16 + r1 * Math.sin(a)).toFixed(2)}" y1="${(16 - r1 * Math.cos(a)).toFixed(2)}" x2="${(16 + r2 * Math.sin(a)).toFixed(2)}" y2="${(16 - r2 * Math.cos(a)).toFixed(2)}" stroke="#ffe7a8" stroke-width="1.1"/>`; }).join('');
-  const TY = svg(`<circle cx="16" cy="16" r="14.5" fill="#3a2203" stroke="#ffb547" stroke-width="2"/><circle cx="16" cy="16" r="10.4" fill="#5a3606" stroke="#c98a2a" stroke-width=".8"/>${tyTicks}<path d="${TY_MARK}" fill="#ffe7a8"/><path d="M9 8.5h14v1.2H9z" fill="#fff"/>`);
-  const TY_G = c => svg(`<circle cx="16" cy="16" r="14.5" fill="none" stroke="${c}" stroke-width="2"/><path d="${TY_MARK}" fill="${c}"/>`);
+  const TY = svg(`<circle cx="16" cy="16" r="14.5" fill="#3a2203" stroke="#ffb547" stroke-width="2"/><circle cx="16" cy="16" r="10.4" fill="#5a3606" stroke="#c98a2a" stroke-width=".8"/>${tyTicks}${TY_MARK}<path d="M8 8.5h16v1.2H8z" fill="#fff" opacity=".8"/>`);
+  const TY_G = c => svg(`<circle cx="16" cy="16" r="14.5" fill="none" stroke="${c}" stroke-width="2"/><text x="16" y="21.5" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" font-weight="900" letter-spacing="-1.2" fill="${c}">T$</text>`);
   const HEX = '16,2 28.5,9 28.5,23 16,30 3.5,23 3.5,9';
   const TK = svg(`<polygon points="${HEX}" fill="#05302c" stroke="#5dcaa5" stroke-width="2"/><polygon points="16,6 25,11 25,21 16,26 7,21 7,11" fill="#0a4a42" stroke="#2de2e6" stroke-width=".7"/><path d="M16 16V9.5M16 16l5 3" stroke="#e1fff6" stroke-width="2.4" stroke-linecap="round"/><circle cx="16" cy="16" r="1.9" fill="#fff"/><path d="M7 11l9-5 9 5" fill="none" stroke="#bff8ea" stroke-width=".8" opacity=".8"/>`);
   const TK_G = c => svg(`<polygon points="${HEX}" fill="none" stroke="${c}" stroke-width="2"/><path d="M16 16V9.5M16 16l5 3" stroke="${c}" stroke-width="2.4" stroke-linecap="round"/>`);
@@ -43,7 +43,7 @@
   function fixText(n) {
     const t = n.nodeValue; if (!RX.test(t) || !n.parentNode || SKIP[n.parentNode.nodeName]) return;
     const f = document.createDocumentFragment(); let buf = '';
-    for (const ch of t) { if (ch === 'Ŧ' || ch === '⏣') { if (buf) f.appendChild(document.createTextNode(buf)); buf = ''; const i = document.createElement('i'); i.className = 'cur ' + (ch === 'Ŧ' ? 'ty' : 'tk'); i.setAttribute('aria-label', ch === 'Ŧ' ? 'Таймюани' : 'Тики'); f.appendChild(i); } else buf += ch; }
+    for (const ch of t) { if (ch === 'Ŧ' || ch === '⏣') { if (buf) f.appendChild(document.createTextNode(buf)); buf = ''; const i = document.createElement('i'); i.className = 'cur ' + (ch === 'Ŧ' ? 'ty' : 'tk'); i.setAttribute('aria-label', ch === 'Ŧ' ? 'Таймбаксы' : 'Тики'); f.appendChild(i); } else buf += ch; }
     if (buf) f.appendChild(document.createTextNode(buf));
     n.parentNode.replaceChild(f, n);
   }
@@ -72,23 +72,23 @@
     { id: 't1000', n: 1000, rub: 990, b: 10 }, { id: 't5000', n: 5000, rub: 4900, b: 15 }, { id: 't10000', n: 10000, rub: 9700, b: 20, best: 1 }];
   const TU = () => P.topup || (P.topup = {});
   function topupHtml() {
-    return `<div class="tu-top"><span><i class="cur ty big"></i><b>${P.gems.toLocaleString('ru-RU')}</b><small style="color:#9aa0b8">Таймюани</small></span><span><i class="cur tk big"></i><b>${(P.frag || 0).toLocaleString('ru-RU')}</b><small style="color:#9aa0b8">Тики</small></span></div>
-    <p class="hk-note">Таймюани (Ŧ) — донат-валюта: Магазин, Кибердека, ускорения. Первое пополнение каждой карточки — ×2. На рынке 1 Ŧ меняется на 10 ⏣.</p>
+    return `<div class="tu-top"><span><i class="cur ty big"></i><b>${P.gems.toLocaleString('ru-RU')}</b><small style="color:#9aa0b8">Таймбаксы</small></span><span><i class="cur tk big"></i><b>${(P.frag || 0).toLocaleString('ru-RU')}</b><small style="color:#9aa0b8">Тики</small></span></div>
+    <p class="hk-note">Таймбаксы (Ŧ) — донат-валюта: Магазин, Кибердека, ускорения. Первое пополнение каждой карточки — ×2. На рынке 1 Ŧ меняется на 10 ⏣.</p>
     <div class="tu-grid">${PACKS.map(p => { const bonus = Math.round(p.n * p.b / 100), first = !TU()[p.id];
       return `<button class="tu-c ${p.best ? 'best' : ''}" data-tu="${p.id}">${first ? '<span class="tu-x2">×2</span>' : ''}${p.b ? `<span class="tu-b">+${p.b}%</span>` : ''}<i class="cur ty huge"></i><b>${p.n.toLocaleString('ru-RU')}</b><small>${first ? '+' + p.n.toLocaleString('ru-RU') + ' за первое' : bonus ? '+' + bonus.toLocaleString('ru-RU') + ' бонус' : '&nbsp;'}</small><span class="tu-p">${p.rub.toLocaleString('ru-RU')} ₽</span></button>`; }).join('')}</div>
-    <p class="hk-note" style="color:#ff7ac0">Тест-версия: оплата не подключена, Таймюани зачисляются бесплатно. Правило проекта: уровни, ранги и пробуждения не продаются.</p>`;
+    <p class="hk-note" style="color:#ff7ac0">Тест-версия: оплата не подключена, Таймбаксы зачисляются бесплатно. Правило проекта: уровни, ранги и пробуждения не продаются.</p>`;
   }
   function renderTopup() {
     $('takaraMenu').classList.add('hidden'); openPanel('宝 Сокровища · Пополнение', topupHtml());
     $('panelBody').querySelectorAll('[data-tu]').forEach(b => b.onclick = () => { const p = PACKS.find(x => x.id === b.dataset.tu), first = !TU()[p.id];
       const got = p.n + Math.round(p.n * p.b / 100) + (first ? p.n : 0); P.gems += got; TU()[p.id] = (TU()[p.id] || 0) + 1; P.topSum = (P.topSum || 0) + p.n;
-      toast(`+${got.toLocaleString('ru-RU')} Ŧ Таймюаней${first ? ' (первое пополнение ×2)' : ''}`, 3); saveGame && saveGame(true); renderTopup(); });
+      toast(`+${got.toLocaleString('ru-RU')} Ŧ Таймбаксов${first ? ' (первое пополнение ×2)' : ''}`, 3); saveGame && saveGame(true); renderTopup(); });
   }
   window.renderTopup = renderTopup;
   { const m = $('takaraMenu'), b = document.createElement('button'); b.textContent = 'Пополнение Ŧ'; b.style.color = '#ffe7a8'; b.onclick = renderTopup; m.insertBefore(b, m.firstChild);
     m.querySelectorAll('[data-shop]').forEach(x => { if (x.textContent.trim() === 'Первое пополнение') x.onclick = renderTopup; }); }
   const _rs = renderShop; renderShop = function (tab) { const r = _rs.apply(this, arguments);
-    try { if (shopTab === 'gems') { const top = $('panelBody').querySelector('.sh-top'); if (top && !top.querySelector('#shTopup')) { const b = document.createElement('button'); b.className = 'btnN gold'; b.id = 'shTopup'; b.textContent = '+ Пополнить'; b.onclick = renderTopup; top.appendChild(b); } } } catch (e) {}
+    try { const b = $('panelBody').querySelector('#shTop'); if (b) { b.textContent = '+ Пополнить'; b.onclick = renderTopup; } } catch (e) {}
     return r; };
 
   // ---- награды режимов в Тиках: Башня (первое прохождение этажа за карту недели), Война Эпох (взятая локация)

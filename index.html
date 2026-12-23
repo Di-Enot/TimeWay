@@ -3523,8 +3523,8 @@ adminBoost = function () {
 };
 Object.assign(window.CHRONO, { renderKadzi, enchK, enChance, kadziStats });
 </script>
-<script>/* ============ ТАКАРА 宝 — магазин за хронокристаллы и лавка осколков ============ */
-// Ŧ Таймюани — донатная валюта. ⏣ Тики — та же «валюта», но из ивентов и клановых ивентов; в Лавке осколков всё ×2 дороже.
+<script>/* ============ ТАКАРА 宝 — магазин Таймбаксов и Тиков ============ */
+// Ŧ Таймбаксы — донатная валюта. ⏣ Тики — основная бесплатная валюта из событий; в Лавке осколков цена ×2.
 Object.assign(P, { frag: P.frag || 0, boostUntil: 0, boostDay: { d: '', n: 0 } });
 const SHOP = [
   { id: 'xfer', g: '⇄', n: 'Кристалл переноса', d: 'перенос заточки на другую вещь', q: 1, p: 300, give: () => { P.xfer += 1; } },
@@ -3543,9 +3543,9 @@ function renderShop(tab) {
   if (tab) shopTab = tab; $('takaraMenu').classList.add('hidden');
   const frag = shopTab === 'frag', cur = frag ? '⏣' : 'Ŧ', mul = frag ? 10 : 1, have = frag ? P.frag : P.gems;
   const bl = boostLeft();
-  let h = `<div class="sh-top"><div><span class="sh-c gem">Ŧ <b>${P.gems.toLocaleString('ru-RU')}</b><small>Таймюани</small></span><span class="sh-c">⏣ <b>${(P.frag || 0).toLocaleString('ru-RU')}</b><small>Тики</small></span></div><button class="btnN gold" id="shTop">+ Пополнить</button></div>
+  let h = `<div class="sh-top"><div><span class="sh-c gem">Ŧ <b>${P.gems.toLocaleString('ru-RU')}</b><small>Таймбаксы</small></span><span class="sh-c">⏣ <b>${(P.frag || 0).toLocaleString('ru-RU')}</b><small>Тики</small></span></div><button class="btnN gold" id="shTop">+ Пополнить</button></div>
   <div class="ktabs"><button data-sht="gems" class="${!frag ? 'on' : ''}">Ŧ Магазин</button><button data-sht="frag" class="${frag ? 'on' : ''}">⏣ Лавка тиков</button></div>
-  <p class="hk-note">${frag ? 'Тики дают за ивенты и клановые ивенты. Товары те же, что в Магазине: 1 Ŧ = 10 ⏣.' : 'Таймюани — донатная валюта. Уровни, ранги и пробуждения не продаются.'}${bl ? ` <b style="color:#3ddc84">Буст опыта активен: ${Math.ceil(bl / 60000)} мин.</b>` : ''}</p><div class="sh-grid">`;
+  <p class="hk-note">${frag ? 'Тики дают за ивенты и клановые ивенты. Товары те же, что в Магазине: 1 Ŧ = 10 ⏣.' : 'Таймбаксы — донатная валюта. Уровни, ранги и пробуждения не продаются.'}${bl ? ` <b style="color:#3ddc84">Буст опыта активен: ${Math.ceil(bl / 60000)} мин.</b>` : ''}</p><div class="sh-grid">`;
   for (const it of SHOP) { if (frag && it.gemsOnly) continue; if (!frag && it.fragOnly) continue; if (it.hide && it.hide()) continue; const price = frag && it.fragP ? it.fragP : it.p * mul, sold = (it.once && it.once()) || (it.wk && wkLeft(it) <= 0), lim = it.lim && P.boostDay.d === today() && P.boostDay.n >= 2;
     h += `<div class="sh-it ${sold || lim ? 'off' : ''}"><span class="sh-g">${it.g}</span><b>${it.n}</b><small>${it.d}${it.wk ? ' · осталось ' + wkLeft(it) + '/' + it.wk + ' на неделе' : ''}</small><button class="btnN ${have >= price && !sold && !lim ? 'gold' : ''}" data-buy="${it.id}" ${sold || lim ? 'disabled' : ''}>${sold ? (it.wk ? 'Лимит недели' : 'Есть') : lim ? 'Лимит на сегодня' : cur + ' ' + price}</button></div>`; }
   h += '</div><p class="hk-note">Искру Чжужуна (нужна для +33) не продаём: только редкие ивенты, боссы 300+ и усиленные боссы.</p>';
@@ -3553,7 +3553,7 @@ function renderShop(tab) {
   const B = $('panelBody');
   B.querySelectorAll('[data-sht]').forEach(b => b.onclick = () => renderShop(b.dataset.sht));
   B.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => { const it = SHOP.find(x => x.id === b.dataset.buy), price = frag && it.fragP ? it.fragP : it.p * mul;
-    if ((frag ? P.frag : P.gems) < price) return toast(frag ? 'Не хватает тиков — они даются за ивенты' : 'Не хватает таймюаней', 2);
+    if ((frag ? P.frag : P.gems) < price) return toast(frag ? 'Не хватает Тиков — они даются за ивенты' : 'Не хватает Таймбаксов', 2);
     if (frag) P.frag -= price; else P.gems -= price; it.give(); recalc(); toast('Куплено: ' + it.n, 2); renderShop(); });
   $('shTop').onclick = () => { P.gems += 1000; toast('Тест: +1000 Ŧ (реальной оплаты в прототипе нет)', 2.5); renderShop(); };
 }
@@ -4160,11 +4160,11 @@ function renderDeck() {
   <div class="row"><span>Синхронизация</span><b style="color:#3ddc84">не тратит</b></div><div class="row"><span>Класс</span><b>${CLS[P.cls].name} — статы под твой класс</b></div>
   <div class="kt-h">Характеристики</div>${Object.entries(st).map(([s, v]) => `<div class="row"><span>${ST_ALL[s][0]}</span><b>+${(v * k).toFixed(1)}${ST_ALL[s][1]}${have && P.deck.lv < DECK.max ? ` ➜ <span style="color:#3ddc84">+${(v * k2).toFixed(1)}</span>` : ''}</b></div>`).join('')}
   <p class="hk-note">Дека универсальна: сменишь класс — перестроится сама. У другого класса другие статы: ${Object.entries(DECK.cls).filter(([c]) => c !== P.cls).map(([c, s]) => CLS[c].name + ' — ' + Object.keys(s).map(x => ST_ALL[x][0]).join(', ')).join('; ')}.</p>`;
-  h += have ? `<div class="row"><span>Следующий уровень</span><b>${P.deck.lv < DECK.max ? 'Ŧ ' + deckCost().toLocaleString('ru-RU') : 'максимум'}</b></div><div class="row"><span>У тебя</span><b style="color:${P.gems >= (P.deck.lv < DECK.max ? deckCost() : 0) ? '#3ddc84' : '#ff5470'}">Ŧ ${P.gems.toLocaleString('ru-RU')}</b></div><div class="row"><span>До 100 уровня</span><b>Ŧ ${deckTotal(P.deck.lv, DECK.max).toLocaleString('ru-RU')}</b></div><p class="hk-note">Прокачка — только за хронокристаллы: 1-й уровень Ŧ100, дальше дороже, 99→100 — Ŧ10 000.</p><div class="hk-act" style="justify-content:center"><button class="btnN gold" id="dkUp" ${P.deck.lv >= DECK.max ? 'disabled' : ''}>Улучшить</button><button class="btnN" id="dkUp10" ${P.deck.lv >= DECK.max ? 'disabled' : ''}>×10</button><button class="btnN" id="dkTop">+ Ŧ</button></div><div class="hk-act" style="justify-content:center"><button class="btnN" id="dkTable">Все цены 1–100</button></div>`
-    : `<div class="hk-act" style="justify-content:center"><button class="btnN gold" id="dkBuy">Магазин · Ŧ1980</button><button class="btnN" id="dkBuyF">Лавка тиков · ⏣99990</button></div><p class="hk-note" style="text-align:center">Прокачка деки — только за хронокристаллы (Ŧ).</p>`;
+  h += have ? `<div class="row"><span>Следующий уровень</span><b>${P.deck.lv < DECK.max ? 'Ŧ ' + deckCost().toLocaleString('ru-RU') : 'максимум'}</b></div><div class="row"><span>У тебя</span><b style="color:${P.gems >= (P.deck.lv < DECK.max ? deckCost() : 0) ? '#3ddc84' : '#ff5470'}">Ŧ ${P.gems.toLocaleString('ru-RU')}</b></div><div class="row"><span>До 100 уровня</span><b>Ŧ ${deckTotal(P.deck.lv, DECK.max).toLocaleString('ru-RU')}</b></div><p class="hk-note">Прокачка — только за Таймбаксы: 1-й уровень Ŧ100, дальше дороже, 99→100 — Ŧ10 000.</p><div class="hk-act" style="justify-content:center"><button class="btnN gold" id="dkUp" ${P.deck.lv >= DECK.max ? 'disabled' : ''}>Улучшить</button><button class="btnN" id="dkUp10" ${P.deck.lv >= DECK.max ? 'disabled' : ''}>×10</button><button class="btnN" id="dkTop">+ Ŧ</button></div><div class="hk-act" style="justify-content:center"><button class="btnN" id="dkTable">Все цены 1–100</button></div>`
+    : `<div class="hk-act" style="justify-content:center"><button class="btnN gold" id="dkBuy">Магазин · Ŧ1980</button><button class="btnN" id="dkBuyF">Лавка тиков · ⏣99990</button></div><p class="hk-note" style="text-align:center">Прокачка деки — только за Таймбаксы (Ŧ).</p>`;
   h += '<button class="btnN" id="dkBack" style="margin-top:8px">← Назад</button>';
   openPanel('神 Кибердека', h);
-  const up = (n) => { let i = 0, sp = 0; while (i < n && P.deck.lv < DECK.max) { const c = deckCost(); if (P.gems < c) { if (!i) toast('Не хватает таймюаней (Ŧ) — пополни в Такаре', 2.5); break; } P.gems -= c; sp += c; P.deck.lv++; i++; } if (i) { recalc(); toast('Дека +' + i + ' ур. · потрачено Ŧ' + sp.toLocaleString('ru-RU'), 2); } renderDeck(); };
+  const up = (n) => { let i = 0, sp = 0; while (i < n && P.deck.lv < DECK.max) { const c = deckCost(); if (P.gems < c) { if (!i) toast('Не хватает Таймбаксов (Ŧ) — пополни в Такаре', 2.5); break; } P.gems -= c; sp += c; P.deck.lv++; i++; } if (i) { recalc(); toast('Дека +' + i + ' ур. · потрачено Ŧ' + sp.toLocaleString('ru-RU'), 2); } renderDeck(); };
   if ($('dkUp')) { $('dkUp').onclick = () => up(1); $('dkUp10').onclick = () => up(10); }
   if ($('dkBuy')) $('dkBuy').onclick = () => renderShop('gems'); if ($('dkTop')) $('dkTop').onclick = () => renderShop('gems'); if ($('dkBuyF')) $('dkBuyF').onclick = () => renderShop('frag');
   if ($('dkTable')) $('dkTable').onclick = () => { let t = '<div class="dk-tab">'; for (let l = 0; l < DECK.max; l++) t += `<div class="${P.deck && l < P.deck.lv ? 'done' : P.deck && l === P.deck.lv ? 'cur' : ''}"><span>${l}→${l + 1}</span><b>Ŧ${deckCostAt(l).toLocaleString('ru-RU')}</b></div>`; openPanel('Цены прокачки деки', `<p class="hk-note">Всего 0→100: Ŧ${deckTotal(0, 100).toLocaleString('ru-RU')}. Пройденные уровни — серые, текущий — подсвечен.</p>${t}</div><button class="btnN" id="dkTb" style="margin-top:8px">← К деке</button>`); $('dkTb').onclick = renderDeck; };
@@ -6190,7 +6190,7 @@ setInterval(() => { if (S.started && P.mkt && P.mkt.mine.length) { tickMine(); i
 let mkSide = 'buy', mkTab = 'gear', mkBottom = 'lots', mkFilterCls = 'all', mkSel = null, mkQty = 1, mkPrice = 0;
 function renderMarket() {
   seedMarket(); const m = MK(), y = (P.frag || 0).toLocaleString('ru-RU');
-  let h = `<div class="mk-top"><span>⏣ <b>${y}</b><small>Тики</small></span><span>Ŧ <b>${P.gems.toLocaleString('ru-RU')}</b><small>Таймюани</small></span><button class="btnN" id="mkHelp">?</button></div>`;
+  let h = `<div class="mk-top"><span>⏣ <b>${y}</b><small>Тики</small></span><span>Ŧ <b>${P.gems.toLocaleString('ru-RU')}</b><small>Таймбаксы</small></span><button class="btnN" id="mkHelp">?</button></div>`;
   if (mkBottom === 'lots') {
     h += `<div class="ktabs mk-side"><button data-ms="buy" class="${mkSide === 'buy' ? 'on' : ''}">Покупка</button><button data-ms="sell" class="${mkSide === 'sell' ? 'on' : ''}">Продажа</button>${mkSide === 'buy' && mkTab === 'gear' ? `<select id="mkCls"><option value="all">Все</option><option value="mine" ${mkFilterCls === 'mine' ? 'selected' : ''}>Только моё</option></select>` : ''}${mkSide === 'sell' ? `<span class="mk-slots">Слоты: ${m.mine.length}/${mktSlots()}<small>больше — Допуск</small></span>` : ''}</div>`;
     h += mkSide === 'buy' ? buyHtml() : sellHtml();
@@ -10549,7 +10549,7 @@ Object.assign(window.CHRONO, { TUT_FEATS, tutCheck, tutSkip, tutCur: () => tutCu
 <script>// ===== Чат: поделиться локацией, показать предмет/ресурс, поделиться профилем; рейтинг → окно игрока (02.12) =====
 const SH_RES = [['cells', '⚡', 'Энергоячейки', 'Духи: уровень', 'враги, задания'], ['batt', '🔋', 'Аккумуляторы', 'Транспорт: уровень', 'враги, подземелья'], ['nitro', '🚀', 'Нитро-чипы', 'Транспорт: эволюция', 'боссы, задания'],
   ['shards', '✧', 'Осколки Ки', 'Аура: усиление Граней', 'враги при активном Эхо'], ['sparks', '✨', 'Искры Ки', 'Аура: уровень Эхо', 'Разломы'], ['scrap', '🔩', 'Металлолом', 'Кузня: крафт и заточка', 'разбор снаряжения'],
-  ['yoki', '妖', 'Кристаллы ци', 'Умения: уровень Демона', 'элита, боссы, подземелья'], ['ess', '芯', 'Ци-эссенция', 'Импланты: прошивка', 'боссы подземелий'], ['gems', 'Ŧ', 'Таймюани', 'Донат-валюта', 'Такара, события']];
+  ['yoki', '妖', 'Кристаллы ци', 'Умения: уровень Демона', 'элита, боссы, подземелья'], ['ess', '芯', 'Ци-эссенция', 'Импланты: прошивка', 'боссы подземелий'], ['gems', 'Ŧ', 'Таймбаксы', 'Донат-валюта', 'Такара, события']];
 const shSnap = g => JSON.parse(JSON.stringify(g));
 const shRarC = g => (RAR[g.rar] && RAR[g.rar].c) || '#c8cce0';
 function shZone() { const z = ZONES[zoneAt(P.x, P.y)]; return z ? z.name : 'Неизвестно'; }
@@ -11868,7 +11868,7 @@ function ciWin() { const l = flv(), key = flKey(), ci = Math.floor(P.ci || 0), y
     if (cur === c) return;
     if (cur) { /* смена культивации — только за донат */
       if (!window._flArm) { window._flArm = c; toast('Смена культивации стоит 1399 Ŧ. Нажми ещё раз для подтверждения', 3); ciWin(); return; }
-      if (P.gems < 1399) { window._flArm = null; return toast('Не хватает таймюаней: нужно 1399 Ŧ', 2.5); }
+      if (P.gems < 1399) { window._flArm = null; return toast('Не хватает Таймбаксов: нужно 1399 Ŧ', 2.5); }
       P.gems -= 1399; window._flArm = null; toast('Культивация сменена: −1399 Ŧ', 2); }
     P.fl = { col: c }; toast(FLV[c + '3'].n + ' — путь выбран', 2); ciWin(); ciUi(); });
   const t = document.getElementById('awkTest'); if (t) t.onclick = () => { if (P.lvl < AWK_LV[P.awk || 0]) return; P.awk = (P.awk || 0) + 1; const n = P.awk; toast(`Пробуждение ${RN[n - 1]} пройдено` + (n === 1 ? ': открыта Вспышка Ци!' : n === 3 ? ': Вспышка ур.2!' : n === 5 ? ': Вспышка ур.3, выбери цвет!' : ''), 3); recalc(); ciWin(); ciUi(); }; }
@@ -11961,7 +11961,7 @@ window.flareCast = flareCast; window.ciWin = ciWin;
     ['🎡', 'Колесо удачи', 'Открывается со 100 уровня, при первом заходе дарят 3 ключа. Пять колёс по уровню (100 / 200 / 300 / 400 / 500), ×1 и ×10. Бесплатный поиск раз в день, дальше ключи или Ŧ. «Удача сервера» (0–500) повышает шанс оранжевого кольца и обнуляется, когда кто-то на сервере его выбил. Веха даёт гарантированное кольцо. Чудо-оружие можно скрыть: «Настройки» → «Графика».'],
     ['🌐', 'Война Эпох', 'С 100 уровня. Сервер против сервера: Осколки → Гавани → Нефритовый город. Этапы по МСК: 12:00 — Осколки, 16:00 — Гавани, 21:30 — Город, его мобы — раз в сутки (в 21:40 — мобы на Осколках и в Гаванях). Все мобы убиты — через 9 мин подсчёт, локация уходит серверу с большим числом очков. Мобы возрождаются к следующему этапу. В неделю идёт рейтинг очков (мобы + убийства игроков), топ-10 получает награды, топ-3 — сундук и титул. Моды Экзоскелета падают именно здесь.'],
     ['👥', 'Клан, друзья и союз', 'Друзья и Отряд — с 12 ур. Клан создаётся с 30 ур. (⏣5000): должности Мастер, Заместитель, Капитан, Участник, база с NPC, ежедневные задания клана, казна и древо. Вступить можно по списку или заявке, после выхода 24 часа до вступления в другой. Ещё есть Союз (Эн) — пара, и Сэмпай — наставник и ученик.'],
-    ['Ŧ', 'Валюты и Такара', 'Ŧ хронокристаллы — донат, тратятся в Магазине Такары. ⏣ тики — ивенты, тратятся в Лавке осколков (те же товары в 2 раза дороже). Кредиты и металлолом — игровые. Честный донат: уровни, ранги снаряжения и пробуждения не продаются, буст опыта ×2 — не более 2 раз в день.'],
+    ['Ŧ', 'Валюты и Такара', 'Таймбаксы (Ŧ) — донатная валюта для Магазина Такары и Кибердеки. Тики (⏣) — основная бесплатная валюта из событий; ими пользуются рынок, сборка Духов и лавки районов. На рынке 1 Таймбакс меняется на 10 Тиков. Кредиты и материалы пока остаются отдельными игровыми ресурсами. Уровни, ранги снаряжения и пробуждения за донат не продаются.'],
     ['🚀', 'Как стать сильнее (чек-лист)', '1) Надень лучшее и закали слоты в Кузне. 2) Держи три умения на панели, вставь Мон. 3) Копи Ци: ульта Ёкая в окно босса, Вспышка — на толпу. 4) Бей боссов подземелья своего ранга за снаряжение. 5) Проходи Пробуждения — они открывают новые ранги. 6) Ставь импланты, Сикигами и экзоскелет. 7) Заходи в «События» за ежедневными делами.'],
     ['❓', 'Частые вопросы', '«Пропал прогресс?» Игра сохраняется на этом устройстве каждые 15 с, облачное сохранение в планах. Не чисти данные приложения и не удаляй сохранение вручную. «Лагает?» «Настройки» → «Графика»: поставь Низкое качество, 30 кадров, выключи свечение и дрожание. «Не нашёл функцию?» Она может открыться позже по уровню: смотри «Задания и новые функции». Остальное — «Основные» → «Поддержка».'] ];
 
@@ -14705,18 +14705,18 @@ catHtml = (function (_c) { return function () { return _c().replace(/grid-templa
 
 </script>
 <script>
-/* ============ ВАЛЮТЫ (14.12.2026) ============
-   Ŧ Таймюань — донат-валюта (TimeWay + юань; знак — «T» с двумя чертами, как у ¥). Поле P.gems.
-   ⏣ Тик — основная игровая валюта: рынок, Лавка тиков, Сборка, лавки районов, награды режимов. Поле P.frag.
+/* ============ ВАЛЮТЫ (23.12.2026) ============
+   Ŧ Таймбаксы — донат-валюта с отсылкой к TimeWay и bucks. Поле P.gems.
+   ⏣ Тики — основная игровая валюта: рынок, Лавка тиков, Сборка, лавки районов, награды режимов. Поле P.frag.
    Курс: 1 Ŧ = 10 ⏣ (обмен на рынке, обратно нельзя). Старые сохранения: осколки ×10, Чёрные юани / 100.
    Иконки — SVG с глитчем; в тексте страницы глифы Ŧ и ⏣ сами заменяются на иконки. */
 (function () {
   // ---- иконки
   const svg = b => 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">' + b + '</svg>') + '")';
-  const TY_MARK = 'M9 8.5h14v3h-5.5v3h4.5v2.6h-4.5v2.4h4.5v2.6h-4.5v4.4h-3v-4.4h-4.5v-2.6h4.5v-2.4h-4.5v-2.6h4.5v-3H9z';
+  const TY_MARK = '<text x="16" y="21.5" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" font-weight="900" letter-spacing="-1.2" fill="#ffe7a8">T$</text>';
   const tyTicks = Array.from({ length: 12 }, (_, i) => { const a = i * Math.PI / 6, r1 = 13.2, r2 = i % 3 ? 12.2 : 11.4; return `<line x1="${(16 + r1 * Math.sin(a)).toFixed(2)}" y1="${(16 - r1 * Math.cos(a)).toFixed(2)}" x2="${(16 + r2 * Math.sin(a)).toFixed(2)}" y2="${(16 - r2 * Math.cos(a)).toFixed(2)}" stroke="#ffe7a8" stroke-width="1.1"/>`; }).join('');
-  const TY = svg(`<circle cx="16" cy="16" r="14.5" fill="#3a2203" stroke="#ffb547" stroke-width="2"/><circle cx="16" cy="16" r="10.4" fill="#5a3606" stroke="#c98a2a" stroke-width=".8"/>${tyTicks}<path d="${TY_MARK}" fill="#ffe7a8"/><path d="M9 8.5h14v1.2H9z" fill="#fff"/>`);
-  const TY_G = c => svg(`<circle cx="16" cy="16" r="14.5" fill="none" stroke="${c}" stroke-width="2"/><path d="${TY_MARK}" fill="${c}"/>`);
+  const TY = svg(`<circle cx="16" cy="16" r="14.5" fill="#3a2203" stroke="#ffb547" stroke-width="2"/><circle cx="16" cy="16" r="10.4" fill="#5a3606" stroke="#c98a2a" stroke-width=".8"/>${tyTicks}${TY_MARK}<path d="M8 8.5h16v1.2H8z" fill="#fff" opacity=".8"/>`);
+  const TY_G = c => svg(`<circle cx="16" cy="16" r="14.5" fill="none" stroke="${c}" stroke-width="2"/><text x="16" y="21.5" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" font-weight="900" letter-spacing="-1.2" fill="${c}">T$</text>`);
   const HEX = '16,2 28.5,9 28.5,23 16,30 3.5,23 3.5,9';
   const TK = svg(`<polygon points="${HEX}" fill="#05302c" stroke="#5dcaa5" stroke-width="2"/><polygon points="16,6 25,11 25,21 16,26 7,21 7,11" fill="#0a4a42" stroke="#2de2e6" stroke-width=".7"/><path d="M16 16V9.5M16 16l5 3" stroke="#e1fff6" stroke-width="2.4" stroke-linecap="round"/><circle cx="16" cy="16" r="1.9" fill="#fff"/><path d="M7 11l9-5 9 5" fill="none" stroke="#bff8ea" stroke-width=".8" opacity=".8"/>`);
   const TK_G = c => svg(`<polygon points="${HEX}" fill="none" stroke="${c}" stroke-width="2"/><path d="M16 16V9.5M16 16l5 3" stroke="${c}" stroke-width="2.4" stroke-linecap="round"/>`);
@@ -14750,7 +14750,7 @@ catHtml = (function (_c) { return function () { return _c().replace(/grid-templa
   function fixText(n) {
     const t = n.nodeValue; if (!RX.test(t) || !n.parentNode || SKIP[n.parentNode.nodeName]) return;
     const f = document.createDocumentFragment(); let buf = '';
-    for (const ch of t) { if (ch === 'Ŧ' || ch === '⏣') { if (buf) f.appendChild(document.createTextNode(buf)); buf = ''; const i = document.createElement('i'); i.className = 'cur ' + (ch === 'Ŧ' ? 'ty' : 'tk'); i.setAttribute('aria-label', ch === 'Ŧ' ? 'Таймюани' : 'Тики'); f.appendChild(i); } else buf += ch; }
+    for (const ch of t) { if (ch === 'Ŧ' || ch === '⏣') { if (buf) f.appendChild(document.createTextNode(buf)); buf = ''; const i = document.createElement('i'); i.className = 'cur ' + (ch === 'Ŧ' ? 'ty' : 'tk'); i.setAttribute('aria-label', ch === 'Ŧ' ? 'Таймбаксы' : 'Тики'); f.appendChild(i); } else buf += ch; }
     if (buf) f.appendChild(document.createTextNode(buf));
     n.parentNode.replaceChild(f, n);
   }
@@ -14779,23 +14779,23 @@ catHtml = (function (_c) { return function () { return _c().replace(/grid-templa
     { id: 't1000', n: 1000, rub: 990, b: 10 }, { id: 't5000', n: 5000, rub: 4900, b: 15 }, { id: 't10000', n: 10000, rub: 9700, b: 20, best: 1 }];
   const TU = () => P.topup || (P.topup = {});
   function topupHtml() {
-    return `<div class="tu-top"><span><i class="cur ty big"></i><b>${P.gems.toLocaleString('ru-RU')}</b><small style="color:#9aa0b8">Таймюани</small></span><span><i class="cur tk big"></i><b>${(P.frag || 0).toLocaleString('ru-RU')}</b><small style="color:#9aa0b8">Тики</small></span></div>
-    <p class="hk-note">Таймюани (Ŧ) — донат-валюта: Магазин, Кибердека, ускорения. Первое пополнение каждой карточки — ×2. На рынке 1 Ŧ меняется на 10 ⏣.</p>
+    return `<div class="tu-top"><span><i class="cur ty big"></i><b>${P.gems.toLocaleString('ru-RU')}</b><small style="color:#9aa0b8">Таймбаксы</small></span><span><i class="cur tk big"></i><b>${(P.frag || 0).toLocaleString('ru-RU')}</b><small style="color:#9aa0b8">Тики</small></span></div>
+    <p class="hk-note">Таймбаксы (Ŧ) — донат-валюта: Магазин, Кибердека, ускорения. Первое пополнение каждой карточки — ×2. На рынке 1 Ŧ меняется на 10 ⏣.</p>
     <div class="tu-grid">${PACKS.map(p => { const bonus = Math.round(p.n * p.b / 100), first = !TU()[p.id];
       return `<button class="tu-c ${p.best ? 'best' : ''}" data-tu="${p.id}">${first ? '<span class="tu-x2">×2</span>' : ''}${p.b ? `<span class="tu-b">+${p.b}%</span>` : ''}<i class="cur ty huge"></i><b>${p.n.toLocaleString('ru-RU')}</b><small>${first ? '+' + p.n.toLocaleString('ru-RU') + ' за первое' : bonus ? '+' + bonus.toLocaleString('ru-RU') + ' бонус' : '&nbsp;'}</small><span class="tu-p">${p.rub.toLocaleString('ru-RU')} ₽</span></button>`; }).join('')}</div>
-    <p class="hk-note" style="color:#ff7ac0">Тест-версия: оплата не подключена, Таймюани зачисляются бесплатно. Правило проекта: уровни, ранги и пробуждения не продаются.</p>`;
+    <p class="hk-note" style="color:#ff7ac0">Тест-версия: оплата не подключена, Таймбаксы зачисляются бесплатно. Правило проекта: уровни, ранги и пробуждения не продаются.</p>`;
   }
   function renderTopup() {
     $('takaraMenu').classList.add('hidden'); openPanel('宝 Сокровища · Пополнение', topupHtml());
     $('panelBody').querySelectorAll('[data-tu]').forEach(b => b.onclick = () => { const p = PACKS.find(x => x.id === b.dataset.tu), first = !TU()[p.id];
       const got = p.n + Math.round(p.n * p.b / 100) + (first ? p.n : 0); P.gems += got; TU()[p.id] = (TU()[p.id] || 0) + 1; P.topSum = (P.topSum || 0) + p.n;
-      toast(`+${got.toLocaleString('ru-RU')} Ŧ Таймюаней${first ? ' (первое пополнение ×2)' : ''}`, 3); saveGame && saveGame(true); renderTopup(); });
+      toast(`+${got.toLocaleString('ru-RU')} Ŧ Таймбаксов${first ? ' (первое пополнение ×2)' : ''}`, 3); saveGame && saveGame(true); renderTopup(); });
   }
   window.renderTopup = renderTopup;
   { const m = $('takaraMenu'), b = document.createElement('button'); b.textContent = 'Пополнение Ŧ'; b.style.color = '#ffe7a8'; b.onclick = renderTopup; m.insertBefore(b, m.firstChild);
     m.querySelectorAll('[data-shop]').forEach(x => { if (x.textContent.trim() === 'Первое пополнение') x.onclick = renderTopup; }); }
   const _rs = renderShop; renderShop = function (tab) { const r = _rs.apply(this, arguments);
-    try { if (shopTab === 'gems') { const top = $('panelBody').querySelector('.sh-top'); if (top && !top.querySelector('#shTopup')) { const b = document.createElement('button'); b.className = 'btnN gold'; b.id = 'shTopup'; b.textContent = '+ Пополнить'; b.onclick = renderTopup; top.appendChild(b); } } } catch (e) {}
+    try { const b = $('panelBody').querySelector('#shTop'); if (b) { b.textContent = '+ Пополнить'; b.onclick = renderTopup; } } catch (e) {}
     return r; };
 
   // ---- награды режимов в Тиках: Башня (первое прохождение этажа за карту недели), Война Эпох (взятая локация)

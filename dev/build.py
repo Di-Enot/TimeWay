@@ -84,7 +84,7 @@ skl = (ROOT / 'dev' / 'skills.js').read_text(encoding='utf-8')
 k = s.rindex('</body>')
 s = s[:k] + '<script>\n' + skl + '\n</script>\n' + s[k:]
 
-# 13) валюты: Ŧ Таймюани (донат) и ⏣ Тики (основная), иконки, пополнение, перенос старых сохранений (14.12.2026) — после skills.js: оборачивает SKUP.tower и epResolve
+# 13) валюты: Ŧ Таймбаксы (донат) и ⏣ Тики (основная), глич-иконки, пополнение, перенос старых сохранений (23.12.2026) — после skills.js: оборачивает SKUP.tower и epResolve
 cur = (ROOT / 'dev' / 'currency.js').read_text(encoding='utf-8')
 k = s.rindex('</body>')
 s = s[:k] + '<script>\n' + cur + '\n</script>\n' + s[k:]
